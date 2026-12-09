@@ -1,0 +1,25 @@
+{
+  "canonical_model_id": "meta/muse-spark-1.3",
+  "verbosity": "verbose",
+  "ergonomics": [],
+  "calibration": [
+    "high_obedience"
+  ],
+  "recommended_efforts": {
+    "default": "medium",
+    "ui_visual": "high",
+    "software_eng": "high"
+  },
+  "effort_notes": "OpenRouter defaults to medium; max effort trails marginally over xhigh on matched items while burning heavy agent token volume.",
+  "summary": "Omni-modal Meta reasoning model (text, image, video, PDF, audio) excelling in visual UI design and instruction adherence.",
+  "domains": {},
+  "execution": {},
+  "qualitative_domains": [],
+  "sources_summary": [
+    "models-dev",
+    "epoch-ai",
+    "open-evals",
+    "terminal-bench",
+    "qualitative-synthesis"
+  ]
+}

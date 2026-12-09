@@ -1,0 +1,22 @@
+{
+  "canonical_model_id": "anthropic/claude-fable-5-1",
+  "verbosity": "moderate",
+  "ergonomics": [],
+  "calibration": [],
+  "recommended_efforts": {
+    "default": "medium",
+    "software_eng": "high",
+    "science_math": "high"
+  },
+  "effort_notes": "Medium stays close to high with minimal quality loss, whereas low drops sharply; xhigh/max add only tiny marginal gains.",
+  "summary": "Premium Anthropic reasoning model hitting top marks in software engineering, math, visual polish, and office deliverables across 1M context.",
+  "domains": {},
+  "execution": {},
+  "qualitative_domains": [],
+  "sources_summary": [
+    "models-dev",
+    "epoch-ai",
+    "open-evals",
+    "qualitative-synthesis"
+  ]
+}

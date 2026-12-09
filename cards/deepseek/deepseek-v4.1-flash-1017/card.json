@@ -1,0 +1,22 @@
+{
+  "canonical_model_id": "deepseek/deepseek-v4.1-flash-1017",
+  "verbosity": "verbose",
+  "ergonomics": [],
+  "calibration": [],
+  "recommended_efforts": {
+    "default": "high",
+    "architecture": "max"
+  },
+  "effort_notes": "Never turn reasoning off (none collapses catastrophically); high provides solid accuracy with max adding modest gains on hard tasks.",
+  "summary": "Open-weight budget multimodal DeepSeek model pairing strong architecture and office marks with heavy reasoning-token volume.",
+  "domains": {},
+  "execution": {},
+  "qualitative_domains": [],
+  "sources_summary": [
+    "models-dev",
+    "epoch-ai",
+    "open-evals",
+    "terminal-bench",
+    "qualitative-synthesis"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "canonical_model_id": "alibaba/qwen3.8-max",
+  "verbosity": "moderate",
+  "ergonomics": [],
+  "calibration": [],
+  "recommended_efforts": {
+    "default": "xhigh"
+  },
+  "effort_notes": "Evaluated primarily at xhigh reasoning; matched lower-effort comparison data is sparse, so keep xhigh for demanding research or math.",
+  "summary": "Prior-generation Qwen MoE with 1M text/image/video/PDF support, excelling at math and research synthesis before Qwen4 Max superseded it.",
+  "domains": {},
+  "execution": {},
+  "qualitative_domains": [],
+  "sources_summary": [
+    "models-dev",
+    "epoch-ai",
+    "qualitative-synthesis"
+  ]
+}

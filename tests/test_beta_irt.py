@@ -99,6 +99,13 @@ def test_anchored_fit_recovers_latent_order_and_scales_anchors_to_130_150():
         true_vec.append(z)
         est_vec.append(est["c_hat"])
 
+    l_theta = np.asarray(cal.l_theta, dtype=float)
+    assert np.allclose(l_theta, np.round(l_theta, 6), atol=0.0, rtol=0.0)
+    assert np.all(np.triu(l_theta, k=1) == 0.0)
+    for row in cal.l_theta:
+        for val in row:
+            assert val == round(val, 6)
+
     rho = spearmanr(true_vec, est_vec).statistic
     assert rho > 0.98
 

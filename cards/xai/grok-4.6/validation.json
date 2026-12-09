@@ -1,0 +1,13 @@
+{
+  "canonical_model_id": "xai/grok-4.6",
+  "card_sha256": "bacf91ac1e8ccf25909b897eacd0610a9365e5ec870f2e29a9c1131f9e0420f8",
+  "provenance_sha256": "e64dd9ffb89641acfa017bb739455a342265959ea297db250ed562a86969e129",
+  "rank_projection_sha256": "f9a7e9f2e909b1fc97e038bf5d25a6c8268e78d2623757fe6143ca31c160b471",
+  "prose_check_status": "pass",
+  "validator_model": "google/gemini-4-hydrogen",
+  "validator_family": "google",
+  "target_family": "xai",
+  "status": "pass",
+  "checked_at": "2026-12-09T02:05:00Z",
+  "issues": []
+}

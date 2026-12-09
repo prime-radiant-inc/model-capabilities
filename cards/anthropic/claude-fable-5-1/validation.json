@@ -1,0 +1,13 @@
+{
+  "canonical_model_id": "anthropic/claude-fable-5-1",
+  "card_sha256": "29c0de5dff8335b86a69426e92868a1ace496f0377ad01b2844bcb1f1c6ff484",
+  "provenance_sha256": "fd29bf42048f663cb31165185da6a5bbb7b2079646465bab1589194ede68f1b4",
+  "rank_projection_sha256": "c8a07e151469adad7d464d5b542d889c815d47d206fdf17a9166861bc807f4d5",
+  "prose_check_status": "pass",
+  "validator_model": "google/gemini-4-hydrogen",
+  "validator_family": "google",
+  "target_family": "anthropic",
+  "status": "pass",
+  "checked_at": "2026-12-09T02:05:00Z",
+  "issues": []
+}

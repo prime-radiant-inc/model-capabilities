@@ -1,0 +1,21 @@
+{
+  "canonical_model_id": "deepseek/deepseek-v4-pro",
+  "verbosity": "moderate",
+  "ergonomics": [],
+  "calibration": [],
+  "recommended_efforts": {
+    "default": "high",
+    "research_synthesis": "max"
+  },
+  "effort_notes": "Disabling reasoning degrades quality sharply, whereas high closely approaches max effort on matched items.",
+  "summary": "Open-weight text-only DeepSeek MoE with a 1M context window, delivering standout research synthesis and solid coding at moderate cost.",
+  "domains": {},
+  "execution": {},
+  "qualitative_domains": [],
+  "sources_summary": [
+    "models-dev",
+    "epoch-ai",
+    "open-evals",
+    "qualitative-synthesis"
+  ]
+}

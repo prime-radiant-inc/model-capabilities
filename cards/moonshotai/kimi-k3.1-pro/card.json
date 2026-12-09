@@ -1,0 +1,26 @@
+{
+  "canonical_model_id": "moonshotai/kimi-k3.1-pro",
+  "verbosity": "moderate",
+  "ergonomics": [],
+  "calibration": [],
+  "recommended_efforts": {
+    "default": "max",
+    "terminal_ops": "max"
+  },
+  "effort_notes": "Configured for max always-on reasoning in OpenRouter; keeps terminal agent token usage relatively lean compared to peers.",
+  "summary": "Open-weight Moonshot model with 1M text/image/video context, top-tier coding and UI polish, and strong CLI execution.",
+  "domains": {
+    "terminal_ops": "A"
+  },
+  "execution": {},
+  "qualitative_domains": [
+    "terminal_ops"
+  ],
+  "sources_summary": [
+    "models-dev",
+    "epoch-ai",
+    "open-evals",
+    "terminal-bench",
+    "qualitative-synthesis"
+  ]
+}

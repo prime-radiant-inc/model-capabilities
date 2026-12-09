@@ -1,0 +1,13 @@
+{
+  "canonical_model_id": "anthropic/claude-opus-4-6",
+  "card_sha256": "f47a17c6a4f8d7bd09d9f4f733b82b15ac8987e303c24dba7773220d708f6d2d",
+  "provenance_sha256": "10546cd5c927c4af4e994402497e6c98735c61e789a763b2595cebdd2a9c5091",
+  "rank_projection_sha256": "dceafbc798e192f937eea0ecbb25e474ca9f03647a52d4fc598ce46f430e0216",
+  "prose_check_status": "pass",
+  "validator_model": "google/gemini-4-hydrogen",
+  "validator_family": "google",
+  "target_family": "anthropic",
+  "status": "pass",
+  "checked_at": "2026-12-09T02:05:00Z",
+  "issues": []
+}

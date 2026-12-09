@@ -1,0 +1,25 @@
+{
+  "canonical_model_id": "openai/gpt-6-astra",
+  "verbosity": "moderate",
+  "ergonomics": [],
+  "calibration": [],
+  "recommended_efforts": {
+    "default": "medium",
+    "architecture": "high"
+  },
+  "effort_notes": "Medium delivers nearly identical quality to high/xhigh/max across matched evals; low drops noticeably and none degrades sharply.",
+  "summary": "Heavyweight OpenAI planner combining top-tier architecture, math, research synthesis, and tool use with lean terminal token usage.",
+  "domains": {
+    "terminal_ops": "S"
+  },
+  "execution": {},
+  "qualitative_domains": [
+    "terminal_ops"
+  ],
+  "sources_summary": [
+    "models-dev",
+    "epoch-ai",
+    "terminal-bench",
+    "qualitative-synthesis"
+  ]
+}

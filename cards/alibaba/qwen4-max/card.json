@@ -1,0 +1,22 @@
+{
+  "canonical_model_id": "alibaba/qwen4-max",
+  "verbosity": "verbose",
+  "ergonomics": [],
+  "calibration": [],
+  "recommended_efforts": {
+    "default": "high",
+    "software_eng": "xhigh",
+    "science_math": "xhigh"
+  },
+  "effort_notes": "High serves as the default practical ceiling; step up to xhigh only when extra reasoning tokens justify gains on hard coding or math.",
+  "summary": "Multimodal Qwen flagship scoring top marks in coding, terminal ops, math, and long-horizon orchestration, though token-heavy in agent loops.",
+  "domains": {},
+  "execution": {},
+  "qualitative_domains": [],
+  "sources_summary": [
+    "models-dev",
+    "epoch-ai",
+    "terminal-bench",
+    "qualitative-synthesis"
+  ]
+}

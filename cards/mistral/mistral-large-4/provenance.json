@@ -1,0 +1,19 @@
+{
+  "canonical_model_id": "mistral/mistral-large-4",
+  "sources": [
+    {
+      "source_url": "https://models.dev/models.json",
+      "source_type": "catalog",
+      "fetched_at": "2026-12-09T01:50:00Z",
+      "license_class": "open-metadata",
+      "notes": "Context limit 1M, text/image modalities, open_weights=true, tool_call=true."
+    },
+    {
+      "source_url": "https://www.tbench.ai/",
+      "source_type": "leaderboard-html",
+      "fetched_at": "2026-12-09T01:50:00Z",
+      "license_class": "open-leaderboard",
+      "notes": "Terminal-Bench 4.1 token telemetry."
+    }
+  ]
+}

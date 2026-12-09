@@ -1,0 +1,22 @@
+{
+  "canonical_model_id": "xai/grok-4.6",
+  "verbosity": "moderate",
+  "ergonomics": [],
+  "calibration": [],
+  "recommended_efforts": {
+    "default": "medium",
+    "terminal_ops": "high"
+  },
+  "effort_notes": "Medium stays near high on matched runs while xhigh adds minimal gain; avoid low effort due to steep accuracy loss.",
+  "summary": "Mid-priced xAI coder and CLI performer with strong software engineering and architecture marks across a 500K text/image context.",
+  "domains": {},
+  "execution": {},
+  "qualitative_domains": [],
+  "sources_summary": [
+    "models-dev",
+    "epoch-ai",
+    "open-evals",
+    "terminal-bench",
+    "qualitative-synthesis"
+  ]
+}

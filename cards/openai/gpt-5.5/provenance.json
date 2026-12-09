@@ -1,0 +1,19 @@
+{
+  "canonical_model_id": "openai/gpt-5.5",
+  "sources": [
+    {
+      "source_url": "https://models.dev/models.json",
+      "source_type": "catalog",
+      "fetched_at": "2026-12-09T01:50:00Z",
+      "license_class": "open-metadata",
+      "notes": "Context limit 1.05M, text/image/pdf modalities, tool_call=true."
+    },
+    {
+      "source_url": "https://epoch.ai/data/benchmark_data.zip",
+      "source_type": "benchmark-csv",
+      "fetched_at": "2026-12-09T01:50:00Z",
+      "license_class": "cc-by-4.0",
+      "notes": "Matched-item effort deltas across low, medium, high, and xhigh."
+    }
+  ]
+}

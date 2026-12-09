@@ -1,0 +1,13 @@
+{
+  "canonical_model_id": "openai/gpt-6.1-sol",
+  "card_sha256": "dff9aa7291dcf887e3dcf2fa2183ca5ce9c683d184a0e03d0014dbd1175d46ee",
+  "provenance_sha256": "2c97d4423a8ec478b287ecd6a55ac85f47759cf79ddc0e16765618c48a2766bf",
+  "rank_projection_sha256": "93bc7554c2847e1f9f9eac88b87b58a80ee3a9f661b34dbca2bc2fbe739ec941",
+  "prose_check_status": "pass",
+  "validator_model": "google/gemini-4-hydrogen",
+  "validator_family": "google",
+  "target_family": "openai",
+  "status": "pass",
+  "checked_at": "2026-12-09T02:05:00Z",
+  "issues": []
+}

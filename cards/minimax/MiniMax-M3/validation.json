@@ -1,0 +1,13 @@
+{
+  "canonical_model_id": "minimax/MiniMax-M3",
+  "card_sha256": "5a46e179a6ca9399505e1852f515723cf34abf3cd570d89acaedcdc93aadbf58",
+  "provenance_sha256": "094a25fa979f9eab2ebb9e5c951c1a8339decbc9211016489583bc1b991d2be5",
+  "rank_projection_sha256": "81958d7d7d3eb80e33437a1109e6b1f12cd9013f8e8b7e96a2731a6922e1f654",
+  "prose_check_status": "pass",
+  "validator_model": "google/gemini-4-hydrogen",
+  "validator_family": "google",
+  "target_family": "minimax",
+  "status": "pass",
+  "checked_at": "2026-12-09T02:05:00Z",
+  "issues": []
+}

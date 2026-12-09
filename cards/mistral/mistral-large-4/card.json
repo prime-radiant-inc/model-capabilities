@@ -1,0 +1,21 @@
+{
+  "canonical_model_id": "mistral/mistral-large-4",
+  "verbosity": "moderate",
+  "ergonomics": [],
+  "calibration": [],
+  "recommended_efforts": {
+    "default": "high"
+  },
+  "effort_notes": "Evaluated primarily at high reasoning effort; lower-effort matched comparison data is unavailable.",
+  "summary": "Open-weight Mistral 1M multimodal MoE offering solid visual UI work and cheap throughput, while trailing frontier peers in research and office tasks.",
+  "domains": {},
+  "execution": {},
+  "qualitative_domains": [],
+  "sources_summary": [
+    "models-dev",
+    "epoch-ai",
+    "open-evals",
+    "terminal-bench",
+    "qualitative-synthesis"
+  ]
+}

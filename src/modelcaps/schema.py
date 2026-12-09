@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import gzip
+import json
 import re
 from datetime import datetime
 from pathlib import Path
@@ -254,9 +256,45 @@ class CalibrationState(BaseModel):
     schema_version: Literal[1] = 1
     calibrated_at: RFC3339UTC
     taxonomy_version: str = Field(default=TAXONOMY_VERSION, min_length=1)
+    models_dev_etag: str | None = None
     scopes: dict[str, ScopeCalibration] = Field(default_factory=dict)
     fast_grunt: FastGruntCalibration | None = None
     operational: dict[ModelID, dict[str, Any]] = Field(default_factory=dict)
+
+
+def resolve_calibration_state_path(repo_root: Path) -> Path | None:
+    """Return checked-in calibration_state.json.gz if present, else .json fallback."""
+    gz_path = repo_root / "data" / "calibration_state.json.gz"
+    if gz_path.exists():
+        return gz_path
+    json_path = repo_root / "data" / "calibration_state.json"
+    if json_path.exists():
+        return json_path
+    return None
+
+
+def load_calibration_state(path: Path) -> CalibrationState:
+    """Load CalibrationState from deterministic .json.gz or plain .json."""
+    raw_bytes = path.read_bytes()
+    if path.suffix.lower() == ".gz" or raw_bytes[:2] == b"\x1f\x8b":
+        text = gzip.decompress(raw_bytes).decode("utf-8")
+    else:
+        text = raw_bytes.decode("utf-8")
+    return CalibrationState.model_validate_json(text)
+
+
+def save_calibration_state(cal_state: CalibrationState, path: Path) -> None:
+    """Write CalibrationState as deterministic sorted JSON (gzipped with mtime=0 for .gz)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = (
+        json.dumps(cal_state.model_dump(mode="json"), separators=(",", ":"), sort_keys=True) + "\n"
+    ).encode("utf-8")
+    if path.suffix.lower() == ".gz":
+        with path.open("wb") as raw_f:
+            with gzip.GzipFile(filename="", fileobj=raw_f, mode="wb", compresslevel=9, mtime=0) as gz_f:
+                gz_f.write(payload)
+    else:
+        path.write_bytes(payload)
 
 
 class CardFile(BaseModel):

@@ -1,0 +1,19 @@
+{
+  "canonical_model_id": "anthropic/claude-opus-4-8",
+  "sources": [
+    {
+      "source_url": "https://models.dev/models.json",
+      "source_type": "catalog",
+      "fetched_at": "2026-12-09T01:50:00Z",
+      "license_class": "open-metadata",
+      "notes": "Context limit 1M, text/image/pdf input modalities, tool_call=true, release metadata."
+    },
+    {
+      "source_url": "https://epoch.ai/data/benchmark_data.zip",
+      "source_type": "benchmark-csv",
+      "fetched_at": "2026-12-09T01:50:00Z",
+      "license_class": "cc-by-4.0",
+      "notes": "Matched-item effort comparisons across low, medium, high, and max."
+    }
+  ]
+}

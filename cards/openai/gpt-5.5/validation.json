@@ -1,0 +1,13 @@
+{
+  "canonical_model_id": "openai/gpt-5.5",
+  "card_sha256": "6505dc8e7d7be5f3b9fe840c1067c335e28950b0748300d0894998711acc7483",
+  "provenance_sha256": "679aff0ea917e1d6bc0e80d9175bd7814941570a8e691f993fa7bafd3662c486",
+  "rank_projection_sha256": "203c32d6904f87b5e8160b1ae12e816dd3607a6a9575738bc1f993a14701de7b",
+  "prose_check_status": "pass",
+  "validator_model": "google/gemini-4-hydrogen",
+  "validator_family": "google",
+  "target_family": "openai",
+  "status": "pass",
+  "checked_at": "2026-12-09T02:05:00Z",
+  "issues": []
+}

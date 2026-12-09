@@ -1,0 +1,13 @@
+{
+  "canonical_model_id": "mistral/mistral-large-4",
+  "card_sha256": "938edefd9cb070d6ba480250d95887f3a1cc5b612bb7aca12c43a811a3f1b5da",
+  "provenance_sha256": "817f9cfe6b9eaca41e13c81b44e2cfae3d264c3b7f19c088d25a7462ce833f96",
+  "rank_projection_sha256": "070dfda6dc303cdd2db873ce9bd13ea40de408c52c41a5d5557c8b693a565ebe",
+  "prose_check_status": "pass",
+  "validator_model": "google/gemini-4-hydrogen",
+  "validator_family": "google",
+  "target_family": "mistral",
+  "status": "pass",
+  "checked_at": "2026-12-09T02:05:00Z",
+  "issues": []
+}

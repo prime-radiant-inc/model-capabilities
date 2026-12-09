@@ -1,0 +1,13 @@
+{
+  "canonical_model_id": "zhipuai/glm-5.4",
+  "card_sha256": "15bda22b32f586bc4fbd212b8cd15a13dc0613a43a4f3e90e9024dda7b406ef3",
+  "provenance_sha256": "9955b9719d0f4956c173584f72e8b155e67194f2df469b57b9cd3618c3e507a1",
+  "rank_projection_sha256": "060da28550f74d2639a6411ca7c64a9c5479870c92892cae9ef1346f2cb3e554",
+  "prose_check_status": "pass",
+  "validator_model": "google/gemini-4-hydrogen",
+  "validator_family": "google",
+  "target_family": "zhipu",
+  "status": "pass",
+  "checked_at": "2026-12-09T02:05:00Z",
+  "issues": []
+}

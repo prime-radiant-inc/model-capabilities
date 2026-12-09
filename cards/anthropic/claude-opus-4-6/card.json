@@ -1,0 +1,21 @@
+{
+  "canonical_model_id": "anthropic/claude-opus-4-6",
+  "verbosity": "moderate",
+  "ergonomics": [],
+  "calibration": [],
+  "recommended_efforts": {
+    "default": "high",
+    "architecture": "max"
+  },
+  "effort_notes": "Default untagged runs drop noticeably below max effort; use high for routine coding and max for deep planning.",
+  "summary": "Established Opus-generation planner and generalist coder with a 1M text/image/PDF context, outpaced on agentic horizons by newer Opus releases.",
+  "domains": {},
+  "execution": {},
+  "qualitative_domains": [],
+  "sources_summary": [
+    "models-dev",
+    "epoch-ai",
+    "open-evals",
+    "qualitative-synthesis"
+  ]
+}

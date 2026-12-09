@@ -1,0 +1,19 @@
+{
+  "canonical_model_id": "zhipuai/glm-5.4",
+  "sources": [
+    {
+      "source_url": "https://models.dev/models.json",
+      "source_type": "catalog",
+      "fetched_at": "2026-12-09T01:50:00Z",
+      "license_class": "open-metadata",
+      "notes": "Context limit 1M, text/image/video/pdf modalities, tool_call=true."
+    },
+    {
+      "source_url": "https://www.tbench.ai/",
+      "source_type": "leaderboard-html",
+      "fetched_at": "2026-12-09T01:50:00Z",
+      "license_class": "open-leaderboard",
+      "notes": "Terminal-Bench 4.1 token footprint comparison against GLM-5.3."
+    }
+  ]
+}

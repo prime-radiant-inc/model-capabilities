@@ -1,0 +1,13 @@
+{
+  "canonical_model_id": "deepseek/deepseek-v4-pro",
+  "card_sha256": "d436ceec91e1e98a94b669923575bec88dd781f59cbecb91db41a69432321e4f",
+  "provenance_sha256": "b5307a2e6a0f42cefb20a925d6639b5f4d494112534e52e937e422d86fec0aa1",
+  "rank_projection_sha256": "e98df49b1156f5e58aea024ed9644db44eab696baec5e2ca0ace2bf7f2e200b8",
+  "prose_check_status": "pass",
+  "validator_model": "google/gemini-4-hydrogen",
+  "validator_family": "google",
+  "target_family": "deepseek",
+  "status": "pass",
+  "checked_at": "2026-12-09T02:05:00Z",
+  "issues": []
+}

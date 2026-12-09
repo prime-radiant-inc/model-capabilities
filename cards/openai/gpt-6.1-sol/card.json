@@ -1,0 +1,27 @@
+{
+  "canonical_model_id": "openai/gpt-6.1-sol",
+  "verbosity": "moderate",
+  "ergonomics": [],
+  "calibration": [],
+  "recommended_efforts": {
+    "default": "medium",
+    "software_eng": "high",
+    "terminal_ops": "high"
+  },
+  "effort_notes": "Medium hits a strong cost/quality balance; stepping up to high yields meaningful gains on harder coding, whereas xhigh/max add little.",
+  "summary": "Cost-efficient OpenAI workhorse excelling at math, visual UI polish, and terminal execution while preserving compact token output.",
+  "domains": {
+    "terminal_ops": "S"
+  },
+  "execution": {},
+  "qualitative_domains": [
+    "terminal_ops"
+  ],
+  "sources_summary": [
+    "models-dev",
+    "epoch-ai",
+    "open-evals",
+    "terminal-bench",
+    "qualitative-synthesis"
+  ]
+}

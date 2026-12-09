@@ -1,0 +1,22 @@
+{
+  "canonical_model_id": "anthropic/claude-opus-4-8",
+  "verbosity": "moderate",
+  "ergonomics": [],
+  "calibration": [],
+  "recommended_efforts": {
+    "default": "medium",
+    "architecture": "high",
+    "terminal_ops": "high"
+  },
+  "effort_notes": "Medium tracks high closely on matched coding tasks while cutting spend; reserve high for architecture and terminal debugging.",
+  "summary": "Anthropic flagship tuned for complex architecture, deep research synthesis, and shell diagnostics across a 1M multimodal context.",
+  "domains": {},
+  "execution": {},
+  "qualitative_domains": [],
+  "sources_summary": [
+    "models-dev",
+    "epoch-ai",
+    "open-evals",
+    "qualitative-synthesis"
+  ]
+}

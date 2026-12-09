@@ -1,0 +1,19 @@
+{
+  "canonical_model_id": "deepseek/deepseek-v4-pro",
+  "sources": [
+    {
+      "source_url": "https://models.dev/models.json",
+      "source_type": "catalog",
+      "fetched_at": "2026-12-09T01:50:00Z",
+      "license_class": "open-metadata",
+      "notes": "Context limit 1M, text-only input modality, open_weights=true, tool_call=true."
+    },
+    {
+      "source_url": "https://openrouter.ai/api/v1/models",
+      "source_type": "catalog-api",
+      "fetched_at": "2026-12-09T01:50:00Z",
+      "license_class": "open-metadata",
+      "notes": "OpenRouter supported_efforts=[xhigh, high, none], default_effort=high."
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "canonical_model_id": "openai/gpt-5.5",
+  "verbosity": "moderate",
+  "ergonomics": [],
+  "calibration": [],
+  "recommended_efforts": {
+    "default": "medium",
+    "architecture": "high",
+    "code_review": "high",
+    "cybersecurity": "high"
+  },
+  "effort_notes": "Low effort drops sharply on reasoning tasks; high and xhigh deliver substantial quality jumps over medium for reviews and security.",
+  "summary": "Broadly benchmarked OpenAI model excelling at architecture, code review, cybersecurity, and CLI work, though weak on office document tasks.",
+  "domains": {},
+  "execution": {},
+  "qualitative_domains": [],
+  "sources_summary": [
+    "models-dev",
+    "epoch-ai",
+    "open-evals",
+    "qualitative-synthesis"
+  ]
+}

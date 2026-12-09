@@ -1,0 +1,13 @@
+{
+  "canonical_model_id": "moonshotai/kimi-k3.1-pro",
+  "card_sha256": "b57b9aadf697a35c1080888469a8c2b9ddf53e57112b01e65b594aee1be3d061",
+  "provenance_sha256": "504503271b834caf666a995e6af87f4288a87a437d06b728746de6bda57fdcb0",
+  "rank_projection_sha256": "6e292c8020c9d50a9ebb4c6b2f413a02ffe1260b0bdcb902ed82736c3306f5af",
+  "prose_check_status": "pass",
+  "validator_model": "google/gemini-4-hydrogen",
+  "validator_family": "google",
+  "target_family": "moonshot",
+  "status": "pass",
+  "checked_at": "2026-12-09T02:05:00Z",
+  "issues": []
+}

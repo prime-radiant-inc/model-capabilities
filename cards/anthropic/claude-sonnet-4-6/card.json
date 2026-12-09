@@ -1,0 +1,21 @@
+{
+  "canonical_model_id": "anthropic/claude-sonnet-4-6",
+  "verbosity": "moderate",
+  "ergonomics": [],
+  "calibration": [],
+  "recommended_efforts": {
+    "default": "medium",
+    "architecture": "high"
+  },
+  "effort_notes": "Medium matches high on observed coding runs while max shows mild inverse-scaling loss on matched items; step up to high for design.",
+  "summary": "Balanced mid-cost Claude workhorse for software engineering, terminal workflows, and architectural planning across 1M multimodal inputs.",
+  "domains": {},
+  "execution": {},
+  "qualitative_domains": [],
+  "sources_summary": [
+    "models-dev",
+    "epoch-ai",
+    "open-evals",
+    "qualitative-synthesis"
+  ]
+}

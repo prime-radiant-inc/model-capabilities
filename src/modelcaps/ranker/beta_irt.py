@@ -442,9 +442,10 @@ def fit_scope(
             best = max(elig, key=lambda e: e["c_hat"])
             leader = {"c_hat": float(best["c_hat"]), "se": float(best["se"])}
 
+    l_theta_out = (np.round(np.tril(l_theta), 6) + 0.0).tolist() if l_theta.size else []
     return ScopeCalibration(
         scope=scope, status="calibrated", anchored=anchored, mu_prior=mu_prior, sigma_prior=sigma_prior,
-        scale_a=scale_a, scale_b=scale_b, z_bar=z_bar, items=items_out, l_theta=l_theta.tolist(),
+        scale_a=scale_a, scale_b=scale_b, z_bar=z_bar, items=items_out, l_theta=l_theta_out,
         item_order=item_order, estimates=estimates, fitted_membership=fitted_membership,
         graded_efforts=frozen_graded, cutoffs=cutoffs, leader=leader, arena_items=arena_items,
     )

@@ -1,0 +1,23 @@
+{
+  "canonical_model_id": "openai/gpt-5.6-sol",
+  "verbosity": "moderate",
+  "ergonomics": [],
+  "calibration": [],
+  "recommended_efforts": {
+    "default": "medium",
+    "software_eng": "high",
+    "architecture": "high",
+    "terminal_ops": "xhigh"
+  },
+  "effort_notes": "Raising effort from medium to high/xhigh produces large accuracy gains on hard tasks, whereas low degrades performance steeply.",
+  "summary": "Capable mid-2026 OpenAI generalist scoring strongly in architecture, terminal operations, and research across a 1.05M multimodal context.",
+  "domains": {},
+  "execution": {},
+  "qualitative_domains": [],
+  "sources_summary": [
+    "models-dev",
+    "epoch-ai",
+    "terminal-bench",
+    "qualitative-synthesis"
+  ]
+}

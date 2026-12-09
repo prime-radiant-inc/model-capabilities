@@ -1,0 +1,13 @@
+{
+  "canonical_model_id": "anthropic/claude-sonnet-4-6",
+  "card_sha256": "f233739b909688d6e35d4a13d2e10580eb4f0ec8238674226a28d52431e6a38a",
+  "provenance_sha256": "07e9894a382bdcdc06d460b2337b24cbffdba9990cb6d475c569c0475e4f9d16",
+  "rank_projection_sha256": "8e35b7062cc4ffc6625f175b58a4b986bb73adfcd252911e3d3172062650f592",
+  "prose_check_status": "pass",
+  "validator_model": "google/gemini-4-hydrogen",
+  "validator_family": "google",
+  "target_family": "anthropic",
+  "status": "pass",
+  "checked_at": "2026-12-09T02:05:00Z",
+  "issues": []
+}

@@ -1,0 +1,22 @@
+{
+  "canonical_model_id": "zhipuai/glm-5.4",
+  "verbosity": "moderate",
+  "ergonomics": [],
+  "calibration": [],
+  "recommended_efforts": {
+    "default": "high",
+    "software_eng": "max"
+  },
+  "effort_notes": "Defaults to max reasoning on Frontier evals, cutting agent token burn in half compared to GLM-5.3; try high first to trim spend.",
+  "summary": "Zhipu multimodal flagship scoring top marks in coding, UI design, and office deliverables across a 1M text/image/video/PDF context.",
+  "domains": {},
+  "execution": {},
+  "qualitative_domains": [],
+  "sources_summary": [
+    "models-dev",
+    "epoch-ai",
+    "open-evals",
+    "terminal-bench",
+    "qualitative-synthesis"
+  ]
+}

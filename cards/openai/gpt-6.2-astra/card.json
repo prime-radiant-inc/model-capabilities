@@ -1,0 +1,26 @@
+{
+  "canonical_model_id": "openai/gpt-6.2-astra",
+  "verbosity": "moderate",
+  "ergonomics": [],
+  "calibration": [],
+  "recommended_efforts": {
+    "default": "medium",
+    "architecture": "high",
+    "terminal_ops": "high"
+  },
+  "effort_notes": "Medium captures nearly all of high/xhigh quality at much lower token spend; step up to high for architecture and tough shell tasks.",
+  "summary": "Flagship late-2026 reasoning model pairing top-tier planning, math, and CLI execution with compact token output across a 1.05M context.",
+  "domains": {
+    "terminal_ops": "S"
+  },
+  "execution": {},
+  "qualitative_domains": [
+    "terminal_ops"
+  ],
+  "sources_summary": [
+    "models-dev",
+    "epoch-ai",
+    "terminal-bench",
+    "qualitative-synthesis"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "canonical_model_id": "minimax/MiniMax-M3",
+  "verbosity": "verbose",
+  "ergonomics": [],
+  "calibration": [],
+  "recommended_efforts": {
+    "default": "none"
+  },
+  "effort_notes": "Graded primarily at default/none effort; agentic runs consume exceptionally high token counts for modest resolution rates.",
+  "summary": "Open-weight 1M multimodal MiniMax model with solid coding, research, and office marks, yet weak long-horizon and computer-use execution.",
+  "domains": {},
+  "execution": {},
+  "qualitative_domains": [],
+  "sources_summary": [
+    "models-dev",
+    "epoch-ai",
+    "open-evals",
+    "terminal-bench",
+    "qualitative-synthesis"
+  ]
+}

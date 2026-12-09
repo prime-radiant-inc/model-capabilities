@@ -1,0 +1,13 @@
+{
+  "canonical_model_id": "alibaba/qwen3.8-max",
+  "card_sha256": "a9b9af823e2229fe4c6e78f1831eb628b5def19911ee6d7f1555b66306330e8c",
+  "provenance_sha256": "eec1a7726dd4146513e7765659385811a9b0a6a24f1f03d70b917e32b1790df8",
+  "rank_projection_sha256": "006ea3044ec3f81b4e2bba3d97b60989872bc1ab0f77a311986276df9851aedd",
+  "prose_check_status": "pass",
+  "validator_model": "google/gemini-4-hydrogen",
+  "validator_family": "google",
+  "target_family": "alibaba",
+  "status": "pass",
+  "checked_at": "2026-12-09T02:05:00Z",
+  "issues": []
+}

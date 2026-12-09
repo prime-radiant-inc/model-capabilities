@@ -1,0 +1,23 @@
+{
+  "canonical_model_id": "xai/grok-4.7",
+  "verbosity": "moderate",
+  "ergonomics": [],
+  "calibration": [],
+  "recommended_efforts": {
+    "default": "medium",
+    "software_eng": "high",
+    "long_horizon": "high"
+  },
+  "effort_notes": "Medium matches high closely on matched coding tasks while avoiding severe low-effort collapse; reserve high/xhigh for long runs.",
+  "summary": "Value-priced xAI flagship delivering top-tier coding, architecture, long-horizon execution, and orchestration across a 500K text/image context.",
+  "domains": {},
+  "execution": {},
+  "qualitative_domains": [],
+  "sources_summary": [
+    "models-dev",
+    "epoch-ai",
+    "open-evals",
+    "terminal-bench",
+    "qualitative-synthesis"
+  ]
+}
