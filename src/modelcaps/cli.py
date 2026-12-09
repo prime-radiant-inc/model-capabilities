@@ -67,25 +67,47 @@ _NON_ALNUM_RE = re.compile(r"[^a-z0-9]+")
 _EPOCH_CSV_MAP: dict[str, tuple[str, str, str]] = {
     # stem -> (benchmark_name, default_dataset, default_version)
     "aider_polyglot_external": ("Aider Polyglot", "default", "default"),
+    "ale_bench_external": ("ALE-Bench", "default", "default"),
     "apex_agents_external": ("APEX-Agents", "default", "default"),
     "arc_agi_external": ("ARC-AGI-1", "default", "default"),
     "arc_agi_2_external": ("ARC-AGI-2", "default", "default"),
+    "blueprint_bench_2_external": ("Blueprint-Bench", "default", "2.0"),
+    "critpt_external": ("CritPt", "default", "default"),
+    "cursorbench_external": ("CursorBench", "default", "default"),
+    "deepswe_external": ("DeepSWE", "default", "default"),
+    "ebr_bench": ("EBR-Bench", "default", "default"),
     "exploitbench_external": ("ExploitBench", "default", "default"),
+    "forecastbench_external": ("ForecastBench", "default", "default"),
+    "frontiercode_external": ("FrontierCode", "default", "default"),
     "frontiermath": ("FrontierMath", "tiers_1_3", "2025-02-28"),
+    "frontiermath_erdos": ("FrontierMath", "erdos", "v2"),
     "frontiermath_tiers_1_3_v2": ("FrontierMath", "tiers_1_3", "v2"),
     "frontiermath_tier_4": ("FrontierMath", "tier_4", "2025-07-01"),
     "frontiermath_tier_4_v2": ("FrontierMath", "tier_4", "v2"),
+    "frontierswe_external": ("FrontierSWE", "default", "default"),
     "gdp_pdf_external": ("GDP.pdf", "default", "default"),
     "gdpval_external": ("GDPval", "default", "default"),
     "gpqa_diamond": ("GPQA Diamond", "default", "default"),
+    "gso_external": ("GSO", "default", "default"),
     "hle_external": ("Humanity's Last Exam", "default", "default"),
+    "mirrorcode": ("MirrorCode", "default", "default"),
     "os_world_external": ("OSWorld", "default", "default"),
     "osworld_2_external": ("OSWorld", "default", "2.0"),
+    "posttrainbench_external": ("PostTrainBench", "default", "default"),
+    "proofbench_external": ("ProofBench", "default", "default"),
+    "rli_external": ("Remote Labor Index", "default", "default"),
+    "scicode_external": ("SciCode", "default", "default"),
+    "simplebench_external": ("SimpleBench", "default", "default"),
     "simpleqa_verified": ("SimpleQA-Verified", "default", "default"),
+    "spireclimb": ("SpireClimb", "default", "default"),
+    "surface_evolver_bench_external": ("Surface Evolver Bench", "default", "default"),
     "swe_bench_verified": ("SWE-bench Verified", "default", "default"),
     "terminalbench_external": ("Terminal-Bench", "default", "default"),
     "vending_bench_2_external": ("Vending-Bench", "default", "2"),
     "video_mme_external": ("Video-MME", "default", "default"),
+    "webdev_arena_external": ("WebDev Arena", "default", "default"),
+    "weirdml_external": ("WeirdML", "default", "default"),
+    "weirdml_v3_external": ("WeirdML", "default", "v3"),
 }
 
 
@@ -421,7 +443,8 @@ def cmd_rank(root: Path, recalibrate: bool) -> int:
         if domains:
             obs_by_scope["global"].append(obs)
             for dom in domains:
-                obs_by_scope.setdefault(dom, []).append(obs)
+                if dom != "global":
+                    obs_by_scope.setdefault(dom, []).append(obs)
 
     all_cids = sorted((set(catalog.keys()) | set(obs_by_model.keys())) - set(aliases.keys()))
     active_models: set[str] = set()

@@ -799,3 +799,300 @@ benchmarks:
     ceiling: 1.0
     scale_type: accuracy
     harness_sensitive: false
+
+  # Additional late-2026 Epoch AI open benchmarks
+  CursorBench:
+    domains: [software_eng]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  DeepSWE:
+    domains: [software_eng]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  FrontierSWE:
+    domains: [software_eng]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  FrontierCode:
+    domains: [software_eng, perf_opt]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  MirrorCode:
+    domains: [software_eng]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  WebDev Arena:
+    domains: [ui_visual, software_eng]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  ALE-Bench:
+    domains: [perf_opt]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  GSO:
+    domains: [perf_opt]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  WeirdML:
+    domains: [perf_opt]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  PostTrainBench:
+    domains: [perf_opt]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  SciCode:
+    domains: [science_math, software_eng]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  CritPt:
+    domains: [science_math]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  ProofBench:
+    domains: [science_math]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  Surface Evolver Bench:
+    domains: [science_math]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  EBR-Bench:
+    domains: [science_math]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  Blueprint-Bench:
+    domains: [vision_docs]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  Remote Labor Index:
+    domains: [office_deliverables, long_horizon]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  SimpleBench:
+    domains: [research_synthesis]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  ForecastBench:
+    domains: [research_synthesis]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  SpireClimb:
+    domains: [long_horizon]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  # Additional OpenRouter DesignArena Elo categories
+  DesignArena codecategories:
+    domains: [software_eng, ui_visual]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  DesignArena fullstack:
+    domains: [software_eng, ui_visual]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: true
+
+  DesignArena androidnative:
+    domains: [software_eng, ui_visual]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: true
+
+  DesignArena godotgamedev:
+    domains: [ui_visual, software_eng]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  DesignArena agenticgamedev:
+    domains: [ui_visual, software_eng]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: true
+
+  DesignArena asciiart:
+    domains: [ui_visual]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  DesignArena codetovideo:
+    domains: [ui_visual]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  DesignArena blender3d:
+    domains: [ui_visual]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  DesignArena python-pptxslides:
+    domains: [office_deliverables]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: true
+
+  DesignArena agentichtmlslides:
+    domains: [office_deliverables]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: true
+
+  DesignArena agenticslides:
+    domains: [office_deliverables]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: true
+
+  DesignArena agenticslides(html):
+    domains: [office_deliverables]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: true
+
+  DesignArena agenticslides(python-pptx):
+    domains: [office_deliverables]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: true
+
+  # OpenRouter API artificial_analysis capability indices (derived-only IRT input)
+  Artificial Analysis intelligence_index:
+    domains: [global]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  Artificial Analysis engineering_index:
+    domains: [software_eng, architecture]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  Artificial Analysis finance_and_accounting_index:
+    domains: [regulated_domains, office_deliverables]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  Artificial Analysis legal_index:
+    domains: [regulated_domains]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  Artificial Analysis healthcare_and_medical_index:
+    domains: [regulated_domains]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  Artificial Analysis strategy_and_ops_index:
+    domains: [office_deliverables, architecture]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  Artificial Analysis economics_index:
+    domains: [research_synthesis, regulated_domains]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  Artificial Analysis multilingual_index:
+    domains: [multilingual]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  Artificial Analysis cyber_index:
+    domains: [cybersecurity]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false

@@ -371,7 +371,7 @@ def test_card_file_rejects_fast_grunt_and_unlisted_qualitative_domain():
 
 def test_rubric_yamls_conform_to_closed_sets():
     taxonomy = load_taxonomy(REPO_ROOT / "rubric" / "taxonomy.yaml")
-    valid_irt_domains = (set(taxonomy["domains"]) - {"fast_grunt"}) | set(taxonomy["execution"])
+    valid_irt_domains = (set(taxonomy["domains"]) - {"fast_grunt"}) | set(taxonomy["execution"]) | {"global"}
     effort_vocab = set(taxonomy["effort_levels"])
 
     bmap = yaml.safe_load((REPO_ROOT / "rubric" / "benchmark_map.yaml").read_text(encoding="utf-8"))

@@ -282,6 +282,23 @@ def test_parse_epoch_csv_handles_percent_scores_elo_and_metadata_columns():
     assert elo_obs[0].dataset == "Hard-v2"
     assert elo_obs[0].version == "2026.1"
 
+    # AtCoder Performance Elo (>100) parses into elo; 0..1 Average (%) stays unscaled; Binary accuracy & Score OPT@1 parse cleanly
+    ale_csv = "Model version,Performance\ngpt-6.2-astra,2845.5\n"
+    ale_obs = parse_epoch_csv(ale_csv, "ALE-Bench")
+    assert len(ale_obs) == 1 and ale_obs[0].elo == pytest.approx(2845.5) and ale_obs[0].score is None
+
+    ptb_csv = "Model version,Average (%)\nclaude-opus-5-5,0.447\n"
+    ptb_obs = parse_epoch_csv(ptb_csv, "PostTrainBench")
+    assert len(ptb_obs) == 1 and ptb_obs[0].score == pytest.approx(0.447)
+
+    osw_csv = "Model version,Binary accuracy\ngpt-5.6-sol,0.314\n"
+    osw_obs = parse_epoch_csv(osw_csv, "OSWorld")
+    assert len(osw_obs) == 1 and osw_obs[0].score == pytest.approx(0.314)
+
+    gso_csv = "Model version,Score OPT@1\nclaude-fable-5-2,0.882\n"
+    gso_obs = parse_epoch_csv(gso_csv, "GSO")
+    assert len(gso_obs) == 1 and gso_obs[0].score == pytest.approx(0.882)
+
 
 def test_parse_aider_html_extracts_effort_variants_and_cost():
     html = """

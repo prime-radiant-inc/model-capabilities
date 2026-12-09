@@ -15,9 +15,10 @@ from modelcaps.schema import ObservationRecord
 
 EPOCH_ZIP_URL = "https://epoch.ai/data/benchmark_data.zip"
 _SCORE_COLS = (
-    "Best score (across scorers)", "mean_score", "Accuracy mean", "Accuracy",
-    "Pass@1 score", "Pass@1", "Score", "Main score", "Average score", "Overall score",
-    "Mean capability", "GDP.pdf score", "Overall (no subtitles)", "Overall", "Average", "Performance",
+    "Best score (across scorers)", "mean_score", "Accuracy mean", "Accuracy", "Binary accuracy",
+    "Pass@1 score", "Pass@1", "Score OPT@1", "Score (AVG@5)", "Score", "Main score",
+    "Average score", "Overall score", "Mean score", "Mean capability", "GDP.pdf score",
+    "Overall (no subtitles)", "Overall", "Average", "Performance",
 )
 _PERCENT_COLS = ("Percent correct", "Win Rate (%)", "Overall pass (%)", "Average (%)", "% Score")
 _KNOWN_EFFORTS = {"none", "minimal", "low", "medium", "high", "xhigh", "max", "thinking"}
@@ -87,12 +88,17 @@ def parse_epoch_csv(csv_text: str, benchmark_name: str) -> list[ObservationRecor
             for col in _SCORE_COLS:
                 if (parsed := _parse_float(row.get(col))) is not None:
                     val, is_pct = parsed
-                    score, metric = (val / 100.0 if is_pct else val), col
+                    if col == "Performance" and not is_pct and val > 100.0:
+                        elo, metric = val, col
+                    else:
+                        score, metric = (val / 100.0 if is_pct else val), col
                     break
         if elo is None and score is None:
             for col in _PERCENT_COLS:
                 if (parsed := _parse_float(row.get(col))) is not None:
-                    score, metric = parsed[0] / 100.0, col
+                    val, is_pct = parsed
+                    score = val / 100.0 if (is_pct or val > 1.0) else val
+                    metric = col
                     break
         if elo is None and score is None:
             continue

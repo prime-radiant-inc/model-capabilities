@@ -926,7 +926,7 @@
         null,
         model.evals.map((evRow) => {
           const domLabels = (evRow.domains || [])
-            .map((dk) => AXIS_META.get(dk)?.short_label || dk)
+            .map((dk) => (dk === "global" ? "Overall" : AXIS_META.get(dk)?.short_label || dk))
             .join(", ");
           const pct = Math.max(0, Math.min(100, Number(evRow.pct) || 0));
           const fillClass =
