@@ -1,0 +1,6 @@
+{
+  "canonical_model_id": "google/gemini-3.8-flash",
+  "effort_notes": "High beat the medium default on both ARC-AGI puzzle sets. The gain was larger on ARC-AGI-2, where low also trailed medium.",
+  "summary": "Flash earned stronger benchmark grades for software engineering and interface design than for office deliverables. It accepts a million tokens of context and can return up to 65,536 tokens of text.",
+  "sources_summary": ["models-dev", "epoch-ai", "open-evals", "qualitative-synthesis"]
+}

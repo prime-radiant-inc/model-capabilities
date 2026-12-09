@@ -1,0 +1,6 @@
+{
+  "canonical_model_id": "google/gemini-4-hydrogen",
+  "effort_notes": "On ARC-AGI-2, moving from low to medium gave the largest gain. High and xhigh each added less; high and xhigh tied on ARC-AGI-1.",
+  "summary": "Hydrogen targets everyday coding and agent workflows. At the listed base rates, its input and output tokens each cost half as much as Neon's.",
+  "sources_summary": ["models-dev", "epoch-ai", "qualitative-synthesis"]
+}

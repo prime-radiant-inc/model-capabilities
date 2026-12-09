@@ -1,0 +1,33 @@
+{
+  "canonical_model_id": "google/gemini-4-neon",
+  "sources": [
+    {
+      "source_url": "https://models.dev/models.json",
+      "source_type": "catalog",
+      "fetched_at": "2026-12-09T01:50:49Z",
+      "license_class": "open-metadata",
+      "notes": "Catalog description and context limit."
+    },
+    {
+      "source_url": "https://openrouter.ai/api/v1/models",
+      "source_type": "catalog-api",
+      "fetched_at": "2026-12-09T01:50:51Z",
+      "license_class": "open-metadata",
+      "notes": "Repository and terminal coding use cases."
+    },
+    {
+      "source_url": "https://epoch.ai/data/benchmark_data.zip",
+      "source_type": "benchmark-csv",
+      "fetched_at": "2026-12-09T01:50:51Z",
+      "license_class": "cc-by-4.0",
+      "notes": "Compared low, medium, and high effort on both ARC puzzle benchmarks."
+    },
+    {
+      "source_url": "https://www.tbench.ai/",
+      "source_type": "leaderboard-html",
+      "fetched_at": "2026-12-09T01:50:53Z",
+      "license_class": "open-leaderboard",
+      "notes": "Neon run with Antigravity CLI at xhigh effort."
+    }
+  ]
+}

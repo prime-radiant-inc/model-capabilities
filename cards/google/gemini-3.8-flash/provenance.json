@@ -1,0 +1,33 @@
+{
+  "canonical_model_id": "google/gemini-3.8-flash",
+  "sources": [
+    {
+      "source_url": "https://models.dev/api.json",
+      "source_type": "catalog",
+      "fetched_at": "2026-12-09T01:50:50Z",
+      "license_class": "open-metadata",
+      "notes": "Verified the advertised token limits."
+    },
+    {
+      "source_url": "https://models.dev/models.json",
+      "source_type": "catalog",
+      "fetched_at": "2026-12-09T01:50:49Z",
+      "license_class": "open-metadata",
+      "notes": "Input and output limits and benchmark observations."
+    },
+    {
+      "source_url": "https://openrouter.ai/api/v1/models",
+      "source_type": "catalog-api",
+      "fetched_at": "2026-12-09T01:50:51Z",
+      "license_class": "open-metadata",
+      "notes": "Default effort and benchmark records for interfaces and office work."
+    },
+    {
+      "source_url": "https://epoch.ai/data/benchmark_data.zip",
+      "source_type": "benchmark-csv",
+      "fetched_at": "2026-12-09T01:50:51Z",
+      "license_class": "cc-by-4.0",
+      "notes": "ARC effort comparisons and office task observations."
+    }
+  ]
+}

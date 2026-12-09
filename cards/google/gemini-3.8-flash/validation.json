@@ -1,0 +1,13 @@
+{
+  "canonical_model_id": "google/gemini-3.8-flash",
+  "card_sha256": "ecf76a3a4da3cb89623c11a7cb46b18b03d7a69a43316e8944a81290cebc4229",
+  "provenance_sha256": "70afda8ff59575b837b4896e3735c6af1e9169cf3fc41ede2a8fce9bd97eee4a",
+  "rank_projection_sha256": "781195608b1f5de8fd1f8f4dbc158831e7963ad710f1569199a3229558222368",
+  "prose_check_status": "pass",
+  "validator_model": "openai/gpt-6.2-astra",
+  "validator_family": "openai",
+  "target_family": "google",
+  "status": "pass",
+  "checked_at": "2026-12-09T06:18:07Z",
+  "issues": []
+}

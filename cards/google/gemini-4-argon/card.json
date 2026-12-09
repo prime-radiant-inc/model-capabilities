@@ -1,0 +1,6 @@
+{
+  "canonical_model_id": "google/gemini-4-argon",
+  "effort_notes": "Medium and high tied on ARC-AGI-1. On ARC-AGI-2, high improved on medium, though the larger gain came from moving from low to medium.",
+  "summary": "Argon targets math and science work and accepts PDFs, images, audio, and video. Its million-token context pairs with a 32,768-token output limit.",
+  "sources_summary": ["models-dev", "epoch-ai", "qualitative-synthesis"]
+}

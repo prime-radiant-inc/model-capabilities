@@ -1,0 +1,6 @@
+{
+  "canonical_model_id": "google/gemini-4-neon",
+  "effort_notes": "Low and medium tied on both ARC-AGI puzzle sets; high scored lower on both. These comparisons cover puzzles only.",
+  "summary": "Neon targets repository and terminal work and accepts a million tokens of context. With Antigravity CLI at xhigh effort, it solved most tasks on Terminal-Bench 4.1.",
+  "sources_summary": ["models-dev", "epoch-ai", "terminal-bench", "qualitative-synthesis"]
+}

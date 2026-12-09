@@ -5124,6 +5124,7 @@
         "terminal_ops": "A",
         "ui_visual": "A"
       },
+      "effort_notes": "OpenRouter offers low, medium, and high, with medium as the default. The ranker uses high as its reference; the available runs do not establish an advantage over medium.",
       "execution": {
         "computer_use": "B",
         "long_horizon": "C",
@@ -5153,8 +5154,10 @@
       "sources_summary": [
         "models-dev",
         "epoch-ai",
-        "open-evals"
+        "open-evals",
+        "qualitative-synthesis"
       ],
+      "summary": "The benchmark grades favor shell tasks over office deliverables. Agent choice matters when reading the terminal results: Epoch reports higher accuracy with TongAgents than with Gemini CLI.",
       "traits": {
         "cost_tier": "$$$"
       },
@@ -5374,6 +5377,7 @@
         "software_eng": "A",
         "ui_visual": "A"
       },
+      "effort_notes": "High beat the medium default on both ARC-AGI puzzle sets. The gain was larger on ARC-AGI-2, where low also trailed medium.",
       "execution": {
         "long_horizon": "A",
         "orchestration": "A"
@@ -5394,8 +5398,10 @@
         "models-dev",
         "epoch-ai",
         "open-evals",
-        "terminal-bench"
+        "terminal-bench",
+        "qualitative-synthesis"
       ],
+      "summary": "Flash earned stronger benchmark grades for software engineering and interface design than for office deliverables. It accepts a million tokens of context and can return up to 65,536 tokens of text.",
       "traits": {
         "cost_tier": "$$"
       },
@@ -5411,6 +5417,7 @@
         "software_eng": "A",
         "ui_visual": "S"
       },
+      "effort_notes": "Medium and high tied on ARC-AGI-1. On ARC-AGI-2, high improved on medium, though the larger gain came from moving from low to medium.",
       "execution": {
         "long_horizon": "S",
         "orchestration": "S"
@@ -5431,8 +5438,11 @@
       "sources_summary": [
         "epoch-ai",
         "open-evals",
-        "terminal-bench"
+        "terminal-bench",
+        "models-dev",
+        "qualitative-synthesis"
       ],
+      "summary": "Argon targets math and science work and accepts PDFs, images, audio, and video. Its million-token context pairs with a 32,768-token output limit.",
       "traits": {
         "cost_tier": "$$$"
       },
@@ -5448,6 +5458,7 @@
         "software_eng": "S",
         "ui_visual": "S"
       },
+      "effort_notes": "Medium beat both low and high on ARC-AGI-1 and ARC-AGI-2. The terminal benchmark used high without a matched medium run.",
       "execution": {
         "long_horizon": "S",
         "orchestration": "S"
@@ -5469,8 +5480,10 @@
       "sources_summary": [
         "epoch-ai",
         "open-evals",
-        "terminal-bench"
+        "terminal-bench",
+        "qualitative-synthesis"
       ],
+      "summary": "For terminal coding, Carbon outscored both Hydrogen and Argon on Terminal-Bench 4.1 with the same agent, Antigravity CLI, and the same high effort setting.",
       "traits": {
         "cost_tier": "$$$"
       },
@@ -5486,6 +5499,7 @@
         "software_eng": "S",
         "ui_visual": "S"
       },
+      "effort_notes": "On ARC-AGI-2, moving from low to medium gave the largest gain. High and xhigh each added less; high and xhigh tied on ARC-AGI-1.",
       "execution": {
         "long_horizon": "S",
         "orchestration": "S"
@@ -5507,8 +5521,10 @@
         "models-dev",
         "epoch-ai",
         "open-evals",
-        "terminal-bench"
+        "terminal-bench",
+        "qualitative-synthesis"
       ],
+      "summary": "Hydrogen targets everyday coding and agent workflows. At the listed base rates, its input and output tokens each cost half as much as Neon's.",
       "traits": {
         "cost_tier": "$$"
       },
@@ -5524,6 +5540,7 @@
         "software_eng": "S",
         "ui_visual": "S"
       },
+      "effort_notes": "Low and medium tied on both ARC-AGI puzzle sets; high scored lower on both. These comparisons cover puzzles only.",
       "execution": {},
       "graded_effort": "medium",
       "name": "Gemini 4 Neon",
@@ -5539,8 +5556,11 @@
       "sources_summary": [
         "epoch-ai",
         "open-evals",
-        "terminal-bench"
+        "terminal-bench",
+        "models-dev",
+        "qualitative-synthesis"
       ],
+      "summary": "Neon targets repository and terminal work and accepts a million tokens of context. With Antigravity CLI at xhigh effort, it solved most tasks on Terminal-Bench 4.1.",
       "traits": {
         "cost_tier": "$$$"
       },

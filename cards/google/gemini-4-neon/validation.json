@@ -1,0 +1,13 @@
+{
+  "canonical_model_id": "google/gemini-4-neon",
+  "card_sha256": "cdfdca176c8b24592234b6605366ebcc5a030909867e2d5e52174480a56a2077",
+  "provenance_sha256": "f7428a35c75b39dfa300dbc15562b8ec029a35e911d4c372796e12fd0b7f145e",
+  "rank_projection_sha256": "7be0ea5950f41b136e21573b4a9d6d4ce908fd13ac5bd54c821e1a74d51d27b8",
+  "prose_check_status": "pass",
+  "validator_model": "openai/gpt-6.2-astra",
+  "validator_family": "openai",
+  "target_family": "google",
+  "status": "pass",
+  "checked_at": "2026-12-09T06:18:13Z",
+  "issues": []
+}

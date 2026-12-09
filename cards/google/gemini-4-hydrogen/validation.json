@@ -1,0 +1,13 @@
+{
+  "canonical_model_id": "google/gemini-4-hydrogen",
+  "card_sha256": "819077aa7f1311ef6259694238e72d309e7fef697f18aa004492e16d57279114",
+  "provenance_sha256": "2f8a45b23eac6cc7ec1134bea5adce35428e303a68eba07c9bf3fb46d49ff6ad",
+  "rank_projection_sha256": "ba7ae19ec46e67063e9896364e0bb2dd90aad2d47a7e8f78a5d688d5e7985d54",
+  "prose_check_status": "pass",
+  "validator_model": "openai/gpt-6.2-astra",
+  "validator_family": "openai",
+  "target_family": "google",
+  "status": "pass",
+  "checked_at": "2026-12-09T06:18:11Z",
+  "issues": []
+}

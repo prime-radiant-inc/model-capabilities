@@ -1,0 +1,6 @@
+{
+  "canonical_model_id": "google/gemini-4-carbon",
+  "effort_notes": "Medium beat both low and high on ARC-AGI-1 and ARC-AGI-2. The terminal benchmark used high without a matched medium run.",
+  "summary": "For terminal coding, Carbon outscored both Hydrogen and Argon on Terminal-Bench 4.1 with the same agent, Antigravity CLI, and the same high effort setting.",
+  "sources_summary": ["epoch-ai", "terminal-bench", "qualitative-synthesis"]
+}

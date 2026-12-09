@@ -1,0 +1,19 @@
+{
+  "canonical_model_id": "google/gemini-4-carbon",
+  "sources": [
+    {
+      "source_url": "https://epoch.ai/data/benchmark_data.zip",
+      "source_type": "benchmark-csv",
+      "fetched_at": "2026-12-09T01:50:51Z",
+      "license_class": "cc-by-4.0",
+      "notes": "Compared three effort settings on both ARC puzzle benchmarks."
+    },
+    {
+      "source_url": "https://www.tbench.ai/",
+      "source_type": "leaderboard-html",
+      "fetched_at": "2026-12-09T01:50:53Z",
+      "license_class": "open-leaderboard",
+      "notes": "Compared Carbon, Hydrogen, and Argon with the same agent at high effort."
+    }
+  ]
+}

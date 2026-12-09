@@ -1,0 +1,26 @@
+{
+  "canonical_model_id": "google/gemini-4-hydrogen",
+  "sources": [
+    {
+      "source_url": "https://models.dev/api.json",
+      "source_type": "catalog",
+      "fetched_at": "2026-12-09T01:50:50Z",
+      "license_class": "open-metadata",
+      "notes": "Compared the base text input and output prices for Hydrogen and Neon."
+    },
+    {
+      "source_url": "https://models.dev/models.json",
+      "source_type": "catalog",
+      "fetched_at": "2026-12-09T01:50:49Z",
+      "license_class": "open-metadata",
+      "notes": "Identifies everyday coding and agent workflows as intended uses."
+    },
+    {
+      "source_url": "https://epoch.ai/data/benchmark_data.zip",
+      "source_type": "benchmark-csv",
+      "fetched_at": "2026-12-09T01:50:51Z",
+      "license_class": "cc-by-4.0",
+      "notes": "Compared four effort settings on the ARC puzzle benchmarks."
+    }
+  ]
+}

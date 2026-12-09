@@ -1,0 +1,6 @@
+{
+  "canonical_model_id": "google/gemini-3.1-pro-preview",
+  "effort_notes": "OpenRouter offers low, medium, and high, with medium as the default. The ranker uses high as its reference; the available runs do not establish an advantage over medium.",
+  "summary": "The benchmark grades favor shell tasks over office deliverables. Agent choice matters when reading the terminal results: Epoch reports higher accuracy with TongAgents than with Gemini CLI.",
+  "sources_summary": ["models-dev", "epoch-ai", "open-evals", "qualitative-synthesis"]
+}
