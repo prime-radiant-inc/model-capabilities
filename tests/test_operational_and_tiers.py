@@ -16,7 +16,7 @@ from modelcaps.ranker.tiers import assign_irt_tier, assign_model_confidence
 from modelcaps.schema import FastGruntCalibration, ObservationRecord, ScopeCalibration
 
 
-def test_unknown_price_stays_none_while_explicit_free_is_zero():
+def test_canonical_price_uses_real_paid_api_and_leaves_zero_or_local_unpriced():
     # Null cost across all rows (including open-weights hosted model) stays unknown (None).
     unknown_rows = [
         {"provider_id": "cohere", "open_weights": True, "cost": None},
@@ -25,21 +25,32 @@ def test_unknown_price_stays_none_while_explicit_free_is_zero():
     assert select_canonical_price("cohere/c4ai-aya-vision-32b", unknown_rows) is None
     assert base_cost_tier(None) is None
 
-    # Third-party subscription/free wrapper without open-weights or first-party metadata stays unknown.
+    # Third-party subscription/free wrapper without paid API pricing stays unknown.
     third_party_zero = [
         {"provider_id": "github-copilot", "cost": {"input": 0.0, "output": 0.0}},
     ]
     assert select_canonical_price("openai/gpt-5", third_party_zero) is None
 
-    # Explicit first-party input=0, output=0 -> 0.0 ("$").
-    fp_free = [{"provider_id": "meta", "cost": {"input": 0.0, "output": 0.0}}]
-    assert select_canonical_price("meta/llama-4-local", fp_free) == 0.0
-    assert base_cost_tier(0.0) == "$"
+    # First-party $0/$0 placeholder or weights-only catalog entry with NO paid providers stays None.
+    fp_zero_only = [{"provider_id": "poolside", "open_weights": True, "cost": {"input": 0.0, "output": 0.0}}]
+    assert select_canonical_price("poolside/laguna-m.1", fp_zero_only) is None
 
-    # Explicit open-weights input=0, output=0 or local_only -> 0.0 ("$").
-    ow_free = [{"provider_id": "ollama", "open_weights": True, "cost": {"input": 0.0, "output": 0.0}}]
-    assert select_canonical_price("qwen/qwen3-32b", ow_free) == 0.0
-    assert select_canonical_price("qwen/qwen3-32b", [{"provider_id": "ollama", "local_only": True, "cost": None}]) == 0.0
+    # First-party $0/$0 placeholder MUST NOT override real paid API pricing on hosting providers (Beam regression).
+    beam_rows = [
+        {"provider_id": "reflection", "open_weights": True, "cost": {"input": 0.0, "output": 0.0}},
+        {"provider_id": "openrouter", "open_weights": True, "cost": {"input": 0.3, "output": 1.0}},
+        {"provider_id": "togetherai", "open_weights": True, "cost": {"input": 0.4, "output": 1.2}},
+        {"provider_id": "huggingface", "open_weights": True, "cost": {"input": 0.25, "output": 1.0}},
+    ]
+    # Blended: openrouter=0.475, togetherai=0.60, huggingface=0.4375 -> median=0.475
+    assert select_canonical_price("reflection/beam-1.0-501b-a23b", beam_rows) == pytest.approx(0.475)
+    assert base_cost_tier(0.475) == "$"
+
+    # Local-only / zero-priced open-weights rows without paid API pricing stay None (unpriced, not $0).
+    ow_zero = [{"provider_id": "ollama", "open_weights": True, "cost": {"input": 0.0, "output": 0.0}}]
+    assert select_canonical_price("qwen/qwen3-32b", ow_zero) is None
+    assert select_canonical_price("qwen/qwen3-32b", [{"provider_id": "ollama", "local_only": True, "cost": None}]) is None
+    assert base_cost_tier(0.0) is None
 
     # First-party positive row beats reseller median; 3:1 blended price (3*in + out)/4.
     mixed_rows = [

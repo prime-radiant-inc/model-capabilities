@@ -149,7 +149,6 @@
     frontierWeights: "",
     frontierDateFrom: "",
     frontierDateTo: "",
-    frontierPaidOnly: false,
     frontierShowCi: false,
   };
 
@@ -215,7 +214,6 @@
     frontierDateLabel: document.getElementById("frontier-date-label"),
     frontierDate6m: document.getElementById("frontier-date-6m"),
     frontierDateAll: document.getElementById("frontier-date-all"),
-    frontierPaidOnly: document.getElementById("frontier-paid-only"),
     frontierShowCi: document.getElementById("frontier-show-ci"),
     frontierReset: document.getElementById("frontier-reset"),
     frontierStatus: document.getElementById("frontier-status"),
@@ -1709,7 +1707,7 @@
   };
 
   function formatPrice(price) {
-    if (price === 0) return "Free";
+    if (price == null || price <= 0) return "Unpriced";
     if (price < 0.1) return `$${price.toFixed(3)}`;
     if (price < 1) return `$${price.toFixed(2)}`;
     if (price < 10) return Number.isInteger(price) ? `$${price}` : `$${price.toFixed(2)}`;
@@ -1742,18 +1740,17 @@
       state.frontierVendor ||
         state.frontierProvider ||
         state.frontierWeights ||
-        state.frontierPaidOnly ||
         dateFiltered
     );
   }
 
   function filterCategoryPoints(cat) {
     return (cat.points || []).filter((p) => {
+      if (p.price == null || p.price <= 0) return false;
       if (state.frontierVendor && p.vendor !== state.frontierVendor) return false;
       if (state.frontierProvider && !(p.providers || []).includes(state.frontierProvider)) return false;
       if (!matchesWeightsFilter(p.open_weights, p.local_tier, state.frontierWeights)) return false;
       if (!matchesDateWindow(p.release_date, state.frontierDateFrom, state.frontierDateTo)) return false;
-      if (state.frontierPaidOnly && p.price <= 0) return false;
       return true;
     });
   }
@@ -1785,14 +1782,12 @@
 
   function buildPlotScales(points, cutoffs, bounds) {
     const paidPrices = points.filter((p) => p.price > 0).map((p) => p.price);
-    const hasFree = points.some((p) => p.price === 0);
 
     const minPaid = paidPrices.length ? Math.min(...paidPrices) : 0.1;
     const maxPaid = paidPrices.length ? Math.max(...paidPrices) : 20;
     const logPaidMin = Math.min(Math.log10(0.1), Math.floor(Math.log10(minPaid) * 4) / 4 - 0.08);
     const logPaidMax = Math.max(Math.log10(24), Math.log10(maxPaid) + 0.16);
-    const logFreeX = logPaidMin - 0.34;
-    const logMin = hasFree ? logFreeX - 0.12 : logPaidMin - 0.06;
+    const logMin = logPaidMin - 0.06;
     const logMax = logPaidMax;
 
     const cVals = points.map((p) => p.c);
@@ -1813,12 +1808,12 @@
     const plotH = bounds.bottom - bounds.top;
 
     const xOf = (price) => {
-      const lx = price <= 0 ? logFreeX : Math.log10(Math.max(price, 0.001));
+      const lx = Math.log10(Math.max(price, 0.001));
       return bounds.left + ((lx - logMin) / (logMax - logMin)) * plotW;
     };
     const yOf = (c) => bounds.bottom - ((c - yMin) / (yMax - yMin)) * plotH;
 
-    return { hasFree, logFreeX, logPaidMin, logMin, logMax, yMin, yMax, xOf, yOf };
+    return { logPaidMin, logMin, logMax, yMin, yMax, xOf, yOf };
   }
 
   function placeFrontierLabels(paretoPoints, scales, bounds) {
@@ -1891,7 +1886,7 @@
       el("div", { class: "tooltip-id", text: pt.id }),
       el("div", { class: "tooltip-grid" }, [
         el("span", { class: "tooltip-k", text: "Blended price" }),
-        el("span", { class: "tooltip-v", text: pt.price === 0 ? "Free" : `${formatPrice(pt.price)} / 1M` }),
+        el("span", { class: "tooltip-v", text: `${formatPrice(pt.price)} / 1M` }),
         el("span", { class: "tooltip-k", text: "Capability" }),
         el("span", { class: "tooltip-v", text: `${pt.c.toFixed(1)} +/- ${(1.645 * pt.se).toFixed(1)}` }),
         el("span", { class: "tooltip-k", text: "Tier" }),
@@ -1945,26 +1940,7 @@
     }
 
     // 2. Vertical price ticks & gridlines
-    const priceTicks = [0.1, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64];
-    if (scales.hasFree) {
-      const fx = scales.xOf(0);
-      nodes.push(svgEl("line", { x1: fx, y1: bounds.top, x2: fx, y2: bounds.bottom, class: "svg-grid-line" }));
-      nodes.push(
-        svgEl("text", { x: fx, y: bounds.bottom + 18, "text-anchor": "middle", class: "svg-tick-text", text: "Free" })
-      );
-      const sepX = (fx + scales.xOf(Math.pow(10, scales.logPaidMin))) / 2;
-      nodes.push(
-        svgEl("line", {
-          x1: sepX,
-          y1: bounds.top,
-          x2: sepX,
-          y2: bounds.bottom,
-          stroke: "#CBD5E1",
-          "stroke-width": "1",
-          "stroke-dasharray": "2 4",
-        })
-      );
-    }
+    const priceTicks = [0.05, 0.1, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64];
 
     for (const tick of priceTicks) {
       const lx = Math.log10(tick);
@@ -2198,11 +2174,6 @@
     nodes.push(svgEl("line", { x1: bounds.left, y1: bounds.bottom, x2: bounds.right, y2: bounds.bottom, class: "svg-axis-line" }));
     nodes.push(svgEl("line", { x1: bounds.left, y1: bounds.top, x2: bounds.left, y2: bounds.bottom, class: "svg-axis-line" }));
 
-    if (scales.hasFree) {
-      nodes.push(
-        svgEl("text", { x: scales.xOf(0), y: H - 7, "text-anchor": "middle", class: "svg-tick-text", text: "Free" })
-      );
-    }
     for (const tick of [0.25, 1, 4, 16]) {
       const lx = Math.log10(tick);
       if (lx < scales.logPaidMin || lx > scales.logMax) continue;
@@ -2298,7 +2269,6 @@
     state.frontierWeights = "";
     state.frontierDateFrom = "";
     state.frontierDateTo = "";
-    state.frontierPaidOnly = false;
     syncUrlState();
     renderFrontiers();
   }
@@ -2320,7 +2290,6 @@
     dom.frontierVendor.value = state.frontierVendor;
     dom.frontierProvider.value = state.frontierProvider;
     dom.frontierWeights.value = state.frontierWeights;
-    dom.frontierPaidOnly.checked = state.frontierPaidOnly;
     dom.frontierShowCi.checked = state.frontierShowCi;
     dom.frontierReset.hidden = !activeFrontierFiltersExist();
 
@@ -2340,7 +2309,11 @@
 
     dom.frontierTitle.textContent = cat.label;
     dom.frontierScope.textContent = cat.scope;
-    dom.frontierStatus.textContent = `${points.length} models plotted, ${pareto.length} on frontier`;
+    const unpricedNote =
+      cat.unpriced_count > 0
+        ? ` (${cat.unpriced_count} unpriced/local models excluded; see Models tab)`
+        : "";
+    dom.frontierStatus.textContent = `${points.length} paid API models plotted, ${pareto.length} on frontier${unpricedNote}`;
 
     hideFrontierTooltip();
     if (points.length === 0) {
@@ -2510,7 +2483,6 @@
     if (params.get("fweights")) state.frontierWeights = params.get("fweights");
     if (params.get("ffrom")) state.frontierDateFrom = params.get("ffrom");
     if (params.get("fto")) state.frontierDateTo = params.get("fto");
-    if (params.get("fpaid") === "1") state.frontierPaidOnly = true;
     if (params.get("fci") === "1") state.frontierShowCi = true;
 
     if (params.get("q")) state.search = params.get("q");
@@ -2570,7 +2542,6 @@
       if (state.frontierWeights) params.set("fweights", state.frontierWeights);
       if (state.frontierDateFrom && state.frontierDateFrom > firstMo) params.set("ffrom", state.frontierDateFrom);
       if (state.frontierDateTo && state.frontierDateTo < lastMo) params.set("fto", state.frontierDateTo);
-      if (state.frontierPaidOnly) params.set("fpaid", "1");
       if (state.frontierShowCi) params.set("fci", "1");
     } else {
       if (state.search.trim()) params.set("q", state.search.trim());
@@ -2655,11 +2626,6 @@
     });
     dom.frontierWeights.addEventListener("change", (ev) => {
       state.frontierWeights = ev.target.value;
-      syncUrlState();
-      renderFrontiers();
-    });
-    dom.frontierPaidOnly.addEventListener("change", (ev) => {
-      state.frontierPaidOnly = Boolean(ev.target.checked);
       syncUrlState();
       renderFrontiers();
     });

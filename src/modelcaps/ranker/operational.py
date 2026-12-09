@@ -110,7 +110,12 @@ def _nonneg_num(value: Any) -> float | None:
 
 
 def select_canonical_price(canonical_id: str, api_rows: list[dict[str, Any]]) -> float | None:
-    """Select canonical 3:1 blended $/1M token price, distinguishing explicit $0 free from unknown."""
+    """Select canonical 3:1 blended paid API $/1M token price, returning None when unpriced.
+
+    Zero-cost ($0/$0) catalog placeholders, temporary promo endpoints, and local-only weight
+    entries are ignored so they never override real paid hosting prices or appear as $0/1M
+    on cost-per-token Pareto frontiers.
+    """
     vendor = canonical_id.split("/", 1)[0].strip().lower() if "/" in canonical_id else ""
     fam_map = _vendor_family_map()
     vendor_fam = fam_map.get(vendor, vendor)
@@ -118,7 +123,6 @@ def select_canonical_price(canonical_id: str, api_rows: list[dict[str, Any]]) ->
     fp_exact_pos: list[float] = []
     fp_family_pos: list[float] = []
     other_pos: list[float] = []
-    fp_free, open_free = False, False
 
     for row in api_rows:
         if not isinstance(row, dict):
@@ -128,9 +132,6 @@ def select_canonical_price(canonical_id: str, api_rows: list[dict[str, Any]]) ->
         pid = str(row.get("provider_id") or row.get("provider") or "").strip().lower()
         exact_fp = bool(vendor and pid == vendor)
         family_fp = bool(vendor and pid and fam_map.get(pid, pid) == vendor_fam)
-        is_open = bool(row.get("open_weights")) or bool(row.get("local_only")) or pid in _LOCAL_PROVIDERS
-        if bool(row.get("local_only")):
-            open_free = True
 
         cost = row.get("cost")
         if not isinstance(cost, dict):
@@ -138,31 +139,20 @@ def select_canonical_price(canonical_id: str, api_rows: list[dict[str, Any]]) ->
         inp, out = _nonneg_num(cost.get("input")), _nonneg_num(cost.get("output"))
         if inp is None and out is None:
             continue
-        if inp == 0.0 and out == 0.0:
-            if exact_fp or family_fp:
-                fp_free = True
-            elif is_open or not pid:
-                open_free = True
-            continue
-
         blended = (3.0 * inp + out) / 4.0 if (inp is not None and out is not None) else float(inp if inp is not None else out)
         if blended <= 0.0:
             continue
         (fp_exact_pos if exact_fp else fp_family_pos if family_fp else other_pos).append(blended)
 
-    for bucket in (fp_exact_pos, fp_family_pos):
+    for bucket in (fp_exact_pos, fp_family_pos, other_pos):
         if bucket:
             return float(statistics.median(bucket))
-    if fp_free:
-        return 0.0
-    if other_pos:
-        return float(statistics.median(other_pos))
-    return 0.0 if open_free else None
+    return None
 
 
 def base_cost_tier(blended_price: float | None) -> CostTier | None:
-    """Bucket a known 3:1 blended price into base cost_tier before verbosity adjustment."""
-    if blended_price is None or not math.isfinite(blended_price) or blended_price < 0.0:
+    """Bucket a known positive 3:1 blended API price into base cost_tier before verbosity adjustment."""
+    if blended_price is None or not math.isfinite(blended_price) or blended_price <= 0.0:
         return None
     if blended_price < 0.50:
         return "$"

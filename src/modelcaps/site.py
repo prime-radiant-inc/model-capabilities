@@ -427,7 +427,7 @@ def build_frontier_payload(
 
             op = cal_state.operational.get(cid) or {}
             price_raw = op.get("blended_price")
-            if not isinstance(price_raw, (int, float)) or not math.isfinite(price_raw) or price_raw < 0:
+            if not isinstance(price_raw, (int, float)) or not math.isfinite(price_raw) or price_raw <= 0:
                 unpriced_count += 1
                 continue
 
@@ -594,10 +594,8 @@ _SHORT_AXIS_CODE: dict[str, str] = {
 
 
 def _fmt_price_md(price: float | None) -> str:
-    if price is None or not math.isfinite(price):
-        return "?"
-    if price == 0.0:
-        return "free"
+    if price is None or not math.isfinite(price) or price <= 0.0:
+        return "unpriced"
     if price < 0.1:
         return f"${price:.3f}"
     if price < 1.0:
@@ -686,7 +684,7 @@ def build_agent_markdown(
         f"# Model Capabilities Routing Guide (`{doc.taxonomy_version}`, updated {doc.generated_at[:10]})",
         "",
         "Compact cost-vs-capability guide for selecting models and delegating subtasks.",
-        "- **Price:** 3:1 blended `$/1M` tokens `(3 * input + output) / 4` (`free` = verified `$0` / local).",
+        "- **Price:** 3:1 blended paid API `$/1M` tokens `(3 * input + output) / 4`. Open-weights models without paid API pricing are omitted from cost Pareto ladders and still listed under Section 2 local-computer picks.",
         "- **Index:** Derived Beta-IRT reporting scale `140 +/- 10` calibrated daily on the rolling 6-month active cohort (`+10` = 1 SD).",
         "- **Tiers:** `S` top ~10% frontier (within 4 pts of scope ceiling), `A` 65-90%, `B` 30-65%, `C` bottom 30%; `*` marks thin/provisional evidence.",
         "- **How to route:** Pick **Budget** (`<= $0.50`) for routine subtasks, **Value** (`$1-$4`) for high-quality daily work, or **Peak** (`$6-$16`) for hard reasoning and multi-file work. If your configured provider lacks the listed leader, pick from Other S-tier peers or Section 3.",
@@ -783,6 +781,37 @@ def build_agent_markdown(
         )
         featured_ids.update(p["id"] for p in ow_global)
 
+    # Include both priced and unpriced calibrated open-weights models for local-computer hardware picks.
+    global_sc = cal_state.scopes.get("global")
+    local_pool: list[dict[str, Any]] = []
+    if global_sc is not None and global_sc.status == "calibrated" and global_sc.cutoffs:
+        for cid, eff in global_sc.graded_efforts.items():
+            if cid not in doc.models:
+                continue
+            m_op = op.get(cid) or {}
+            ltier = m_op.get("local_tier")
+            if not m_op.get("open_weights") or ltier not in ("laptop_24gb", "workstation_64gb", "desktop_128gb"):
+                continue
+            est = global_sc.estimates.get(f"{cid}|{eff}")
+            if not isinstance(est, dict):
+                continue
+            c_raw, se_raw = est.get("c_hat"), est.get("se")
+            if not isinstance(c_raw, (int, float)) or not isinstance(se_raw, (int, float)):
+                continue
+            tier, _ = assign_irt_tier(float(c_raw), float(se_raw), int(est.get("n_unsaturated", 0)), global_sc)
+            raw_p = m_op.get("blended_price")
+            p_val = float(raw_p) if isinstance(raw_p, (int, float)) and math.isfinite(raw_p) and raw_p > 0 else None
+            local_pool.append(
+                {
+                    "id": cid,
+                    "c": round(float(c_raw), 2),
+                    "tier": tier,
+                    "price": p_val,
+                    "params_b": m_op.get("params_b"),
+                    "local_tier": ltier,
+                }
+            )
+
     local_buckets = [
         ("Desktop `<= 128 GB` RAM (`<= 150B` at Q4)", {"laptop_24gb", "workstation_64gb", "desktop_128gb"}),
         ("Workstation `<= 64 GB` RAM (`<= 80B` at Q4)", {"laptop_24gb", "workstation_64gb"}),
@@ -790,13 +819,15 @@ def build_agent_markdown(
     ]
     for label, allowed_tiers in local_buckets:
         matches = sorted(
-            [p for p in global_pts if p.get("local_tier") in allowed_tiers],
-            key=lambda p: (-p["c"], p["price"], p["id"]),
+            [p for p in local_pool if p.get("local_tier") in allowed_tiers],
+            key=lambda p: (-p["c"], p["price"] if p["price"] is not None else math.inf, p["id"]),
         )[:3]
         if matches:
             featured_ids.update(p["id"] for p in matches[:2])
             items = ", ".join(
-                f"`{p['id']}` ({_fmt_params_tag(True, p.get('params_b'), p.get('local_tier'))}, {_fmt_price_md(p['price'])} hosted, overall {p['tier']} {p['c']:.0f})"
+                f"`{p['id']}` ({_fmt_params_tag(True, p.get('params_b'), p.get('local_tier'))}, "
+                f"{_fmt_price_md(p['price']) + ' hosted' if p['price'] is not None else 'local weights'}, "
+                f"overall {p['tier']} {p['c']:.0f})"
                 for p in matches
             )
             lines.append(f"- **Local computer {label}:** {items}")

@@ -63,7 +63,7 @@ Assign qualitative tiers in `card.json` **only** when Phase 2 produced no tier f
 ### 4.1 Ownership Split
 - **Phase 2+4 owned (never set in `card.json`):**
   - `speed`: `fast` (`>= 100 tok/s`), `medium` (`40-99 tok/s`), `slow` (`< 40 tok/s`). Omit if unknown.
-  - `cost_tier`: `$` (`< $0.50` / verified free), `$$` (`$0.50-$3.00`), `$$$` (`$3.00-$15.00`), `$$$$` (`> $15.00`) on 3:1 blended $/1M tokens, bumped +1 tier (capped at `$$$$`) in Phase 4 when `verbosity == "verbose"`.
+  - `cost_tier`: `$` (`< $0.50`), `$$` (`$0.50-$3.00`), `$$$` (`$3.00-$15.00`), `$$$$` (`> $15.00`) on 3:1 blended paid API $/1M tokens, bumped +1 tier (capped at `$$$$`) in Phase 4 when `verbosity == "verbose"`. Zero-priced catalog placeholders and local-only weight entries without paid API pricing leave `cost_tier` null and are excluded from cost-per-token Pareto frontiers.
 - **Phase 3 (`card.json`) owned:**
   - `verbosity`: `concise`, `moderate`, `verbose` (how wordy final replies and tool explanations are).
   - `ergonomics` (unique tags):

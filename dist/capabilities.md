@@ -1,7 +1,7 @@
 # Model Capabilities Routing Guide (`2026-12`, updated 2026-12-09)
 
 Compact cost-vs-capability guide for selecting models and delegating subtasks.
-- **Price:** 3:1 blended `$/1M` tokens `(3 * input + output) / 4` (`free` = verified `$0` / local).
+- **Price:** 3:1 blended paid API `$/1M` tokens `(3 * input + output) / 4`. Open-weights models without paid API pricing are omitted from cost Pareto ladders and still listed under Section 2 local-computer picks.
 - **Index:** Derived Beta-IRT reporting scale `140 +/- 10` calibrated daily on the rolling 6-month active cohort (`+10` = 1 SD).
 - **Tiers:** `S` top ~10% frontier (within 4 pts of scope ceiling), `A` 65-90%, `B` 30-65%, `C` bottom 30%; `*` marks thin/provisional evidence.
 - **How to route:** Pick **Budget** (`<= $0.50`) for routine subtasks, **Value** (`$1-$4`) for high-quality daily work, or **Peak** (`$6-$16`) for hard reasoning and multi-file work. If your configured provider lacks the listed leader, pick from Other S-tier peers or Section 3.
@@ -167,7 +167,7 @@ Cheap, low-latency triage, extraction, classification, and bulk subtasks (<= $0.
 - `meta/muse-ember-1.0` | $0.20 | eff:max | overall:A(144) | sw:B term:B arch:B ui:A off:A res:B math:B reg:B hor:B* orch:B* fg:S
 - `google/gemini-3.8-flash` | $1.50 | eff:high | overall:A(144) | sw:B term:C arch:A perf:B ui:B off:B res:A math:A sec:C* reg:B writ:A mling:A* tool:B* vis:A hor:B* orch:B*
   High beat the medium default on both ARC-AGI puzzle sets. The gain was larger on ARC-AGI-2, where low also trailed medium.
-- `alibaba/qwen3.8-flash-next` | $0.28 | eff:default | open 125B <=128GB | overall:A(144) | sw:B* ui:B* fg:A
+- `alibaba/qwen3.8-flash-next` | $0.28 | eff:default | open 125B <=128GB | overall:A(144) | sw:B* ui:B* fg:S
 - `google/gemini-3.7-flash` | $1.50 | eff:high | overall:B(144) | sw:B term:C* arch:A perf:C ui:B off:B res:A math:A reg:A writ:A mling:A* tool:B* vis:A hor:B* orch:A*
 - `anthropic/claude-opus-4-7` | $10 | eff:high | overall:B(144) | sw:B arch:B perf:B ui:C off:S* res:B math:B reg:S* writ:A mling:A* tool:B* gui:C* vis:A hor:C* orch:C*
 - `moonshotai/kimi-k3` | $6 | eff:max | open | overall:B(143) | sw:A term:B* arch:C perf:B ui:A off:C res:B math:B sec:B* reg:B writ:A mling:A* tool:B* vis:B* hor:C* orch:C*
@@ -180,20 +180,20 @@ Cheap, low-latency triage, extraction, classification, and bulk subtasks (<= $0.
   Medium stays near high on matched runs while xhigh adds minimal gain; avoid low effort due to steep accuracy loss.
 - `anthropic/claude-opus-4-6` | $10 | eff:high (rec def=high,arch=max) | overall:B(141) | sw:C arch:A* perf:B ui:C off:A* res:B math:C reg:S* writ:S mling:A* tool:B* vis:A hor:C* orch:C*
   Default untagged runs drop noticeably below max effort; use high for routine coding and max for deep planning.
-- `tencent/hy4` | $1.25 | eff:max | open | overall:B(141) | sw:B term:B arch:B ui:C off:B res:B* sec:S* reg:B tool:B* orch:A
+- `tencent/hy4` | $1.25 | eff:max | open | overall:B(141) | sw:B term:B arch:B ui:C off:B res:B* sec:S* reg:B tool:B* orch:A fg:A
 - `zhipuai/glm-5.3-flash` | $0.19 | eff:max | open | overall:B(141) | sw:B term:B* arch:B perf:C ui:B off:B res:B* math:B sec:B* reg:B writ:B mling:B* tool:C* vis:B hor:B* orch:B* fg:A
 - `minimax/MiniMax-M3.1-Flash` | $0.26 | eff:default | open | overall:B(140) | sw:B arch:B ui:B* off:B res:B* reg:B tool:B* gui:C* fg:A
 - `anthropic/claude-haiku-5-5` | $0.20 | eff:high | overall:B(140) | sw:B term:B arch:C perf:B ui:B off:C res:C math:C reg:C writ:C mling:C* tool:C* vis:B* hor:B* orch:B*
 - `alibaba/qwen3.8-flash` | $0.18 | eff:default | overall:B(139) | sw:C* arch:B off:B res:B* reg:B fg:A
-- `alibaba/qwen4-35b-a3b` | $0.14 | eff:default | open 35B <=64GB | overall:B(139) | sw:C arch:B ui:C* off:B res:B* reg:B orch:C* fg:A
+- `alibaba/qwen4-35b-a3b` | $0.14 | eff:default | open 35B <=64GB | overall:B(139) | sw:C arch:B ui:C* off:B res:B* reg:B orch:C* fg:S
 - `thinkingmachines/inkling-2-small` | $0.47 | eff:xhigh | open 594B | overall:B(139) | sw:B term:C* arch:B ui:B* off:B res:B* math:A reg:B writ:C mling:C* tool:C* vis:C hor:C* orch:C*
 - `openai/gpt-6-luna` | $0.20 | eff:max | overall:C(138) | sw:B term:C arch:C perf:B ui:B off:C res:B math:B sec:A* reg:C writ:C mling:C* tool:C* vis:C hor:C* orch:C* fg:A
-- `mistral/mistral-large-4` | $1.05 | eff:high (rec def=high) | open 1.0T | overall:C(138) | sw:B term:B* arch:C perf:C* ui:B off:C res:C math:C sec:A* reg:C writ:C mling:C* tool:B* vis:C hor:B* orch:B*
+- `mistral/mistral-large-4` | $1.05 | eff:high (rec def=high) | open 1.0T | overall:C(138) | sw:B term:B* arch:C perf:C* ui:B off:C res:C math:C sec:A* reg:C writ:C mling:C* tool:B* vis:C hor:B* orch:B* fg:A
   Evaluated primarily at high reasoning effort; lower-effort matched comparison data is unavailable.
 - `xiaomi/mimo-v2.5-pro` | $0.81 | eff:default | open | overall:C(137) | sw:C arch:B* perf:C* ui:C off:B* math:C reg:B writ:B mling:B*
 - `xiaomi/mimo-v2.6-flash` | $0.18 | eff:none | open | overall:C(137) | sw:B term:C* arch:B perf:C* ui:B* off:B res:C* math:C reg:C writ:C mling:C* vis:C fg:S
 - `alibaba/qwen3.8-27b` | $0.80 | eff:xhigh | open 27B <=24GB | overall:C(135) | sw:B arch:C ui:B off:C res:C math:C sec:B* reg:C writ:C mling:C* vis:C hor:C* orch:C*
-- `thinkingmachines/inkling-2-mini` | $0.24 | eff:xhigh | open 26.4B <=24GB | overall:C(128) | sw:C arch:C ui:C* off:C res:C math:C reg:C writ:C mling:C* tool:B* vis:C hor:C* orch:C*
+- `thinkingmachines/inkling-2-mini` | $0.24 | eff:xhigh | open 26.4B <=24GB | overall:C(128) | sw:C arch:C ui:C* off:C res:C math:C reg:C writ:C mling:C* tool:B* vis:C hor:C* orch:C* fg:A
 
 ## 4. Coverage Gaps and Full Data
 

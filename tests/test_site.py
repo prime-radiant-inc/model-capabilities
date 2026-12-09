@@ -200,7 +200,9 @@ def test_build_frontier_payload_computes_non_dominated_pareto_curves():
                 assert not dominates, f"{other['id']} dominates Pareto point {pid} in {cat['key']}"
 
         # Verify derived-only fields (no raw benchmark scores leak into frontier.json)
+        # and strictly positive paid API pricing (unpriced/local-only models never plot at $0).
         for pt in pts:
+            assert pt["price"] > 0, f"non-positive price {pt['price']} plotted for {pt['id']} in {cat['key']}"
             assert set(pt.keys()) <= {
                 "id",
                 "name",
