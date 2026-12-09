@@ -392,3 +392,41 @@ def test_rubric_yamls_conform_to_closed_sets():
     for model_id, eff in eff_defaults.items():
         assert "/" in model_id
         assert eff in effort_vocab
+
+
+def test_benchmark_map_preserves_distinct_versions_and_variants():
+    bmap = yaml.safe_load((REPO_ROOT / "rubric" / "benchmark_map.yaml").read_text(encoding="utf-8"))[
+        "benchmarks"
+    ]
+    assert "Terminal-Bench 4.1" in bmap
+
+    def identity_tuple(key: str) -> tuple[str, str, str]:
+        cfg = bmap[key]
+        return (
+            cfg.get("canonical_name", key),
+            str(cfg.get("default_version", "default")),
+            str(cfg.get("default_variant", "default")),
+        )
+
+    tbench_identities = {
+        identity_tuple("Terminal-Bench"),
+        identity_tuple("Terminal Bench 2.0"),
+        identity_tuple("Terminal Bench 2.1"),
+        identity_tuple("Terminal-Bench 4.1"),
+    }
+    assert len(tbench_identities) == 4
+    assert identity_tuple("Terminal Bench 2.1") == identity_tuple("Terminal-Bench 2.1")
+
+    assert identity_tuple("Toolathlon") != identity_tuple("Toolathlon-Verified")
+    assert identity_tuple("OSWorld") != identity_tuple("OSWorld-Verified")
+
+    seen: dict[tuple[str, str, str], list[str]] = {}
+    for key in bmap:
+        seen.setdefault(identity_tuple(key), []).append(key)
+    for ident, keys in seen.items():
+        if len(keys) > 1:
+            # Only pure punctuation/case aliases or explicit abbreviation SWE-MM may share an identity tuple.
+            norm = {"".join(ch for ch in k.lower() if ch.isalnum()) for k in keys}
+            assert len(norm) == 1 or set(keys) == {"SWE-Bench Multimodal", "SWE-MM"}, (
+                f"Distinct benchmarks collapsed onto {ident}: {keys}"
+            )

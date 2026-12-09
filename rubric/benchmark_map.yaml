@@ -114,6 +114,7 @@ benchmarks:
 
   Terminal Bench 2.0:
     canonical_name: Terminal-Bench
+    default_version: "2.0"
     domains: [terminal_ops, software_eng]
     floor: 0.0
     ceiling: 1.0
@@ -122,6 +123,7 @@ benchmarks:
 
   Terminal Bench 2.1:
     canonical_name: Terminal-Bench
+    default_version: "2.1"
     domains: [terminal_ops, software_eng]
     floor: 0.0
     ceiling: 1.0
@@ -130,6 +132,16 @@ benchmarks:
 
   Terminal-Bench 2.1:
     canonical_name: Terminal-Bench
+    default_version: "2.1"
+    domains: [terminal_ops, software_eng]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  Terminal-Bench 4.1:
+    canonical_name: Terminal-Bench
+    default_version: "4.1"
     domains: [terminal_ops, software_eng]
     floor: 0.0
     ceiling: 1.0
@@ -546,6 +558,7 @@ benchmarks:
 
   Toolathlon-Verified:
     canonical_name: Toolathlon
+    default_variant: verified
     domains: [tool_use]
     floor: 0.0
     ceiling: 1.0
@@ -582,6 +595,7 @@ benchmarks:
 
   OSWorld-Verified:
     canonical_name: OSWorld
+    default_variant: verified
     domains: [computer_use]
     floor: 0.0
     ceiling: 1.0
