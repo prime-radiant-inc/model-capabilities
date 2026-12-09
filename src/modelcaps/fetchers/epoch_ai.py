@@ -23,12 +23,14 @@ _PERCENT_COLS = ("Percent correct", "Win Rate (%)", "Overall pass (%)", "Average
 _KNOWN_EFFORTS = {"none", "minimal", "low", "medium", "high", "xhigh", "max", "thinking"}
 
 
-def _parse_float(value: Any) -> float | None:
-    text = str(value).strip().rstrip("%").strip() if value is not None else ""
-    if not text:
+def _parse_float(value: Any) -> tuple[float, bool] | None:
+    raw = str(value).strip() if value is not None else ""
+    if not raw:
         return None
+    is_pct = raw.endswith("%")
+    text = raw[:-1].strip() if is_pct else raw
     try:
-        return float(text)
+        return float(text), is_pct
     except ValueError:
         return None
 
@@ -77,18 +79,20 @@ def parse_epoch_csv(csv_text: str, benchmark_name: str) -> list[ObservationRecor
         if not raw_id:
             continue
 
-        elo = _parse_float(row.get("Arena Score"))
+        elo_parsed = _parse_float(row.get("Arena Score"))
+        elo = elo_parsed[0] if elo_parsed is not None else None
         score: float | None = None
         metric = "Arena Score" if elo is not None else ""
         if elo is None:
             for col in _SCORE_COLS:
-                if (val := _parse_float(row.get(col))) is not None:
-                    score, metric = val, col
+                if (parsed := _parse_float(row.get(col))) is not None:
+                    val, is_pct = parsed
+                    score, metric = (val / 100.0 if is_pct else val), col
                     break
         if elo is None and score is None:
             for col in _PERCENT_COLS:
-                if (val := _parse_float(row.get(col))) is not None:
-                    score, metric = val / 100.0, col
+                if (parsed := _parse_float(row.get(col))) is not None:
+                    score, metric = parsed[0] / 100.0, col
                     break
         if elo is None and score is None:
             continue
@@ -101,11 +105,18 @@ def parse_epoch_csv(csv_text: str, benchmark_name: str) -> list[ObservationRecor
             for k in ("Organization", "Release date", "stderr", "Accuracy SE", "Cost", "Time per case (seconds)")
             if (v := (row.get(k) or "").strip())
         }
+        version = (row.get("Version") or row.get("version") or "").strip() or "default"
+        dataset = (
+            row.get("Dataset") or row.get("dataset") or row.get("Subset") or row.get("subset") or ""
+        ).strip() or "default"
+        variant = (row.get("Variant") or row.get("variant") or row.get("Edit format") or "").strip() or "default"
         observations.append(ObservationRecord(
             raw_model_id=raw_id,
             benchmark=benchmark_name,
+            version=version,
+            dataset=dataset,
             metric=metric,
-            variant_condition=(row.get("Edit format") or "").strip() or "default",
+            variant_condition=variant,
             harness=(row.get("Agent") or row.get("Harness") or row.get("Scaffold") or "none").strip() or "none",
             effort=_extract_effort(row, raw_id),
             score=score,

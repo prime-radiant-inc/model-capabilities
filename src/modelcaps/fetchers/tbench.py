@@ -16,6 +16,7 @@ TBENCH_URL = "https://www.tbench.ai/"
 _PARENS_RE = re.compile(r"\s*\(\s*([^()]+?)\s*\)\s*$")
 _RATE_RE = re.compile(r"([0-9]+(?:\.[0-9]+)?)\s*%(?:\s*±\s*([0-9]+(?:\.[0-9]+)?)\s*%)?")
 _VERSION_RE = re.compile(r"Terminal-Bench\s+(\d+\.\d+)", re.IGNORECASE)
+_EFFORT_WORDS = {"none", "minimal", "low", "medium", "high", "xhigh", "max", "thinking"}
 
 
 def fetch_tbench(sources_dir: Path, client: httpx.Client | None = None) -> Path:
@@ -57,6 +58,10 @@ def parse_tbench_html(html: str) -> list[ObservationRecord]:
             continue
 
         effort_match = _PARENS_RE.search(raw_label)
+        tag = effort_match.group(1).strip().lower() if effort_match else ""
+        is_effort = tag in _EFFORT_WORDS
+        raw_model_id = _PARENS_RE.sub("", raw_label).strip() if is_effort else raw_label
+        effort = tag if is_effort else "default"
         metadata: dict[str, Any] = {"raw_model_label": raw_label}
         if rate_match.group(2) is not None:
             metadata["ci_half_width"] = float(rate_match.group(2)) / 100.0
@@ -66,12 +71,12 @@ def parse_tbench_html(html: str) -> list[ObservationRecord]:
                 metadata[key] = cells[idx].strip()
 
         observations.append(ObservationRecord(
-            raw_model_id=_PARENS_RE.sub("", raw_label).strip(),
+            raw_model_id=raw_model_id,
             benchmark="Terminal-Bench",
             version=version,
             metric="resolution_rate",
             harness=cells[ai].strip() or "none",
-            effort=effort_match.group(1).strip().lower() if effort_match else "default",
+            effort=effort,
             score=float(rate_match.group(1)) / 100.0,
             source="terminal-bench",
             source_url=TBENCH_URL,

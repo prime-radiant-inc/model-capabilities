@@ -192,6 +192,35 @@ def test_parse_openrouter_extracts_default_effort_and_design_arena():
     assert mobile.source == "openrouter"
 
 
+def test_parse_openrouter_extracts_artificial_analysis_indices():
+    payload = {
+        "data": [
+            {
+                "id": "qwen/qwen4-35b-a3b",
+                "benchmarks": {
+                    "design_arena": [],
+                    "artificial_analysis": {
+                        "intelligence_index": 25,
+                        "coding_index": None,
+                        "openness_index": 39.5,
+                        "ignored_flag": True,
+                    },
+                },
+            }
+        ]
+    }
+
+    _, observations = parse_openrouter_models(payload)
+    by_bench = {o.benchmark: o for o in observations}
+    assert set(by_bench) == {
+        "Artificial Analysis intelligence_index",
+        "Artificial Analysis openness_index",
+    }
+    assert by_bench["Artificial Analysis intelligence_index"].score == pytest.approx(25.0)
+    assert by_bench["Artificial Analysis intelligence_index"].metric == "index"
+    assert by_bench["Artificial Analysis openness_index"].score == pytest.approx(39.5)
+
+
 def test_parse_epoch_csv_handles_native_and_external_formats():
     gpqa_csv = (
         "Model version,mean_score,Best score (across scorers),Release date,Organization,stderr,Log viewer\n"
@@ -225,6 +254,33 @@ def test_parse_epoch_csv_handles_native_and_external_formats():
     assert aider_obs[0].score == pytest.approx(0.418)
     assert aider_obs[0].effort == "high"
     assert aider_obs[0].variant_condition == "diff"
+
+
+
+def test_parse_epoch_csv_handles_percent_scores_elo_and_metadata_columns():
+    pct_csv = (
+        "Model version,Accuracy,Version,Subset,Variant\n"
+        "claude-fable-5_medium,85.4%,v2,Tier 4,verified\n"
+    )
+    pct_obs = parse_epoch_csv(pct_csv, "FrontierMath")
+    assert len(pct_obs) == 1
+    assert pct_obs[0].score == pytest.approx(0.854)
+    assert pct_obs[0].version == "v2"
+    assert pct_obs[0].dataset == "Tier 4"
+    assert pct_obs[0].variant_condition == "verified"
+    assert pct_obs[0].effort == "medium"
+
+    elo_csv = (
+        "Model version,Arena Score,Dataset,Version\n"
+        "gpt-5-high,1420,Hard-v2,2026.1\n"
+    )
+    elo_obs = parse_epoch_csv(elo_csv, "Codeforces")
+    assert len(elo_obs) == 1
+    assert elo_obs[0].elo == pytest.approx(1420.0)
+    assert elo_obs[0].score is None
+    assert elo_obs[0].metric == "Arena Score"
+    assert elo_obs[0].dataset == "Hard-v2"
+    assert elo_obs[0].version == "2026.1"
 
 
 def test_parse_aider_html_extracts_effort_variants_and_cost():
@@ -370,6 +426,47 @@ def test_parse_tbench_html_preserves_harness_per_row():
     assert by_harness["Codex"].score == pytest.approx(0.621)
 
 
+
+def test_parse_tbench_html_preserves_non_effort_parentheticals():
+    html = """
+    <html><body>
+      <table>
+        <thead>
+          <tr><th>RANK</th><th>MODEL</th><th>AGENT</th><th>RESOLUTION RATE</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>Claude 3.7 Sonnet (20250219)</td>
+            <td>Claude Code</td>
+            <td>60.0% ± 2.0%</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>Qwen3 (235B)</td>
+            <td>Codex</td>
+            <td>55.0% ± 2.5%</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>Kimi K3 ( thinking )</td>
+            <td>Antigravity CLI</td>
+            <td>62.0% ± 2.1%</td>
+          </tr>
+        </tbody>
+      </table>
+    </body></html>
+    """
+    observations = parse_tbench_html(html)
+    assert len(observations) == 3
+    assert observations[0].raw_model_id == "Claude 3.7 Sonnet (20250219)"
+    assert observations[0].effort == "default"
+    assert observations[1].raw_model_id == "Qwen3 (235B)"
+    assert observations[1].effort == "default"
+    assert observations[2].raw_model_id == "Kimi K3"
+    assert observations[2].effort == "thinking"
+
+
 def test_load_chrome_captures_parses_effort_observations(tmp_path: Path):
     aa_dir = tmp_path / "chrome" / "artificial-analysis"
     aa_dir.mkdir(parents=True)
@@ -401,6 +498,30 @@ def test_load_chrome_captures_parses_effort_observations(tmp_path: Path):
     assert len(rec.effort_observations) == 2
     assert rec.effort_observations[1]["effort"] == "high"
     assert rec.tokens_per_sec == pytest.approx(74.0)
+
+
+
+def test_load_chrome_captures_missing_dir_and_path_inference(tmp_path: Path):
+    assert load_chrome_captures(tmp_path / "does-not-exist") == []
+
+    slug_dir = tmp_path / "chrome" / "intelligence-ai"
+    slug_dir.mkdir(parents=True)
+    (slug_dir / "openai__gpt-5.meta.json").write_text('{"ignored": true}', encoding="utf-8")
+    (slug_dir / "openai__gpt-5.json").write_text(
+        json.dumps(
+            {
+                "source_url": "https://intelligence.ai/models/gpt-5",
+                "captured_at": "2026-12-08T22:00:00Z",
+                "qualitative_notes": ["Inferred slug and canonical id from path."],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    records = load_chrome_captures(tmp_path / "chrome")
+    assert len(records) == 1
+    assert records[0].source_slug == "intelligence-ai"
+    assert records[0].canonical_model_id == "openai/gpt-5"
 
 
 def test_fetch_all_writes_payloads_and_etag_meta_and_handles_304(tmp_path: Path):
