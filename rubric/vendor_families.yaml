@@ -1,0 +1,53 @@
+# Canonical vendor-family equivalence table for cross-family validation.
+# Maps canonical family name -> vendor prefixes/slugs belonging to that family.
+families:
+  anthropic:
+    - anthropic
+    - claude
+  openai:
+    - openai
+    - openai-codex
+  google:
+    - google
+    - google-vertex
+    - gemini
+  xai:
+    - xai
+    - x-ai
+  deepseek:
+    - deepseek
+  alibaba:
+    - alibaba
+    - qwen
+  meta:
+    - meta
+    - meta-llama
+  mistral:
+    - mistral
+    - mistralai
+  zhipu:
+    - zhipu
+    - zhipuai
+    - zai
+    - z-ai
+  moonshot:
+    - moonshot
+    - moonshotai
+  minimax:
+    - minimax
+  amazon:
+    - amazon
+    - amazon-bedrock
+  stepfun:
+    - stepfun
+  cohere:
+    - cohere
+  nvidia:
+    - nvidia
+  bytedance:
+    - bytedance
+    - bytedance-seed
+  xiaomi:
+    - xiaomi
+  tencent:
+    - tencent

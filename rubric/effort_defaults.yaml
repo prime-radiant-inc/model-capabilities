@@ -1,0 +1,20 @@
+# Curated fallback default_effort when OpenRouter reasoning.default_effort is absent.
+# Values belong strictly to Evener's effort vocabulary (none/minimal/low/medium/high/xhigh/max).
+effort_defaults:
+  anthropic/claude-opus-4-6: high
+  anthropic/claude-opus-4-7: high
+  anthropic/claude-opus-4-8: high
+  anthropic/claude-opus-5: high
+  anthropic/claude-opus-5-5: high
+  anthropic/claude-fable-5: high
+  anthropic/claude-fable-5-1: high
+  anthropic/claude-fable-5-2: high
+  anthropic/claude-mythos-5: high
+  anthropic/claude-mythos-5-1: high
+  google/gemini-3-pro-preview: high
+  google/gemini-3-flash-preview: high
+  google/gemini-3.1-pro-preview: high
+  google/gemini-4-neon: high
+  google/gemini-4-hydrogen: high
+  google/gemini-4-carbon: medium
+  google/gemini-4-argon: medium

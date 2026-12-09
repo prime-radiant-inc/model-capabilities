@@ -1,0 +1,12 @@
+# Local raw fetches, Chrome captures, and verbatim authoring evidence stay local-only.
+sources/
+cards/**/evidence.json
+
+# Python / uv artifacts
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+build/
+uv.lock

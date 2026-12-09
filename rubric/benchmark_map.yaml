@@ -1,0 +1,787 @@
+# Maps verified late-2026 benchmarks across Epoch AI, models.dev, Terminal-Bench,
+# Aider, and OpenRouter DesignArena / intelligence.ai to Layer A/B domains.
+# Note: `fast_grunt` is excluded here; it is an explicit non-IRT operational domain.
+benchmarks:
+  SWE-bench Verified:
+    domains: [software_eng]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  SWE-Bench Verified:
+    canonical_name: SWE-bench Verified
+    domains: [software_eng]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  SWE-bench Pro:
+    domains: [software_eng]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  SWE-Bench Pro:
+    canonical_name: SWE-bench Pro
+    domains: [software_eng]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  SWE Bench Pro:
+    canonical_name: SWE-bench Pro
+    domains: [software_eng]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  SWE-Bench Multilingual:
+    domains: [software_eng, multilingual]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  SWE-Bench Multimodal:
+    domains: [software_eng, vision_docs]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  SWE-MM:
+    canonical_name: SWE-Bench Multimodal
+    domains: [software_eng, vision_docs]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  Aider Polyglot:
+    domains: [software_eng]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  LiveCodeBench:
+    domains: [software_eng, perf_opt]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  LiveCodeBench Pro:
+    domains: [software_eng, perf_opt]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  LiveCodeBench v6:
+    domains: [software_eng, perf_opt]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  LiveCodeBench V6:
+    canonical_name: LiveCodeBench v6
+    domains: [software_eng, perf_opt]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  Codeforces:
+    domains: [perf_opt, software_eng]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  Terminal-Bench:
+    domains: [terminal_ops, software_eng]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  Terminal Bench 2.0:
+    canonical_name: Terminal-Bench
+    domains: [terminal_ops, software_eng]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  Terminal Bench 2.1:
+    canonical_name: Terminal-Bench
+    domains: [terminal_ops, software_eng]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  Terminal-Bench 2.1:
+    canonical_name: Terminal-Bench
+    domains: [terminal_ops, software_eng]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  Terminal-Bench Hard:
+    domains: [terminal_ops, software_eng]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  Terminal-Bench Science:
+    domains: [terminal_ops, science_math]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  SRE-Bench:
+    domains: [terminal_ops]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  SWE-Atlas Refactoring:
+    domains: [code_review, software_eng]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  SWE-Atlas Test Writing:
+    domains: [code_review, software_eng]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  SWE-Atlas Codebase QnA:
+    domains: [code_review, architecture]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  MLE-Bench:
+    domains: [perf_opt]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  FrontierMath:
+    domains: [science_math]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  FrontierScience:
+    domains: [science_math]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  GPQA Diamond:
+    domains: [science_math]
+    floor: 0.25
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  GPQA-Diamond:
+    canonical_name: GPQA Diamond
+    domains: [science_math]
+    floor: 0.25
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  AIME:
+    domains: [science_math]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  AIME 2026:
+    domains: [science_math]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  HMMT:
+    domains: [science_math]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  USAMO:
+    domains: [science_math]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  MathArena Apex:
+    domains: [science_math]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  Humanity's Last Exam:
+    domains: [science_math, research_synthesis]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  HLE-Verified:
+    domains: [science_math, research_synthesis]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  ARC-AGI-1:
+    domains: [architecture, science_math]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  ARC-AGI-2:
+    domains: [architecture, science_math]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  ARC-AGI-3:
+    domains: [architecture, science_math]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  MMLU-Pro:
+    domains: [research_synthesis]
+    floor: 0.10
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  BrowseComp:
+    domains: [research_synthesis, tool_use]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  DeepSearchQA:
+    domains: [research_synthesis, tool_use]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  DeepSearch QA:
+    canonical_name: DeepSearchQA
+    domains: [research_synthesis, tool_use]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  WideSearch:
+    domains: [research_synthesis, tool_use]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  SimpleQA-Verified:
+    domains: [research_synthesis]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  CyberGym:
+    domains: [cybersecurity]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  ExploitBench:
+    domains: [cybersecurity]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  ExploitGym:
+    domains: [cybersecurity]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  SEC-Bench Pro:
+    domains: [cybersecurity]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  CTI-REALM:
+    domains: [cybersecurity]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  HealthBench:
+    domains: [regulated_domains]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  HealthBench Professional:
+    domains: [regulated_domains]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  Harvey Legal Agent Benchmark:
+    domains: [regulated_domains]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  PLawBench:
+    domains: [regulated_domains]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  Finance Agent:
+    domains: [regulated_domains]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  FinCRAFT:
+    domains: [regulated_domains]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  FinSearchComp Verified:
+    domains: [regulated_domains, research_synthesis]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  GDPval:
+    domains: [office_deliverables]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  GDPval-AA:
+    domains: [office_deliverables]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  GDP.pdf:
+    domains: [office_deliverables]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  SpreadsheetBench:
+    domains: [office_deliverables]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  WorkSpaceBench:
+    domains: [office_deliverables]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  DesignArena website:
+    domains: [ui_visual]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  DesignArena uicomponent:
+    domains: [ui_visual]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  DesignArena 3d:
+    domains: [ui_visual]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  DesignArena svg:
+    domains: [ui_visual]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  DesignArena graphicdesign:
+    domains: [ui_visual]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  DesignArena gamedev:
+    domains: [ui_visual]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  DesignArena dataviz:
+    domains: [ui_visual]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  DesignArena webapps:
+    domains: [ui_visual, software_eng]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: true
+
+  DesignArena mobileapps:
+    domains: [ui_visual, software_eng]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: true
+
+  DesignArena pdf:
+    domains: [office_deliverables]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: true
+
+  DesignArena spreadsheet:
+    domains: [office_deliverables]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: true
+
+  DesignArena htmlslides:
+    domains: [office_deliverables]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: true
+
+  DesignArena pptxslides:
+    domains: [office_deliverables]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: true
+
+  Toolathlon:
+    domains: [tool_use]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  Toolathlon-Verified:
+    canonical_name: Toolathlon
+    domains: [tool_use]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  MCP Atlas:
+    domains: [tool_use]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  MCP Mark Verified:
+    domains: [tool_use]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  tau3-bench:
+    domains: [tool_use]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  OSWorld:
+    domains: [computer_use]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  OSWorld-Verified:
+    canonical_name: OSWorld
+    domains: [computer_use]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  AndroidWorld:
+    domains: [computer_use]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  AndroidBench:
+    domains: [computer_use]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  ScreenSpot-Pro:
+    domains: [computer_use, vision_docs]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  WebArena-Verified:
+    domains: [computer_use]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  MMMU-Pro:
+    domains: [vision_docs]
+    floor: 0.10
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  MMMU Pro:
+    canonical_name: MMMU-Pro
+    domains: [vision_docs]
+    floor: 0.10
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  CharXiv Reasoning:
+    domains: [vision_docs]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  Chartography:
+    domains: [vision_docs]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  OmniDocBench:
+    domains: [vision_docs]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  olmOCR-bench:
+    domains: [vision_docs]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  Video-MME:
+    domains: [vision_docs]
+    floor: 0.25
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  MRCR:
+    domains: [long_context]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  MRCRv2:
+    domains: [long_context]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  OpenAI MRCR:
+    domains: [long_context]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  GDM-MRCR:
+    domains: [long_context]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  AA-LCR:
+    domains: [long_context]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  LongBench:
+    domains: [long_context]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  Graphwalks:
+    domains: [long_context]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  Vending-Bench:
+    domains: [long_horizon]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  SWE-Marathon:
+    domains: [long_horizon, software_eng]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  SWE Marathon:
+    canonical_name: SWE-Marathon
+    domains: [long_horizon, software_eng]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  NL2Repo:
+    domains: [long_horizon, software_eng]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  Kimi Claw 24/7 Bench:
+    domains: [long_horizon, orchestration]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  APEX-Agents:
+    domains: [orchestration, long_horizon]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  CoWorkBench:
+    domains: [orchestration]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: true
+
+  Translation:
+    domains: [multilingual]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  IFEval:
+    domains: [writing_creative]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  IFBench:
+    domains: [writing_creative]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false

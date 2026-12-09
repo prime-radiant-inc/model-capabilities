@@ -1,0 +1,5 @@
+# Verified identical-checkpoint aliases only (`alias_id -> canonical_model_id`).
+# Never collapse genuinely distinct dated checkpoints (e.g. gpt-4o-2024-08-06 vs gpt-4o-2024-11-20).
+aliases:
+  anthropic/claude-opus-4-5-20251101: anthropic/claude-opus-4-5
+  anthropic/claude-haiku-4-5-20251001: anthropic/claude-haiku-4-5

@@ -1,0 +1,87 @@
+taxonomy_version: "2026-12"
+
+domains:
+  software_eng: "Implementation, debugging, refactoring, multi-file repo maintenance"
+  terminal_ops: "CLI debugging, build/test loops, sysadmin, DevOps, incident RCA"
+  code_review: "Bug and security finding, maintainability taste, high signal-to-noise"
+  architecture: "System design, specs, planning, multi-component tradeoffs"
+  perf_opt: "Profiling, algorithmic and low-level optimization, ML R&D"
+  ui_visual: "Web/mobile aesthetics, layout polish, 3D/SVG/game/video code"
+  office_deliverables: "Spreadsheets, slide decks, PDFs, memos, editing user-supplied prose"
+  research_synthesis: "Deep investigation, primary-source search, guidance and tutoring"
+  science_math: "Formal proofs (Lean), statistics, physics/bio, quantitative modeling"
+  cybersecurity: "Vulnerability discovery, patching, offensive and defensive security"
+  regulated_domains: "Legal, finance/tax, clinical/healthcare (sub-specialties noted in prose)"
+  writing_creative: "Clear prose, creative fiction, ideation, brainstorming, roleplay"
+  multilingual: "Translation, non-English fluency and cross-lingual reliability"
+  fast_grunt: "Cheap, low-latency triage, extraction, classification, bulk subtasks"
+
+execution:
+  tool_use: "Schema fidelity, parallel tool calling, stateful SaaS/MCP workflows"
+  computer_use: "GUI, browser, desktop, and mobile control and screen grounding"
+  vision_docs: "Accurate reading of screenshots, UI diffs, charts, schematics, dense PDFs"
+  long_context: "256K-1M retrieval and cross-doc synthesis without mid-context rot"
+  long_horizon: "Multi-hour / 100-500+ turn serial execution, compaction and file-backed state survival, low late-horizon collapse"
+  orchestration: "Decomposing work, delegating cleanly to subagents, knowing when to clarify or escalate"
+
+tiers:
+  - "S"
+  - "A"
+  - "B"
+  - "C"
+
+confidence:
+  - "established"
+  - "provisional"
+
+effort_levels:
+  - "none"
+  - "minimal"
+  - "low"
+  - "medium"
+  - "high"
+  - "xhigh"
+  - "max"
+
+traits:
+  speed:
+    - "fast"
+    - "medium"
+    - "slow"
+  cost_tier:
+    - "$"
+    - "$$"
+    - "$$$"
+    - "$$$$"
+  verbosity:
+    - "concise"
+    - "moderate"
+    - "verbose"
+  ergonomics:
+    - "surgical"
+    - "tends_to_overengineer"
+    - "sweeping_rewrites"
+    - "shortcut_risk"
+    - "strong_review_snr"
+    - "nitpicky"
+    - "strong_test_discipline"
+    - "lazy_edits"
+  calibration:
+    - "well_calibrated"
+    - "sycophantic"
+    - "stubborn"
+    - "over_refuses"
+    - "soft_evasion_risk"
+    - "high_obedience"
+    - "proactive_initiative"
+    - "hallucination_prone"
+
+sources_summary:
+  - "models-dev"
+  - "epoch-ai"
+  - "terminal-bench"
+  - "aider-polyglot"
+  - "intelligence-ai"
+  - "open-evals"
+  - "qualitative-synthesis"
+  - "curated-override"
