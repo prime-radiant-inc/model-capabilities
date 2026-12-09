@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Model capabilities</title>
+  <meta name="description" content="Sortable, filterable model capability ratings across 14 task domains, 6 agentic execution axes, and behavioral traits, paired with the scoring rubric.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231B4FD8'/%3E%3Crect x='6' y='6' width='8' height='8' rx='1.5' fill='%23FFFFFF'/%3E%3Crect x='18' y='6' width='8' height='8' rx='1.5' fill='%23B5CCFF'/%3E%3Crect x='6' y='18' width='8' height='8' rx='1.5' fill='%23B5CCFF'/%3E%3Crect x='18' y='18' width='8' height='8' rx='1.5' fill='%23FFFFFF' opacity='0.65'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <div class="header-brand">
+        <a href="#models" class="brand-link" data-nav-view="models">
+          <h1 class="brand-title">Model capabilities</h1>
+        </a>
+        <span class="header-version" title="Taxonomy version">Taxonomy __TAXONOMY_VERSION__</span>
+      </div>
+
+      <nav class="view-nav" aria-label="Primary view">
+        <div class="segmented-control view-switcher" role="tablist" aria-label="View selector">
+          <button type="button" role="tab" id="tab-models" class="seg-option is-active" aria-selected="true" aria-controls="view-models" data-view="models">
+            Models <span class="seg-count" id="nav-model-count">__MODEL_COUNT__</span>
+          </button>
+          <button type="button" role="tab" id="tab-rubric" class="seg-option" aria-selected="false" aria-controls="view-rubric" data-view="rubric">
+            Rubric
+          </button>
+        </div>
+      </nav>
+
+      <div class="header-links">
+        <a class="header-link" href="./capabilities.json" target="_blank" rel="noopener">capabilities.json</a>
+        <a class="header-link" href="https://github.com/prime-radiant-inc/model-capabilities" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <noscript>
+      <section class="noscript-notice">
+        <h2>JavaScript is required for interactive sorting and filtering</h2>
+        <p>This catalog currently contains __MODEL_COUNT__ models (__BENCHMARKED_COUNT__ benchmarked, __PROFILED_COUNT__ qualitatively profiled) compiled under taxonomy __TAXONOMY_VERSION__ on __GENERATED_AT__.</p>
+        <p>Download the machine-readable dataset directly at <a href="./capabilities.json">capabilities.json</a>.</p>
+      </section>
+    </noscript>
+
+    <section id="view-models" class="view-panel" role="tabpanel" aria-labelledby="tab-models">
+      <div class="controls-dock" aria-label="Filter and sort models">
+        <div class="controls-row controls-primary">
+          <div class="search-field">
+            <label class="sr-only" for="filter-search">Search models</label>
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M10.75 10.75L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <input id="filter-search" type="search" placeholder="Search models, vendors, traits (/)" autocomplete="off" spellcheck="false">
+          </div>
+
+          <div class="select-field">
+            <label for="filter-vendor">Vendor</label>
+            <select id="filter-vendor">
+              <option value="">All vendors</option>
+            </select>
+          </div>
+
+          <div class="select-field select-axis">
+            <label for="filter-axis">Axis</label>
+            <select id="filter-axis">
+              <option value="">Any axis</option>
+            </select>
+          </div>
+
+          <div class="select-field select-tier">
+            <label for="filter-tier">Min tier</label>
+            <select id="filter-tier" disabled>
+              <option value="any">Any rated</option>
+              <option value="S">S only</option>
+              <option value="A">A or better</option>
+              <option value="B">B or better</option>
+            </select>
+          </div>
+
+          <div class="select-field select-compact">
+            <label for="filter-cost">Cost</label>
+            <select id="filter-cost">
+              <option value="">Any</option>
+              <option value="$">$</option>
+              <option value="$$">$$</option>
+              <option value="$$$">$$$</option>
+              <option value="$$$$">$$$$</option>
+              <option value="budget">$ or $$</option>
+            </select>
+          </div>
+
+          <div class="select-field select-compact">
+            <label for="filter-confidence">Confidence</label>
+            <select id="filter-confidence">
+              <option value="">All</option>
+              <option value="established">Established</option>
+              <option value="provisional">Provisional</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="controls-row controls-secondary">
+          <div class="controls-group">
+            <div class="segmented-control" role="group" aria-label="Coverage scope" id="scope-control">
+              <button type="button" class="seg-option is-active" data-scope="all" aria-pressed="true">All <span class="seg-count" id="count-scope-all">__MODEL_COUNT__</span></button>
+              <button type="button" class="seg-option" data-scope="benchmarked" aria-pressed="false">Benchmarked <span class="seg-count" id="count-scope-benchmarked">__BENCHMARKED_COUNT__</span></button>
+              <button type="button" class="seg-option" data-scope="profiled" aria-pressed="false">Profiled <span class="seg-count" id="count-scope-profiled">__PROFILED_COUNT__</span></button>
+            </div>
+
+            <div class="segmented-control col-preset-control" role="group" aria-label="Visible columns" id="preset-control">
+              <button type="button" class="seg-option is-active" data-preset="core" aria-pressed="true">Core</button>
+              <button type="button" class="seg-option" data-preset="research" aria-pressed="false">Research</button>
+              <button type="button" class="seg-option" data-preset="execution" aria-pressed="false">Execution</button>
+              <button type="button" class="seg-option" data-preset="all" aria-pressed="false">All 20</button>
+            </div>
+          </div>
+
+          <div class="controls-group controls-right">
+            <div class="select-field select-sort">
+              <label for="sort-select">Sort</label>
+              <select id="sort-select">
+                <option value="frontier:desc">Frontier rank</option>
+                <option value="name:asc">Model name (A-Z)</option>
+                <option value="cost:asc">Cost (low to high)</option>
+                <option value="cost:desc">Cost (high to low)</option>
+                <option value="coverage:desc">Most rated axes</option>
+                <option value="updated:desc">Recently updated</option>
+              </select>
+            </div>
+
+            <button type="button" id="reset-filters" class="text-action" hidden>Reset filters</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-strip">
+        <div class="result-summary" id="result-summary" aria-live="polite">Loading capabilities dataset...</div>
+        <div class="legend-strip" aria-label="Tier legend">
+          <span class="legend-item"><span class="tier-cell tier-S">S</span> Top 15%</span>
+          <span class="legend-item"><span class="tier-cell tier-A">A</span> 60-85%</span>
+          <span class="legend-item"><span class="tier-cell tier-B">B</span> 25-60%</span>
+          <span class="legend-item"><span class="tier-cell tier-C">C</span> Bottom 25%</span>
+          <span class="legend-sep" aria-hidden="true"></span>
+          <span class="legend-item"><code>*</code> provisional</span>
+          <span class="legend-item"><code>~</code> qualitative</span>
+          <a href="#rubric" class="legend-rubric-link" data-nav-view="rubric">Read rubric</a>
+        </div>
+      </div>
+
+      <div id="load-error" class="error-banner" hidden></div>
+
+      <div class="matrix-shell" id="matrix-shell">
+        <table class="cap-table" id="cap-table">
+          <thead id="cap-thead"></thead>
+          <tbody id="cap-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="mobile-ledger" id="mobile-ledger" aria-label="Models list"></div>
+
+      <div id="empty-state" class="empty-state" hidden>
+        <p class="empty-title">No models match the current filters.</p>
+        <p class="empty-hint">Clear one or more filters or broaden the coverage scope to see matching models.</p>
+        <button type="button" id="empty-reset" class="primary-action">Clear all filters</button>
+      </div>
+
+      <div id="pagination-bar" class="pagination-bar" hidden>
+        <span id="pagination-info" class="pagination-info"></span>
+        <button type="button" id="show-more-btn" class="secondary-action">Show more models</button>
+      </div>
+    </section>
+
+    <section id="view-rubric" class="view-panel" role="tabpanel" aria-labelledby="tab-rubric" hidden>
+      <div class="rubric-layout">
+        <aside class="rubric-toc" aria-label="Rubric sections">
+          <div class="toc-sticky">
+            <p class="toc-heading">Rubric contents</p>
+            <ul class="toc-list">
+              <li><a href="#rubric-scale" class="toc-link">Tiers and principles</a></li>
+              <li><a href="#rubric-domains" class="toc-link">Layer A: Task domains (14)</a></li>
+              <li><a href="#rubric-execution" class="toc-link">Layer B: Execution (6)</a></li>
+              <li><a href="#rubric-traits" class="toc-link">Layer C: Behavioral profile</a></li>
+              <li><a href="#rubric-efforts" class="toc-link">Effort levels and sweet spots</a></li>
+              <li><a href="#rubric-benchmarks" class="toc-link">Benchmark coverage map</a></li>
+              <li><a href="#rubric-families" class="toc-link">Cross-family validation</a></li>
+            </ul>
+            <div class="toc-meta" id="rubric-meta"></div>
+          </div>
+        </aside>
+
+        <article class="rubric-content" id="rubric-content"></article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span>Prime Radiant model capabilities</span>
+        <span class="footer-divider" aria-hidden="true"></span>
+        <span id="footer-compiled">Compiled __GENERATED_AT__</span>
+      </div>
+      <div class="footer-right">
+        <a href="./capabilities.json" target="_blank" rel="noopener">Raw JSON</a>
+        <a href="#rubric" data-nav-view="rubric">Scoring rubric</a>
+        <a href="https://github.com/prime-radiant-inc/model-capabilities" target="_blank" rel="noopener">Repository</a>
+      </div>
+    </div>
+  </footer>
+
+  <script id="site-meta" type="application/json">__SITE_META_JSON__</script>
+  <script id="rubric-data" type="application/json">__RUBRIC_DATA_JSON__</script>
+  <script src="./app.js" defer></script>
+</body>
+</html>

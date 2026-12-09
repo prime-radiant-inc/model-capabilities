@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from modelcaps.compiler import compile_capabilities
+from modelcaps.site import compile_site
 from modelcaps.entity import (
     EntityResolver,
     load_aliases,
@@ -471,10 +472,12 @@ def cmd_compile(root: Path) -> int:
         out_path=out_path,
         models_dev_etag=md_etag,
     )
+    site_paths = compile_site(root / "rubric", doc, root / "dist")
     size_bytes = out_path.stat().st_size
     print(
         f"compiled {len(doc.models)} models and {len(doc.aliases)} aliases "
-        f"({size_bytes} bytes) -> {out_path.relative_to(root)}"
+        f"({size_bytes} bytes) -> {out_path.relative_to(root)} "
+        f"(+{len(site_paths)} web assets)"
     )
     return 0
 

@@ -1,0 +1,396 @@
+"""Deterministic static web UI and rubric generator for dist/."""
+
+from __future__ import annotations
+
+import html
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from modelcaps.schema import CapabilitiesDocument, load_taxonomy
+
+_WEB_DIR = Path(__file__).resolve().parent / "web"
+_DEFAULT_RUBRIC_DIR = Path(__file__).resolve().parents[2] / "rubric"
+
+
+def _resolve_rubric_file(rubric_dir: Path, filename: str) -> Path:
+    candidate = rubric_dir / filename
+    if candidate.exists():
+        return candidate
+    fallback = _DEFAULT_RUBRIC_DIR / filename
+    if fallback.exists():
+        return fallback
+    return candidate
+
+_AXIS_LABELS: dict[str, tuple[str, str]] = {
+    # key -> (human label, compact table header label)
+    "software_eng": ("Software engineering", "Software"),
+    "terminal_ops": ("Terminal ops", "Terminal"),
+    "code_review": ("Code review", "Review"),
+    "architecture": ("Architecture", "Arch"),
+    "perf_opt": ("Performance optimization", "Perf"),
+    "ui_visual": ("UI and visual", "UI"),
+    "office_deliverables": ("Office deliverables", "Office"),
+    "research_synthesis": ("Research synthesis", "Research"),
+    "science_math": ("Science and math", "Math"),
+    "cybersecurity": ("Cybersecurity", "Security"),
+    "regulated_domains": ("Regulated domains", "Regulated"),
+    "writing_creative": ("Writing and creative", "Writing"),
+    "multilingual": ("Multilingual", "Multiling"),
+    "fast_grunt": ("Fast grunt", "Fast grunt"),
+    "tool_use": ("Tool use", "Tools"),
+    "computer_use": ("Computer use", "GUI"),
+    "vision_docs": ("Vision and docs", "Vision"),
+    "long_context": ("Long context", "Long ctx"),
+    "long_horizon": ("Long horizon", "Horizon"),
+    "orchestration": ("Orchestration", "Orch"),
+}
+
+_SOURCE_DESCRIPTIONS: dict[str, str] = {
+    "models-dev": "Canonical model catalog, release metadata, context windows, and provider pricing.",
+    "epoch-ai": "Standardized benchmark suites covering coding, math, science, agents, and multimodal tasks.",
+    "terminal-bench": "Shell debugging, build/test loops, and system administration evaluations.",
+    "aider-polyglot": "Multi-language code editing and repository patch accuracy benchmarks.",
+    "intelligence-ai": "Independent capability analyses, effort curves, and operational benchmarks.",
+    "open-evals": "Public leaderboards and arena ratings ingested through OpenRouter and DesignArena.",
+    "qualitative-synthesis": "Evidence-backed frontier cards synthesized and validated across vendor families.",
+    "curated-override": "Explicit repository maintainer override applied on top of compiled rankings.",
+}
+
+_SPEED_DESCRIPTIONS: dict[str, str] = {
+    "fast": "At least 100 output tokens per second.",
+    "medium": "40 to 99 output tokens per second.",
+    "slow": "Under 40 output tokens per second.",
+}
+
+_COST_DESCRIPTIONS: dict[str, str] = {
+    "$": "Under $0.50 per 1M blended tokens (3:1 input-to-output) or verified free.",
+    "$$": "$0.50 to $3.00 per 1M blended tokens.",
+    "$$$": "$3.00 to $15.00 per 1M blended tokens.",
+    "$$$$": "Above $15.00 per 1M blended tokens, or bumped up one tier when verbosity is verbose.",
+}
+
+_VERBOSITY_DESCRIPTIONS: dict[str, str] = {
+    "concise": "Short, direct responses with minimal filler or redundant tool narration.",
+    "moderate": "Balanced explanations and structured replies appropriate to task complexity.",
+    "verbose": "Lengthy explanations or heavy token output; bumps compiled cost_tier up one band (capped at $$$$).",
+}
+
+_TIER_META: tuple[dict[str, str], ...] = (
+    {
+        "tier": "S",
+        "band": "Top ~15%",
+        "summary": "Active 18-month frontier leaders (or within the eligible leader CI margin on calibrated IRT scopes). Best-in-class reliability.",
+    },
+    {
+        "tier": "A",
+        "band": "60th to 85th pct",
+        "summary": "Strong production capability with minor caveats or narrower edge-case coverage.",
+    },
+    {
+        "tier": "B",
+        "band": "25th to 60th pct",
+        "summary": "Capable on routine tasks, with noticeable gaps on demanding multi-step edge cases.",
+    },
+    {
+        "tier": "C",
+        "band": "Bottom 25%",
+        "summary": "Unsuitable as a primary pick for demanding work on this axis (also the cap for fast_grunt when cost is $$$$ or speed is slow).",
+    },
+)
+
+_PRINCIPLES: tuple[dict[str, str], ...] = (
+    {
+        "title": "Derived-only public output",
+        "body": "Published capabilities contain discrete tiers, effort guidance, behavioral tags, and short summaries. Raw third-party score tables and verbatim excerpts stay local and never ship in git or capabilities.json.",
+    },
+    {
+        "title": "Non-fabrication rule",
+        "body": "When evidence for a domain, execution axis, trait, or effort claim is missing, ambiguous, or contradictory, the field is omitted. The pipeline never guesses a tier to fill an empty cell.",
+    },
+    {
+        "title": "Benchmark ranker vs qualitative cards",
+        "body": "Phase 2 (Bayesian Beta-IRT ranker + frozen-CDF fast_grunt) owns every benchmark-backed Layer A/B tier, cost_tier, and speed. Phase 3 qualitative cards add summaries, effort sweet spots, Layer C traits, and qualitative tiers strictly for unbenchmarked axes. When a benchmark later arrives for a qualitative axis, Phase 2 automatically supersedes it.",
+    },
+    {
+        "title": "Cross-family validation",
+        "body": "Every qualitative frontier card is validated by a model from a different vendor family (defined in rubric/vendor_families.yaml) and checked against SHA-256 hashes of the card, provenance, and Phase 2 rank projection.",
+    },
+)
+
+_EFFORT_GUIDANCE: tuple[str, ...] = (
+    "Every row grades a model at one practical default frontier effort (graded_effort), avoiding apples-to-oranges comparisons across effort settings.",
+    "recommended_efforts specifies a default effort plus domain-specific overrides when stepping up (for example to high or xhigh on architecture, science_math, or tough terminal tasks) pays off.",
+    "effort_notes highlights cost-quality sweet spots and inverse-scaling traps where max or xhigh adds latency or over-engineering without meaningful quality gains.",
+)
+
+
+def _strip_md_inline(text: str) -> str:
+    """Clean lightweight inline markdown formatting into plain display prose."""
+    cleaned = re.sub(r"`([^`]+)`", r"\1", text)
+    cleaned = re.sub(r"\*\*([^*]+)\*\*", r"\1", cleaned)
+    return " ".join(cleaned.split())
+
+
+def _parse_markdown_axis_tables(rubric_md: str) -> dict[str, tuple[str, str, str]]:
+    """Extract (scope, s_criteria, abc_criteria) for every backticked key row in rubric markdown."""
+    rows: dict[str, tuple[str, str, str]] = {}
+    for line in rubric_md.splitlines():
+        stripped = line.strip()
+        if not stripped.startswith("|") or not stripped.endswith("|"):
+            continue
+        cells = [c.strip() for c in stripped.strip("|").split("|")]
+        if len(cells) != 4:
+            continue
+        key_match = re.fullmatch(r"`([a-z0-9_]+)`", cells[0])
+        if not key_match:
+            continue
+        key = key_match.group(1)
+        rows[key] = (
+            _strip_md_inline(cells[1]),
+            _strip_md_inline(cells[2]),
+            _strip_md_inline(cells[3]),
+        )
+    return rows
+
+
+def _parse_trait_bullets(rubric_md: str) -> dict[str, str]:
+    """Extract descriptions for backticked behavioral tags from Layer C bullet lists."""
+    found: dict[str, str] = {}
+    pattern = re.compile(r"^\s*-\s+`([a-z0-9_]+)`\s*:\s*(.+)$")
+    for line in rubric_md.splitlines():
+        match = pattern.match(line)
+        if not match:
+            continue
+        found[match.group(1)] = _strip_md_inline(match.group(2))
+    return found
+
+
+def _load_canonical_benchmarks(benchmark_map_path: Path) -> list[dict[str, Any]]:
+    raw = yaml.safe_load(benchmark_map_path.read_text(encoding="utf-8")) or {}
+    entries = raw.get("benchmarks") if isinstance(raw, dict) else {}
+    if not isinstance(entries, dict):
+        return []
+
+    by_name: dict[str, dict[str, Any]] = {}
+    for name, cfg in entries.items():
+        if not isinstance(cfg, dict):
+            continue
+        canonical = str(cfg.get("canonical_name") or name).strip()
+        domains = [str(d) for d in (cfg.get("domains") or [])]
+        scale_type = str(cfg.get("scale_type") or "accuracy")
+        harness_sensitive = bool(cfg.get("harness_sensitive", False))
+        if canonical not in by_name:
+            by_name[canonical] = {
+                "name": canonical,
+                "domains": list(domains),
+                "scale_type": scale_type,
+                "harness_sensitive": harness_sensitive,
+            }
+        else:
+            existing = by_name[canonical]
+            for dom in domains:
+                if dom not in existing["domains"]:
+                    existing["domains"].append(dom)
+            existing["harness_sensitive"] = existing["harness_sensitive"] or harness_sensitive
+
+    return sorted(by_name.values(), key=lambda b: b["name"].lower())
+
+
+def _load_vendor_family_groups(vendor_families_path: Path) -> list[dict[str, Any]]:
+    raw = yaml.safe_load(vendor_families_path.read_text(encoding="utf-8")) or {}
+    families = raw.get("families") if isinstance(raw, dict) else {}
+    if not isinstance(families, dict):
+        return []
+
+    groups: list[dict[str, Any]] = []
+    for family, aliases in sorted(families.items()):
+        if isinstance(aliases, list):
+            members = [str(a).strip() for a in aliases if str(a).strip()]
+        else:
+            members = [str(family)]
+        groups.append({"family": str(family), "members": members})
+    return groups
+
+
+def _humanize_slug(slug: str) -> str:
+    return slug.replace("_", " ").capitalize()
+
+
+def build_rubric_payload(rubric_dir: Path) -> dict[str, Any]:
+    """Assemble the complete human-readable rubric payload from rubric/ YAML and Markdown files."""
+    taxonomy = load_taxonomy(_resolve_rubric_file(rubric_dir, "taxonomy.yaml"))
+    rubric_md = _resolve_rubric_file(rubric_dir, "synthesis_rubric.md").read_text(encoding="utf-8")
+    axis_tables = _parse_markdown_axis_tables(rubric_md)
+    trait_bullets = _parse_trait_bullets(rubric_md)
+    benchmarks = _load_canonical_benchmarks(_resolve_rubric_file(rubric_dir, "benchmark_map.yaml"))
+    vendor_families = _load_vendor_family_groups(_resolve_rubric_file(rubric_dir, "vendor_families.yaml"))
+
+    benchmarks_by_axis: dict[str, list[str]] = {}
+    for bench in benchmarks:
+        for dom in bench["domains"]:
+            benchmarks_by_axis.setdefault(dom, []).append(bench["name"])
+
+    domains_out: list[dict[str, Any]] = []
+    for key, scope in taxonomy["domains"].items():
+        label, short_label = _AXIS_LABELS.get(key, (_humanize_slug(key), _humanize_slug(key)))
+        _, s_crit, abc_crit = axis_tables.get(key, (scope, "", ""))
+        domains_out.append(
+            {
+                "key": key,
+                "label": label,
+                "short_label": short_label,
+                "scope": scope,
+                "s_criteria": s_crit,
+                "abc_criteria": abc_crit,
+                "benchmarks": benchmarks_by_axis.get(key, []),
+                "is_operational": key == "fast_grunt",
+            }
+        )
+
+    execution_out: list[dict[str, Any]] = []
+    for key, scope in taxonomy["execution"].items():
+        label, short_label = _AXIS_LABELS.get(key, (_humanize_slug(key), _humanize_slug(key)))
+        _, s_crit, abc_crit = axis_tables.get(key, (scope, "", ""))
+        execution_out.append(
+            {
+                "key": key,
+                "label": label,
+                "short_label": short_label,
+                "scope": scope,
+                "s_criteria": s_crit,
+                "abc_criteria": abc_crit,
+                "benchmarks": benchmarks_by_axis.get(key, []),
+            }
+        )
+
+    traits_in = taxonomy["traits"]
+    traits_out = {
+        "speed": [
+            {
+                "key": k,
+                "label": _humanize_slug(k),
+                "description": _SPEED_DESCRIPTIONS.get(k, ""),
+                "owner": "Phase 2+4 (deterministic)",
+            }
+            for k in traits_in["speed"]
+        ],
+        "cost_tier": [
+            {
+                "key": k,
+                "label": k,
+                "description": _COST_DESCRIPTIONS.get(k, ""),
+                "owner": "Phase 2+4 (deterministic)",
+            }
+            for k in traits_in["cost_tier"]
+        ],
+        "verbosity": [
+            {
+                "key": k,
+                "label": _humanize_slug(k),
+                "description": _VERBOSITY_DESCRIPTIONS.get(k, ""),
+                "owner": "Phase 3 (qualitative card)",
+            }
+            for k in traits_in["verbosity"]
+        ],
+        "ergonomics": [
+            {
+                "key": k,
+                "label": _humanize_slug(k),
+                "description": trait_bullets.get(k, ""),
+                "owner": "Phase 3 (qualitative card)",
+            }
+            for k in traits_in["ergonomics"]
+        ],
+        "calibration": [
+            {
+                "key": k,
+                "label": _humanize_slug(k),
+                "description": trait_bullets.get(k, ""),
+                "owner": "Phase 3 (qualitative card)",
+            }
+            for k in traits_in["calibration"]
+        ],
+    }
+
+    sources_out = [
+        {
+            "key": tag,
+            "description": _SOURCE_DESCRIPTIONS.get(tag, ""),
+        }
+        for tag in taxonomy["sources_summary"]
+    ]
+
+    return {
+        "taxonomy_version": taxonomy["taxonomy_version"],
+        "tiers": list(_TIER_META),
+        "principles": list(_PRINCIPLES),
+        "domains": domains_out,
+        "execution": execution_out,
+        "traits": traits_out,
+        "effort_levels": list(taxonomy["effort_levels"]),
+        "effort_guidance": list(_EFFORT_GUIDANCE),
+        "sources_summary": sources_out,
+        "benchmarks": benchmarks,
+        "vendor_families": vendor_families,
+    }
+
+
+def _safe_json_for_script(obj: Any) -> str:
+    """Serialize JSON safely for inline <script type="application/json"> tags."""
+    raw = json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return (
+        raw.replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
+
+
+def compile_site(rubric_dir: Path, doc: CapabilitiesDocument, out_dir: Path) -> list[Path]:
+    """Generate deterministic static HTML, CSS, and JS files into out_dir."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    rubric_payload = build_rubric_payload(rubric_dir)
+    profiled_count = sum(1 for m in doc.models.values() if m.summary)
+    established_count = sum(1 for m in doc.models.values() if m.confidence == "established")
+    benchmarked_count = sum(
+        1
+        for m in doc.models.values()
+        if any(k != "fast_grunt" for k in m.domains) or bool(m.execution)
+    )
+
+    site_meta = {
+        "schema_version": doc.schema_version,
+        "taxonomy_version": doc.taxonomy_version,
+        "generated_at": doc.generated_at,
+        "model_count": len(doc.models),
+        "alias_count": len(doc.aliases),
+        "profiled_count": profiled_count,
+        "established_count": established_count,
+        "benchmarked_count": benchmarked_count,
+    }
+
+    template = (_WEB_DIR / "index.html.tmpl").read_text(encoding="utf-8")
+    rendered_html = (
+        template.replace("__MODEL_COUNT__", html.escape(str(len(doc.models))))
+        .replace("__PROFILED_COUNT__", html.escape(str(profiled_count)))
+        .replace("__BENCHMARKED_COUNT__", html.escape(str(benchmarked_count)))
+        .replace("__TAXONOMY_VERSION__", html.escape(doc.taxonomy_version))
+        .replace("__GENERATED_AT__", html.escape(doc.generated_at))
+        .replace("__SITE_META_JSON__", _safe_json_for_script(site_meta))
+        .replace("__RUBRIC_DATA_JSON__", _safe_json_for_script(rubric_payload))
+    )
+
+    index_path = out_dir / "index.html"
+    css_path = out_dir / "styles.css"
+    js_path = out_dir / "app.js"
+
+    index_path.write_text(rendered_html, encoding="utf-8")
+    css_path.write_text((_WEB_DIR / "styles.css").read_text(encoding="utf-8"), encoding="utf-8")
+    js_path.write_text((_WEB_DIR / "app.js").read_text(encoding="utf-8"), encoding="utf-8")
+    return [index_path, css_path, js_path]

@@ -1,0 +1,1567 @@
+(() => {
+  "use strict";
+
+  const TIER_SCORE = { S: 4, A: 3, B: 2, C: 1 };
+  const COST_SCORE = { "$": 1, "$$": 2, "$$$": 3, "$$$$": 4 };
+  const PAGE_SIZE = 75;
+
+  const COLUMN_PRESETS = {
+    core: [
+      "software_eng",
+      "terminal_ops",
+      "architecture",
+      "ui_visual",
+      "long_horizon",
+      "orchestration",
+      "fast_grunt",
+    ],
+    research: [
+      "science_math",
+      "research_synthesis",
+      "office_deliverables",
+      "code_review",
+      "cybersecurity",
+      "multilingual",
+    ],
+    execution: [
+      "tool_use",
+      "computer_use",
+      "vision_docs",
+      "long_context",
+      "long_horizon",
+      "orchestration",
+    ],
+    all: [
+      "software_eng",
+      "terminal_ops",
+      "code_review",
+      "architecture",
+      "perf_opt",
+      "ui_visual",
+      "office_deliverables",
+      "research_synthesis",
+      "science_math",
+      "cybersecurity",
+      "regulated_domains",
+      "writing_creative",
+      "multilingual",
+      "fast_grunt",
+      "tool_use",
+      "computer_use",
+      "vision_docs",
+      "long_context",
+      "long_horizon",
+      "orchestration",
+    ],
+  };
+
+  function readJsonScript(id) {
+    const el = document.getElementById(id);
+    if (!el) return null;
+    try {
+      return JSON.parse(el.textContent || "null");
+    } catch (_err) {
+      return null;
+    }
+  }
+
+  const SITE_META = readJsonScript("site-meta") || {};
+  const RUBRIC = readJsonScript("rubric-data") || {
+    taxonomy_version: "",
+    tiers: [],
+    principles: [],
+    domains: [],
+    execution: [],
+    traits: { speed: [], cost_tier: [], verbosity: [], ergonomics: [], calibration: [] },
+    effort_levels: [],
+    effort_guidance: [],
+    sources_summary: [],
+    benchmarks: [],
+    vendor_families: [],
+  };
+
+  const AXIS_META = new Map();
+  for (const item of RUBRIC.domains) {
+    AXIS_META.set(item.key, { ...item, layer: "domains" });
+  }
+  for (const item of RUBRIC.execution) {
+    AXIS_META.set(item.key, { ...item, layer: "execution" });
+  }
+
+  const state = {
+    view: "models",
+    search: "",
+    vendor: "",
+    axis: "",
+    minTier: "any",
+    cost: "",
+    confidence: "",
+    scope: "all",
+    preset: "core",
+    sortKey: "frontier",
+    sortDir: "desc",
+    expandedId: null,
+    visibleLimit: PAGE_SIZE,
+    benchDomain: "",
+    benchSearch: "",
+  };
+
+  let allModels = [];
+  let aliasesByTarget = new Map();
+  let axisStats = new Map();
+  let rawDoc = null;
+
+  const dom = {
+    tabModels: document.getElementById("tab-models"),
+    tabRubric: document.getElementById("tab-rubric"),
+    viewModels: document.getElementById("view-models"),
+    viewRubric: document.getElementById("view-rubric"),
+    navModelCount: document.getElementById("nav-model-count"),
+    filterSearch: document.getElementById("filter-search"),
+    filterVendor: document.getElementById("filter-vendor"),
+    filterAxis: document.getElementById("filter-axis"),
+    filterTier: document.getElementById("filter-tier"),
+    filterCost: document.getElementById("filter-cost"),
+    filterConfidence: document.getElementById("filter-confidence"),
+    scopeControl: document.getElementById("scope-control"),
+    presetControl: document.getElementById("preset-control"),
+    sortSelect: document.getElementById("sort-select"),
+    resetFilters: document.getElementById("reset-filters"),
+    resultSummary: document.getElementById("result-summary"),
+    loadError: document.getElementById("load-error"),
+    capThead: document.getElementById("cap-thead"),
+    capTbody: document.getElementById("cap-tbody"),
+    mobileLedger: document.getElementById("mobile-ledger"),
+    emptyState: document.getElementById("empty-state"),
+    emptyReset: document.getElementById("empty-reset"),
+    paginationBar: document.getElementById("pagination-bar"),
+    paginationInfo: document.getElementById("pagination-info"),
+    showMoreBtn: document.getElementById("show-more-btn"),
+    rubricContent: document.getElementById("rubric-content"),
+    rubricMeta: document.getElementById("rubric-meta"),
+    countScopeAll: document.getElementById("count-scope-all"),
+    countScopeBench: document.getElementById("count-scope-benchmarked"),
+    countScopeProf: document.getElementById("count-scope-profiled"),
+    footerCompiled: document.getElementById("footer-compiled"),
+  };
+
+  function el(tag, attrs, children) {
+    const node = document.createElement(tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v === null || v === undefined || v === false) continue;
+        if (k === "class") node.className = v;
+        else if (k === "text") node.textContent = String(v);
+        else if (k.startsWith("on") && typeof v === "function") {
+          node.addEventListener(k.slice(2).toLowerCase(), v);
+        } else if (v === true) {
+          node.setAttribute(k, "");
+        } else {
+          node.setAttribute(k, String(v));
+        }
+      }
+    }
+    if (children) {
+      for (const child of Array.isArray(children) ? children : [children]) {
+        if (child === null || child === undefined || child === false) continue;
+        if (typeof child === "string" || typeof child === "number") {
+          node.appendChild(document.createTextNode(String(child)));
+        } else {
+          node.appendChild(child);
+        }
+      }
+    }
+    return node;
+  }
+
+  function formatDateShort(iso) {
+    if (!iso || typeof iso !== "string") return "";
+    return iso.slice(0, 10);
+  }
+
+  function computeFrontierScore(entry) {
+    let score = 0;
+    const prov = new Set(entry.provisional_domains || []);
+    const qual = new Set(entry.qualitative_domains || []);
+    const weights = { S: 4.0, A: 2.4, B: 1.0, C: 0.0 };
+
+    for (const [key, tier] of Object.entries(entry.domains || {})) {
+      if (key === "fast_grunt") continue;
+      let w = weights[tier] || 0;
+      if (prov.has(key) || qual.has(key)) w *= 0.88;
+      score += w;
+    }
+    for (const [key, tier] of Object.entries(entry.execution || {})) {
+      let w = (weights[tier] || 0) * 1.05;
+      if (prov.has(key) || qual.has(key)) w *= 0.88;
+      score += w;
+    }
+    if (entry.summary) score += 6.0;
+    if (entry.confidence === "established") score += 2.0;
+    if (entry.domains && entry.domains.fast_grunt === "S") score += 0.4;
+    return score;
+  }
+
+  function normalizeModels(doc) {
+    const modelsObj = doc && doc.models ? doc.models : {};
+    aliasesByTarget = new Map();
+    for (const [aliasId, targetId] of Object.entries((doc && doc.aliases) || {})) {
+      if (!aliasesByTarget.has(targetId)) aliasesByTarget.set(targetId, []);
+      aliasesByTarget.get(targetId).push(aliasId);
+    }
+
+    axisStats = new Map();
+    for (const key of AXIS_META.keys()) {
+      axisStats.set(key, { total: 0, S: 0, A: 0, B: 0, C: 0 });
+    }
+
+    const list = [];
+    for (const [cid, entry] of Object.entries(modelsObj)) {
+      const vendor = cid.includes("/") ? cid.split("/", 1)[0] : "unknown";
+      const domains = entry.domains || {};
+      const execution = entry.execution || {};
+      const allAxes = { ...domains, ...execution };
+      const provSet = new Set(entry.provisional_domains || []);
+      const qualSet = new Set(entry.qualitative_domains || []);
+      const traits = entry.traits || {};
+      const aliases = aliasesByTarget.get(cid) || [];
+
+      for (const [axisKey, tier] of Object.entries(allAxes)) {
+        const bucket = axisStats.get(axisKey);
+        if (bucket) {
+          bucket.total += 1;
+          if (bucket[tier] !== undefined) bucket[tier] += 1;
+        }
+      }
+
+      const nonFastCount =
+        Object.keys(domains).filter((k) => k !== "fast_grunt").length +
+        Object.keys(execution).length;
+
+      const searchParts = [
+        cid,
+        entry.name || "",
+        vendor,
+        entry.summary || "",
+        entry.effort_notes || "",
+        traits.verbosity || "",
+        ...(traits.ergonomics || []),
+        ...(traits.calibration || []),
+        ...(entry.sources_summary || []),
+        ...aliases,
+      ];
+
+      list.push({
+        cid,
+        vendor,
+        name: entry.name || cid,
+        confidence: entry.confidence || "provisional",
+        gradedEffort: entry.graded_effort || "default",
+        updatedAt: entry.updated_at || "",
+        domains,
+        execution,
+        allAxes,
+        provisionalSet: provSet,
+        qualitativeSet: qualSet,
+        traits,
+        costTier: traits.cost_tier || "",
+        speed: traits.speed || "",
+        verbosity: traits.verbosity || "",
+        ergonomics: traits.ergonomics || [],
+        calibration: traits.calibration || [],
+        recommendedEfforts: entry.recommended_efforts || {},
+        effortNotes: entry.effort_notes || "",
+        summary: entry.summary || "",
+        sources: entry.sources_summary || [],
+        aliases,
+        isProfiled: Boolean(entry.summary),
+        isBenchmarked: nonFastCount > 0,
+        ratedCount: Object.keys(allAxes).length,
+        frontierScore: computeFrontierScore(entry),
+        searchHaystack: searchParts.join(" ").toLowerCase(),
+      });
+    }
+    return list;
+  }
+
+  function populateSelectOptions() {
+    // Vendors with counts
+    const vendorCounts = new Map();
+    for (const m of allModels) {
+      vendorCounts.set(m.vendor, (vendorCounts.get(m.vendor) || 0) + 1);
+    }
+    const sortedVendors = Array.from(vendorCounts.entries()).sort((a, b) => {
+      if (b[1] !== a[1]) return b[1] - a[1];
+      return a[0].localeCompare(b[0]);
+    });
+
+    dom.filterVendor.replaceChildren(el("option", { value: "", text: "All vendors" }));
+    for (const [vendor, count] of sortedVendors) {
+      dom.filterVendor.appendChild(
+        el("option", { value: vendor, text: `${vendor} (${count})` })
+      );
+    }
+
+    // Axes grouped by Layer A and Layer B
+    dom.filterAxis.replaceChildren(el("option", { value: "", text: "Any axis" }));
+    const groupA = el("optgroup", { label: "Layer A: Task domains" });
+    for (const item of RUBRIC.domains) {
+      const st = axisStats.get(item.key);
+      const countLabel = st && st.total > 0 ? ` (${st.total})` : " (0)";
+      groupA.appendChild(
+        el("option", { value: item.key, text: `${item.label}${countLabel}` })
+      );
+    }
+    const groupB = el("optgroup", { label: "Layer B: Agentic execution" });
+    for (const item of RUBRIC.execution) {
+      const st = axisStats.get(item.key);
+      const countLabel = st && st.total > 0 ? ` (${st.total})` : " (0)";
+      groupB.appendChild(
+        el("option", { value: item.key, text: `${item.label}${countLabel}` })
+      );
+    }
+    dom.filterAxis.appendChild(groupA);
+    dom.filterAxis.appendChild(groupB);
+
+    // Ensure sort select has axis sorting optgroups too
+    const existingAxisSort = dom.sortSelect.querySelector("optgroup[data-axis-sort]");
+    if (!existingAxisSort) {
+      const sortA = el("optgroup", { label: "Sort by task domain", "data-axis-sort": "1" });
+      for (const item of RUBRIC.domains) {
+        sortA.appendChild(
+          el("option", { value: `axis:${item.key}:desc`, text: `${item.label} (best first)` })
+        );
+      }
+      const sortB = el("optgroup", { label: "Sort by execution axis", "data-axis-sort": "1" });
+      for (const item of RUBRIC.execution) {
+        sortB.appendChild(
+          el("option", { value: `axis:${item.key}:desc`, text: `${item.label} (best first)` })
+        );
+      }
+      dom.sortSelect.appendChild(sortA);
+      dom.sortSelect.appendChild(sortB);
+    }
+  }
+
+  function activeFiltersExist() {
+    return Boolean(
+      state.search.trim() ||
+        state.vendor ||
+        state.axis ||
+        state.cost ||
+        state.confidence ||
+        state.scope !== "all"
+    );
+  }
+
+  function filterModels() {
+    const tokens = state.search
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
+    const minScore =
+      state.minTier === "S" ? 4 : state.minTier === "A" ? 3 : state.minTier === "B" ? 2 : 1;
+
+    return allModels.filter((m) => {
+      if (state.scope === "benchmarked" && !m.isBenchmarked) return false;
+      if (state.scope === "profiled" && !m.isProfiled) return false;
+      if (state.vendor && m.vendor !== state.vendor) return false;
+      if (state.confidence && m.confidence !== state.confidence) return false;
+
+      if (state.cost) {
+        if (state.cost === "budget") {
+          if (m.costTier !== "$" && m.costTier !== "$$") return false;
+        } else if (m.costTier !== state.cost) {
+          return false;
+        }
+      }
+
+      if (state.axis) {
+        const t = m.allAxes[state.axis];
+        if (!t) return false;
+        if ((TIER_SCORE[t] || 0) < minScore) return false;
+      }
+
+      for (const tok of tokens) {
+        if (!m.searchHaystack.includes(tok)) return false;
+      }
+      return true;
+    });
+  }
+
+  function axisEvidenceRank(model, axisKey) {
+    if (model.qualitativeSet.has(axisKey)) return 1;
+    if (model.provisionalSet.has(axisKey)) return 2;
+    return 3;
+  }
+
+  function sortModels(list) {
+    const dir = state.sortDir === "asc" ? 1 : -1;
+    const key = state.sortKey;
+
+    return list.slice().sort((a, b) => {
+      if (key === "frontier") {
+        if (b.frontierScore !== a.frontierScore) {
+          return (a.frontierScore - b.frontierScore) * dir;
+        }
+        return a.cid.localeCompare(b.cid);
+      }
+
+      if (key === "name") {
+        const cmp = a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
+        return cmp !== 0 ? cmp * dir : a.cid.localeCompare(b.cid);
+      }
+
+      if (key === "cost") {
+        const ca = COST_SCORE[a.costTier] || 0;
+        const cb = COST_SCORE[b.costTier] || 0;
+        if (ca === 0 && cb === 0) return b.frontierScore - a.frontierScore;
+        if (ca === 0) return 1;
+        if (cb === 0) return -1;
+        if (ca !== cb) return (ca - cb) * dir;
+        return b.frontierScore - a.frontierScore;
+      }
+
+      if (key === "effort") {
+        const order = { none: 0, minimal: 1, low: 2, default: 3, medium: 4, high: 5, xhigh: 6, max: 7 };
+        const ea = order[a.gradedEffort] ?? 3;
+        const eb = order[b.gradedEffort] ?? 3;
+        if (ea !== eb) return (ea - eb) * dir;
+        return b.frontierScore - a.frontierScore;
+      }
+
+      if (key === "coverage") {
+        if (a.ratedCount !== b.ratedCount) return (a.ratedCount - b.ratedCount) * dir;
+        return b.frontierScore - a.frontierScore;
+      }
+
+      if (key === "updated") {
+        const cmp = a.updatedAt.localeCompare(b.updatedAt);
+        if (cmp !== 0) return cmp * dir;
+        return b.frontierScore - a.frontierScore;
+      }
+
+      if (AXIS_META.has(key)) {
+        const ta = TIER_SCORE[a.allAxes[key]] || 0;
+        const tb = TIER_SCORE[b.allAxes[key]] || 0;
+        // Unrated rows stay at the bottom regardless of sort direction
+        if (ta === 0 && tb === 0) {
+          if (b.frontierScore !== a.frontierScore) return b.frontierScore - a.frontierScore;
+          return a.cid.localeCompare(b.cid);
+        }
+        if (ta === 0) return 1;
+        if (tb === 0) return -1;
+        if (ta !== tb) return (ta - tb) * dir;
+
+        // Tie-break within same tier: benchmark established > benchmark provisional > qualitative
+        const evA = axisEvidenceRank(a, key);
+        const evB = axisEvidenceRank(b, key);
+        if (evA !== evB) return evB - evA;
+        if (b.frontierScore !== a.frontierScore) return b.frontierScore - a.frontierScore;
+        return a.cid.localeCompare(b.cid);
+      }
+
+      return b.frontierScore - a.frontierScore;
+    });
+  }
+
+  function makeTierCell(model, axisKey) {
+    const tier = model.allAxes[axisKey];
+    if (!tier) {
+      return el("span", { class: "muted-dash", "aria-label": "Unrated", text: "-" });
+    }
+    const isProv = model.provisionalSet.has(axisKey);
+    const isQual = model.qualitativeSet.has(axisKey);
+    const mark = isQual ? "~" : isProv ? "*" : "";
+    const meta = AXIS_META.get(axisKey);
+    const axisLabel = meta ? meta.label : axisKey;
+    const statusText = isQual
+      ? "qualitative tier"
+      : isProv
+        ? "provisional benchmark tier"
+        : "established benchmark tier";
+
+    const cell = el(
+      "span",
+      {
+        class: `tier-cell tier-${tier}`,
+        title: `${axisLabel}: ${tier} (${statusText})`,
+      },
+      [tier, mark ? el("span", { class: "tier-mark", text: mark }) : null]
+    );
+    return cell;
+  }
+
+  function getActiveColumns() {
+    const cols = (COLUMN_PRESETS[state.preset] || COLUMN_PRESETS.core).slice();
+    if (state.axis && !cols.includes(state.axis)) {
+      cols.unshift(state.axis);
+    }
+    return cols;
+  }
+
+  function handleHeaderSort(sortKey) {
+    if (state.sortKey === sortKey) {
+      state.sortDir = state.sortDir === "desc" ? "asc" : "desc";
+    } else {
+      state.sortKey = sortKey;
+      state.sortDir = sortKey === "name" || sortKey === "cost" ? "asc" : "desc";
+    }
+    syncSortSelect();
+    syncUrlState();
+    renderModels();
+  }
+
+  function syncSortSelect() {
+    const candidate = AXIS_META.has(state.sortKey)
+      ? `axis:${state.sortKey}:desc`
+      : `${state.sortKey}:${state.sortDir}`;
+    const hasOpt = Array.from(dom.sortSelect.options).some((o) => o.value === candidate);
+    if (hasOpt) {
+      dom.sortSelect.value = candidate;
+    } else if (AXIS_META.has(state.sortKey)) {
+      dom.sortSelect.value = `axis:${state.sortKey}:desc`;
+    } else {
+      dom.sortSelect.value = "frontier:desc";
+    }
+  }
+
+  function buildDossierElement(model) {
+    const panel = el("div", { class: "dossier-panel" });
+
+    const leftCol = el("div", { class: "dossier-main" });
+    const copyBtn = el("button", {
+      type: "button",
+      class: "copy-id-btn",
+      text: model.cid,
+      title: "Copy canonical model ID",
+      onClick: (ev) => {
+        ev.stopPropagation();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(model.cid).then(() => {
+            copyBtn.textContent = "Copied";
+            window.setTimeout(() => {
+              copyBtn.textContent = model.cid;
+            }, 1400);
+          });
+        }
+      },
+    });
+
+    leftCol.appendChild(
+      el("div", { class: "dossier-head" }, [
+        el("h3", { class: "dossier-title", text: model.name }),
+        copyBtn,
+      ])
+    );
+
+    if (model.summary) {
+      leftCol.appendChild(el("p", { class: "dossier-summary", text: model.summary }));
+    } else {
+      leftCol.appendChild(
+        el("p", {
+          class: "dossier-empty-note",
+          text: "No qualitative summary card checked in yet. Tiers below reflect deterministic benchmark rankings.",
+        })
+      );
+    }
+
+    if (model.effortNotes) {
+      leftCol.appendChild(
+        el("p", { class: "dossier-effort-note", text: model.effortNotes })
+      );
+    }
+
+    const domainKeys = RUBRIC.domains
+      .map((d) => d.key)
+      .filter((k) => model.domains[k] !== undefined);
+    if (domainKeys.length > 0) {
+      leftCol.appendChild(el("h4", { class: "dossier-subhead", text: "Task domains (Layer A)" }));
+      const gridA = el("div", { class: "axis-grid" });
+      for (const k of domainKeys) {
+        const meta = AXIS_META.get(k);
+        gridA.appendChild(
+          el("div", { class: "axis-item" }, [
+            el("a", {
+              class: "axis-link",
+              href: `#rubric-axis-${k}`,
+              text: meta ? meta.label : k,
+              onClick: (ev) => {
+                ev.preventDefault();
+                ev.stopPropagation();
+                openRubricSection(`rubric-axis-${k}`);
+              },
+            }),
+            makeTierCell(model, k),
+          ])
+        );
+      }
+      leftCol.appendChild(gridA);
+    }
+
+    const execKeys = RUBRIC.execution
+      .map((e) => e.key)
+      .filter((k) => model.execution[k] !== undefined);
+    if (execKeys.length > 0) {
+      leftCol.appendChild(el("h4", { class: "dossier-subhead", text: "Agentic execution (Layer B)" }));
+      const gridB = el("div", { class: "axis-grid" });
+      for (const k of execKeys) {
+        const meta = AXIS_META.get(k);
+        gridB.appendChild(
+          el("div", { class: "axis-item" }, [
+            el("a", {
+              class: "axis-link",
+              href: `#rubric-axis-${k}`,
+              text: meta ? meta.label : k,
+              onClick: (ev) => {
+                ev.preventDefault();
+                ev.stopPropagation();
+                openRubricSection(`rubric-axis-${k}`);
+              },
+            }),
+            makeTierCell(model, k),
+          ])
+        );
+      }
+      leftCol.appendChild(gridB);
+    }
+
+    // Right column: operational metadata, effort recommendations, behavioral traits, sources
+    const rightCol = el("div", { class: "dossier-side" });
+    rightCol.appendChild(el("h4", { class: "dossier-subhead", text: "Operational and behavioral profile" }));
+
+    const dl = el("dl", { class: "dossier-meta-list" });
+    const addMetaRow = (label, valueNode) => {
+      dl.appendChild(el("dt", { text: label }));
+      dl.appendChild(el("dd", null, valueNode));
+    };
+
+    addMetaRow("Confidence", model.confidence);
+    addMetaRow("Graded effort", el("code", { text: model.gradedEffort }));
+    addMetaRow("Cost tier", model.costTier ? el("code", { text: model.costTier }) : "Unrated");
+    if (model.speed) addMetaRow("Speed", el("code", { text: model.speed }));
+    if (model.verbosity) addMetaRow("Verbosity", el("code", { text: model.verbosity }));
+
+    const recEntries = Object.entries(model.recommendedEfforts || {}).sort(([ka], [kb]) => {
+      if (ka === "default") return -1;
+      if (kb === "default") return 1;
+      return ka.localeCompare(kb);
+    });
+    if (recEntries.length > 0) {
+      const ul = el("ul", { class: "effort-list" });
+      for (const [k, eff] of recEntries) {
+        const label = k === "default" ? "default" : (AXIS_META.get(k)?.short_label || k);
+        ul.appendChild(
+          el("li", null, [label, ": ", el("code", { text: eff })])
+        );
+      }
+      addMetaRow("Recommended", ul);
+    }
+
+    if (model.ergonomics.length > 0) {
+      addMetaRow("Ergonomics", el("code", { text: model.ergonomics.join(", ") }));
+    }
+    if (model.calibration.length > 0) {
+      addMetaRow("Calibration", el("code", { text: model.calibration.join(", ") }));
+    }
+    if (model.sources.length > 0) {
+      addMetaRow("Sources", el("code", { text: model.sources.join(", ") }));
+    }
+    if (model.aliases.length > 0) {
+      addMetaRow("Aliases", el("code", { text: model.aliases.join(", ") }));
+    }
+    if (model.updatedAt) {
+      addMetaRow("Updated", formatDateShort(model.updatedAt));
+    }
+
+    rightCol.appendChild(dl);
+    panel.appendChild(leftCol);
+    panel.appendChild(rightCol);
+    return panel;
+  }
+
+  function renderTableHeader(cols) {
+    const tr = el("tr");
+    const makeTh = (label, sortKey, className, title) => {
+      const isSorted = state.sortKey === sortKey;
+      const ariaSort = isSorted
+        ? state.sortDir === "asc"
+          ? "ascending"
+          : "descending"
+        : "none";
+      const indicator = isSorted ? (state.sortDir === "asc" ? "▲" : "▼") : "↕";
+      return el(
+        "th",
+        {
+          scope: "col",
+          class: className,
+          "aria-sort": ariaSort,
+          title: title || `Sort by ${label}`,
+        },
+        el(
+          "button",
+          {
+            type: "button",
+            class: "th-sort-btn",
+            onClick: () => handleHeaderSort(sortKey),
+          },
+          [label, el("span", { class: "sort-indicator", "aria-hidden": "true", text: indicator })]
+        )
+      );
+    };
+
+    tr.appendChild(makeTh("Model", "name", "col-model", "Sort alphabetically by model name"));
+    tr.appendChild(makeTh("Effort", "effort", "col-effort", "Graded effort level"));
+    tr.appendChild(makeTh("Cost", "cost", "col-cost", "3:1 blended token cost tier"));
+
+    for (const axisKey of cols) {
+      const meta = AXIS_META.get(axisKey);
+      const shortLabel = meta ? meta.short_label : axisKey;
+      const fullDesc = meta ? `${meta.label}: ${meta.scope}` : axisKey;
+      tr.appendChild(makeTh(shortLabel, axisKey, "col-tier", fullDesc));
+    }
+
+    dom.capThead.replaceChildren(tr);
+  }
+
+  function toggleExpanded(cid) {
+    state.expandedId = state.expandedId === cid ? null : cid;
+    syncUrlState();
+    renderModels();
+  }
+
+  function renderModels() {
+    const filtered = sortModels(filterModels());
+    const totalFiltered = filtered.length;
+    const shown = filtered.slice(0, state.visibleLimit);
+    const cols = getActiveColumns();
+
+    dom.resetFilters.hidden = !activeFiltersExist();
+    dom.filterTier.disabled = !state.axis;
+
+    const scopeNoun =
+      state.scope === "profiled"
+        ? "profiled models"
+        : state.scope === "benchmarked"
+          ? "benchmarked models"
+          : "models";
+    if (totalFiltered === allModels.length) {
+      dom.resultSummary.textContent = `Showing ${shown.length} of ${totalFiltered} models`;
+    } else {
+      dom.resultSummary.textContent = `Showing ${shown.length} of ${totalFiltered} matching ${scopeNoun} (${allModels.length} total)`;
+    }
+
+    if (totalFiltered === 0) {
+      dom.capThead.replaceChildren();
+      dom.capTbody.replaceChildren();
+      dom.mobileLedger.replaceChildren();
+      dom.emptyState.hidden = false;
+      dom.paginationBar.hidden = true;
+      return;
+    }
+
+    dom.emptyState.hidden = true;
+    renderTableHeader(cols);
+
+    // Desktop table rows
+    const tbodyFrag = document.createDocumentFragment();
+    for (const model of shown) {
+      const expanded = state.expandedId === model.cid;
+      const tr = el("tr", {
+        class: expanded ? "model-row is-expanded" : "model-row",
+        tabindex: "0",
+        "aria-expanded": expanded ? "true" : "false",
+        onClick: () => toggleExpanded(model.cid),
+        onKeydown: (ev) => {
+          if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            toggleExpanded(model.cid);
+          }
+        },
+      });
+
+      const chevronSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      chevronSvg.setAttribute("class", "model-chevron");
+      chevronSvg.setAttribute("width", "14");
+      chevronSvg.setAttribute("height", "14");
+      chevronSvg.setAttribute("viewBox", "0 0 14 14");
+      chevronSvg.setAttribute("fill", "none");
+      chevronSvg.setAttribute("aria-hidden", "true");
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", "M5.25 3.5L8.75 7L5.25 10.5");
+      path.setAttribute("stroke", "currentColor");
+      path.setAttribute("stroke-width", "1.5");
+      path.setAttribute("stroke-linecap", "round");
+      path.setAttribute("stroke-linejoin", "round");
+      chevronSvg.appendChild(path);
+
+      const modelTd = el("td", { class: "col-model" }, [
+        el("div", { class: "model-cell-head" }, [
+          el("span", { class: "model-name", text: model.name }),
+          chevronSvg,
+        ]),
+        el("div", { class: "model-id-line" }, [
+          el("span", { class: "model-cid", text: model.cid, title: model.cid }),
+          el("span", {
+            class:
+              model.confidence === "established"
+                ? "model-conf-text is-established"
+                : "model-conf-text",
+            text: model.confidence,
+          }),
+        ]),
+        model.summary
+          ? el("p", { class: "model-summary-preview", text: model.summary })
+          : null,
+      ]);
+      tr.appendChild(modelTd);
+
+      tr.appendChild(
+        el("td", { class: "col-effort", text: model.gradedEffort === "default" ? "default" : model.gradedEffort })
+      );
+      tr.appendChild(
+        el(
+          "td",
+          { class: "col-cost" },
+          model.costTier || el("span", { class: "muted-dash", text: "-" })
+        )
+      );
+
+      for (const axisKey of cols) {
+        tr.appendChild(el("td", { class: "col-tier" }, makeTierCell(model, axisKey)));
+      }
+
+      tbodyFrag.appendChild(tr);
+
+      if (expanded) {
+        const dossierRow = el(
+          "tr",
+          { class: "dossier-row" },
+          el("td", { colspan: String(cols.length + 3) }, buildDossierElement(model))
+        );
+        tbodyFrag.appendChild(dossierRow);
+      }
+    }
+    dom.capTbody.replaceChildren(tbodyFrag);
+
+    // Mobile ledger rows
+    const mobileFrag = document.createDocumentFragment();
+    for (const model of shown) {
+      const expanded = state.expandedId === model.cid;
+      const topAxes = cols.filter((k) => model.allAxes[k] !== undefined).slice(0, 6);
+      if (topAxes.length === 0) {
+        for (const k of Object.keys(model.allAxes).slice(0, 6)) {
+          topAxes.push(k);
+        }
+      }
+
+      const rowWrap = el("div", {
+        class: expanded ? "mobile-row is-expanded" : "mobile-row",
+      });
+
+      const btn = el(
+        "button",
+        {
+          type: "button",
+          class: "mobile-row-btn",
+          "aria-expanded": expanded ? "true" : "false",
+          onClick: () => toggleExpanded(model.cid),
+        },
+        [
+          el("div", { class: "mobile-row-top" }, [
+            el("span", { class: "model-name", text: model.name }),
+            el("span", { class: "mobile-row-meta" }, [
+              model.gradedEffort,
+              model.costTier ? ` ${model.costTier}` : "",
+            ]),
+          ]),
+          el("div", { class: "model-id-line" }, [
+            el("span", { class: "model-cid", text: model.cid }),
+            el("span", {
+              class:
+                model.confidence === "established"
+                  ? "model-conf-text is-established"
+                  : "model-conf-text",
+              text: model.confidence,
+            }),
+          ]),
+          topAxes.length > 0
+            ? el(
+                "div",
+                { class: "mobile-axes" },
+                topAxes.map((k) =>
+                  el("span", { class: "mobile-axis-pair" }, [
+                    AXIS_META.get(k)?.short_label || k,
+                    makeTierCell(model, k),
+                  ])
+                )
+              )
+            : null,
+          model.summary
+            ? el("p", { class: "model-summary-preview", text: model.summary })
+            : null,
+        ]
+      );
+
+      rowWrap.appendChild(btn);
+      if (expanded) {
+        rowWrap.appendChild(el("div", { class: "mobile-dossier" }, buildDossierElement(model)));
+      }
+      mobileFrag.appendChild(rowWrap);
+    }
+    dom.mobileLedger.replaceChildren(mobileFrag);
+
+    // Pagination bar
+    if (totalFiltered > shown.length) {
+      const remaining = totalFiltered - shown.length;
+      dom.paginationBar.hidden = false;
+      dom.paginationInfo.textContent = `Showing ${shown.length} of ${totalFiltered} models`;
+      dom.showMoreBtn.textContent = `Show ${Math.min(PAGE_SIZE, remaining)} more`;
+    } else {
+      dom.paginationBar.hidden = true;
+    }
+  }
+
+  function jumpToAxisFilter(axisKey) {
+    state.view = "models";
+    state.axis = axisKey;
+    state.minTier = "any";
+    state.scope = "all";
+    state.sortKey = axisKey;
+    state.sortDir = "desc";
+    state.expandedId = null;
+    state.visibleLimit = PAGE_SIZE;
+
+    if (COLUMN_PRESETS.core.includes(axisKey)) state.preset = "core";
+    else if (COLUMN_PRESETS.execution.includes(axisKey)) state.preset = "execution";
+    else if (COLUMN_PRESETS.research.includes(axisKey)) state.preset = "research";
+    else state.preset = "all";
+
+    syncControlsFromState();
+    applyView("models");
+    syncUrlState();
+    renderModels();
+    window.scrollTo(0, 0);
+  }
+
+  function openRubricSection(anchorId) {
+    applyView("rubric");
+    syncUrlState();
+    window.requestAnimationFrame(() => {
+      const target = document.getElementById(anchorId);
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
+  function buildAxisSpecTable(items) {
+    const tbody = el("tbody");
+    for (const item of items) {
+      const st = axisStats.get(item.key) || { total: 0, S: 0 };
+      const coverageCell =
+        st.total > 0
+          ? el("button", {
+              type: "button",
+              class: "spec-coverage-btn",
+              text: `${st.total} rated (${st.S} S)`,
+              title: `Filter models by ${item.label}`,
+              onClick: () => jumpToAxisFilter(item.key),
+            })
+          : el("span", { class: "spec-uncalibrated", text: "Uncalibrated" });
+
+      tbody.appendChild(
+        el("tr", { id: `rubric-axis-${item.key}` }, [
+          el("td", { class: "spec-axis-cell" }, [
+            el("span", { class: "spec-axis-label", text: item.label }),
+            el("code", { class: "spec-axis-key", text: item.key }),
+          ]),
+          el("td", { text: item.scope }),
+          el("td", { text: item.s_criteria }),
+          el("td", { text: item.abc_criteria }),
+          el("td", null, coverageCell),
+        ])
+      );
+    }
+
+    return el(
+      "div",
+      { class: "spec-table-wrap" },
+      el("table", { class: "spec-table" }, [
+        el(
+          "thead",
+          null,
+          el("tr", null, [
+            el("th", { scope: "col", text: "Axis" }),
+            el("th", { scope: "col", text: "Scope" }),
+            el("th", { scope: "col", text: "S tier criteria" }),
+            el("th", { scope: "col", text: "A / B / C differentiation" }),
+            el("th", { scope: "col", text: "Coverage" }),
+          ])
+        ),
+        tbody,
+      ])
+    );
+  }
+
+  function renderBenchmarksTable(container) {
+    const q = state.benchSearch.trim().toLowerCase();
+    const filtered = RUBRIC.benchmarks.filter((b) => {
+      if (state.benchDomain && !b.domains.includes(state.benchDomain)) return false;
+      if (q) {
+        const hay = `${b.name} ${b.domains.join(" ")} ${b.scale_type}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const countEl = document.getElementById("bench-count");
+    if (countEl) {
+      countEl.textContent = `${filtered.length} of ${RUBRIC.benchmarks.length} canonical benchmarks`;
+    }
+
+    const tbody = el("tbody");
+    for (const b of filtered) {
+      tbody.appendChild(
+        el("tr", null, [
+          el("td", { text: b.name }),
+          el(
+            "td",
+            null,
+            b.domains.map((d, idx) =>
+              el("span", null, [
+                idx > 0 ? ", " : null,
+                el("code", { text: d }),
+              ])
+            )
+          ),
+          el("td", null, el("code", { text: b.scale_type })),
+          el("td", { text: b.harness_sensitive ? "Yes" : "No" }),
+        ])
+      );
+    }
+
+    container.replaceChildren(
+      el("table", { class: "spec-table" }, [
+        el(
+          "thead",
+          null,
+          el("tr", null, [
+            el("th", { scope: "col", text: "Canonical benchmark" }),
+            el("th", { scope: "col", text: "Mapped axes" }),
+            el("th", { scope: "col", text: "Scale" }),
+            el("th", { scope: "col", text: "Harness-sensitive" }),
+          ])
+        ),
+        tbody,
+      ])
+    );
+  }
+
+  function renderRubric() {
+    const frag = document.createDocumentFragment();
+
+    // 1. Scale and principles
+    const secScale = el("section", { class: "rubric-section", id: "rubric-scale" }, [
+      el("h2", { text: "Tiers, confidence, and grading principles" }),
+      el("p", {
+        class: "rubric-prose",
+        text: "Capabilities are projected onto discrete S, A, B, and C tiers on a reporting scale of (140, 10) relative to the active 18-month frontier cohort. Each model carries an overall confidence status (established or provisional) plus cell markers when an individual axis has thin benchmark evidence (*) or comes from cross-family qualitative synthesis (~).",
+      }),
+      el(
+        "div",
+        { class: "tier-scale-grid" },
+        RUBRIC.tiers.map((t) =>
+          el("div", { class: "tier-scale-item" }, [
+            el("div", { class: "tier-scale-head" }, [
+              el("span", { class: `tier-cell tier-${t.tier}`, text: t.tier }),
+              el("span", { class: "tier-scale-band", text: t.band }),
+            ]),
+            el("p", { class: "tier-scale-desc", text: t.summary }),
+          ])
+        )
+      ),
+      el(
+        "div",
+        { class: "principles-list" },
+        RUBRIC.principles.map((p) =>
+          el("div", { class: "principle-item" }, [
+            el("h3", { text: p.title }),
+            el("p", { text: p.body }),
+          ])
+        )
+      ),
+    ]);
+    frag.appendChild(secScale);
+
+    // 2. Layer A: Task domains
+    frag.appendChild(
+      el("section", { class: "rubric-section", id: "rubric-domains" }, [
+        el("h2", { text: "Layer A: Task domains (14)" }),
+        el("p", {
+          class: "rubric-prose",
+          text: "Task domains measure what kinds of real engineering, research, design, and operational work a model completes reliably. Select any coverage count to filter and sort the model table by that domain.",
+        }),
+        buildAxisSpecTable(RUBRIC.domains),
+      ])
+    );
+
+    // 3. Layer B: Agentic execution
+    frag.appendChild(
+      el("section", { class: "rubric-section", id: "rubric-execution" }, [
+        el("h2", { text: "Layer B: Agentic execution (6)" }),
+        el("p", {
+          class: "rubric-prose",
+          text: "Execution axes capture how reliably a model operates tools, interfaces, long contexts, multi-hour runs, and subagent delegation under late-2026 agentic workloads.",
+        }),
+        buildAxisSpecTable(RUBRIC.execution),
+      ])
+    );
+
+    // 4. Layer C: Behavioral and operational profile
+    const makeTraitList = (title, ownerNote, entries) =>
+      el("div", null, [
+        el("h3", { text: `${title} (${ownerNote})` }),
+        el(
+          "ul",
+          { class: "trait-group-list" },
+          entries.map((entry) =>
+            el("li", null, [
+              el("code", { class: "trait-key", text: entry.key }),
+              el("span", { class: "trait-desc", text: entry.description }),
+            ])
+          )
+        ),
+      ]);
+
+    frag.appendChild(
+      el("section", { class: "rubric-section", id: "rubric-traits" }, [
+        el("h2", { text: "Layer C: Behavioral and operational profile" }),
+        el("p", {
+          class: "rubric-prose",
+          text: "Behavioral and operational traits use closed vocabularies to capture cost, throughput, verbosity, editing ergonomics, and calibration quirks that raw capability tiers hide.",
+        }),
+        el("div", { class: "trait-grid" }, [
+          makeTraitList("Cost tier", "deterministic", RUBRIC.traits.cost_tier),
+          makeTraitList("Speed", "deterministic", RUBRIC.traits.speed),
+          makeTraitList("Verbosity", "qualitative card", RUBRIC.traits.verbosity),
+          makeTraitList("Source tags", "compiled provenance", RUBRIC.sources_summary),
+          makeTraitList("Ergonomics", "qualitative card", RUBRIC.traits.ergonomics),
+          makeTraitList("Calibration", "qualitative card", RUBRIC.traits.calibration),
+        ]),
+      ])
+    );
+
+    // 5. Effort levels and sweet spots
+    frag.appendChild(
+      el("section", { class: "rubric-section", id: "rubric-efforts" }, [
+        el("h2", { text: "Effort levels and sweet spots" }),
+        el("p", {
+          class: "rubric-prose",
+          text: "Reasoning effort levels follow a shared enum across the dataset and downstream clients:",
+        }),
+        el(
+          "div",
+          { class: "effort-scale-row", "aria-label": "Valid effort levels" },
+          RUBRIC.effort_levels.map((lvl) => el("span", { text: lvl }))
+        ),
+        el(
+          "ul",
+          { class: "rubric-bullets" },
+          RUBRIC.effort_guidance.map((line) => el("li", { text: line }))
+        ),
+      ])
+    );
+
+    // 6. Benchmark coverage map
+    const benchTableWrap = el("div", { class: "spec-table-wrap bench-table-wrap" });
+    const benchSelect = el("select", {
+      id: "bench-domain-filter",
+      onChange: (ev) => {
+        state.benchDomain = ev.target.value;
+        renderBenchmarksTable(benchTableWrap);
+      },
+    });
+    benchSelect.appendChild(el("option", { value: "", text: "All mapped axes" }));
+    for (const item of [...RUBRIC.domains, ...RUBRIC.execution]) {
+      if (item.key === "fast_grunt") continue;
+      benchSelect.appendChild(el("option", { value: item.key, text: item.label }));
+    }
+
+    const benchSearch = el("input", {
+      type: "search",
+      id: "bench-search",
+      placeholder: "Filter benchmarks...",
+      onInput: (ev) => {
+        state.benchSearch = ev.target.value;
+        renderBenchmarksTable(benchTableWrap);
+      },
+    });
+
+    const benchSearchIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    benchSearchIcon.setAttribute("class", "search-icon");
+    benchSearchIcon.setAttribute("width", "16");
+    benchSearchIcon.setAttribute("height", "16");
+    benchSearchIcon.setAttribute("viewBox", "0 0 16 16");
+    benchSearchIcon.setAttribute("fill", "none");
+    benchSearchIcon.setAttribute("aria-hidden", "true");
+    const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    c.setAttribute("cx", "7");
+    c.setAttribute("cy", "7");
+    c.setAttribute("r", "4.75");
+    c.setAttribute("stroke", "currentColor");
+    c.setAttribute("stroke-width", "1.5");
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    p.setAttribute("d", "M10.75 10.75L14 14");
+    p.setAttribute("stroke", "currentColor");
+    p.setAttribute("stroke-width", "1.5");
+    p.setAttribute("stroke-linecap", "round");
+    benchSearchIcon.appendChild(c);
+    benchSearchIcon.appendChild(p);
+
+    const benchSection = el("section", { class: "rubric-section", id: "rubric-benchmarks" }, [
+      el("h2", { text: "Benchmark coverage map" }),
+      el("p", {
+        class: "rubric-prose",
+        text: "Canonical benchmarks from rubric/benchmark_map.yaml map into Layer A and Layer B IRT scopes. Harness-sensitive evaluations are keyed separately by harness and variant to prevent cross-harness confounding. fast_grunt is excluded from IRT and computed deterministically from frozen price, speed, and capability-floor CDFs.",
+      }),
+      el("div", { class: "bench-filter-bar" }, [
+        el("div", { class: "search-field" }, [benchSearchIcon, benchSearch]),
+        el("div", { class: "select-field" }, [
+          el("label", { for: "bench-domain-filter", text: "Axis" }),
+          benchSelect,
+        ]),
+        el("span", { class: "bench-count", id: "bench-count" }),
+      ]),
+      benchTableWrap,
+    ]);
+    frag.appendChild(benchSection);
+
+    // 7. Cross-family validation groups
+    frag.appendChild(
+      el("section", { class: "rubric-section", id: "rubric-families" }, [
+        el("h2", { text: "Cross-family validation groups" }),
+        el("p", {
+          class: "rubric-prose",
+          text: "To prevent self-grading, a qualitative card for any vendor slug inside one family must be audited and signed by a validator model from a different family.",
+        }),
+        el(
+          "div",
+          { class: "family-grid" },
+          RUBRIC.vendor_families.map((grp) =>
+            el("div", { class: "family-item" }, [
+              el("div", { class: "family-name", text: grp.family }),
+              el("div", { class: "family-members", text: grp.members.join(", ") }),
+            ])
+          )
+        ),
+      ])
+    );
+
+    dom.rubricContent.replaceChildren(frag);
+    renderBenchmarksTable(benchTableWrap);
+
+    // TOC sidebar metadata
+    const modelCount = allModels.length || SITE_META.model_count || 0;
+    const profiledCount = allModels.filter((m) => m.isProfiled).length || SITE_META.profiled_count || 0;
+    const establishedCount =
+      allModels.filter((m) => m.confidence === "established").length ||
+      SITE_META.established_count ||
+      0;
+    const genAt = (rawDoc && rawDoc.generated_at) || SITE_META.generated_at || "";
+
+    dom.rubricMeta.replaceChildren(
+      el("div", { text: `Taxonomy ${RUBRIC.taxonomy_version}` }),
+      el("div", { text: `${modelCount} compiled models` }),
+      el("div", { text: `${establishedCount} established` }),
+      el("div", { text: `${profiledCount} frontier cards` }),
+      genAt ? el("div", { text: `Updated ${formatDateShort(genAt)}` }) : null
+    );
+  }
+
+  function applyView(viewName) {
+    state.view = viewName === "rubric" ? "rubric" : "models";
+    const isRubric = state.view === "rubric";
+
+    dom.viewModels.hidden = isRubric;
+    dom.viewRubric.hidden = !isRubric;
+
+    dom.tabModels.classList.toggle("is-active", !isRubric);
+    dom.tabModels.setAttribute("aria-selected", !isRubric ? "true" : "false");
+    dom.tabRubric.classList.toggle("is-active", isRubric);
+    dom.tabRubric.setAttribute("aria-selected", isRubric ? "true" : "false");
+  }
+
+  function syncControlsFromState() {
+    dom.filterSearch.value = state.search;
+    dom.filterVendor.value = state.vendor;
+    dom.filterAxis.value = state.axis;
+    dom.filterTier.value = state.minTier;
+    dom.filterTier.disabled = !state.axis;
+    dom.filterCost.value = state.cost;
+    dom.filterConfidence.value = state.confidence;
+
+    for (const btn of dom.scopeControl.querySelectorAll("[data-scope]")) {
+      const active = btn.getAttribute("data-scope") === state.scope;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+
+    for (const btn of dom.presetControl.querySelectorAll("[data-preset]")) {
+      const active = btn.getAttribute("data-preset") === state.preset;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+
+    syncSortSelect();
+  }
+
+  function readUrlState() {
+    const params = new URLSearchParams(window.location.search);
+    const hash = window.location.hash || "";
+
+    if (params.get("view") === "rubric" || hash.startsWith("#rubric")) {
+      state.view = "rubric";
+    }
+    if (params.get("q")) state.search = params.get("q");
+    if (params.get("vendor")) state.vendor = params.get("vendor");
+    if (params.get("axis") && AXIS_META.has(params.get("axis"))) {
+      state.axis = params.get("axis");
+    }
+    if (["any", "S", "A", "B"].includes(params.get("tier") || "")) {
+      state.minTier = params.get("tier");
+    }
+    if (["$", "$$", "$$$", "$$$$", "budget"].includes(params.get("cost") || "")) {
+      state.cost = params.get("cost");
+    }
+    if (["established", "provisional"].includes(params.get("confidence") || "")) {
+      state.confidence = params.get("confidence");
+    }
+    if (["all", "benchmarked", "profiled"].includes(params.get("scope") || "")) {
+      state.scope = params.get("scope");
+    }
+    if (Object.prototype.hasOwnProperty.call(COLUMN_PRESETS, params.get("cols") || "")) {
+      state.preset = params.get("cols");
+    }
+    const sortParam = params.get("sort");
+    if (sortParam && (["frontier", "name", "cost", "effort", "coverage", "updated"].includes(sortParam) || AXIS_META.has(sortParam))) {
+      state.sortKey = sortParam;
+    }
+    if (["asc", "desc"].includes(params.get("dir") || "")) {
+      state.sortDir = params.get("dir");
+    }
+    if (hash.startsWith("#model=")) {
+      state.expandedId = decodeURIComponent(hash.slice("#model=".length));
+    }
+  }
+
+  function syncUrlState() {
+    const params = new URLSearchParams();
+    if (state.view === "rubric") params.set("view", "rubric");
+    if (state.search.trim()) params.set("q", state.search.trim());
+    if (state.vendor) params.set("vendor", state.vendor);
+    if (state.axis) {
+      params.set("axis", state.axis);
+      if (state.minTier !== "any") params.set("tier", state.minTier);
+    }
+    if (state.cost) params.set("cost", state.cost);
+    if (state.confidence) params.set("confidence", state.confidence);
+    if (state.scope !== "all") params.set("scope", state.scope);
+    if (state.preset !== "core") params.set("cols", state.preset);
+    if (state.sortKey !== "frontier" || state.sortDir !== "desc") {
+      params.set("sort", state.sortKey);
+      params.set("dir", state.sortDir);
+    }
+
+    const qs = params.toString();
+    const hash =
+      state.view === "models" && state.expandedId
+        ? `#model=${encodeURIComponent(state.expandedId)}`
+        : state.view === "rubric"
+          ? "#rubric"
+          : "";
+    const nextUrl = `${window.location.pathname}${qs ? "?" + qs : ""}${hash}`;
+    window.history.replaceState(null, "", nextUrl);
+  }
+
+  function resetAllFilters() {
+    state.search = "";
+    state.vendor = "";
+    state.axis = "";
+    state.minTier = "any";
+    state.cost = "";
+    state.confidence = "";
+    state.scope = "all";
+    state.visibleLimit = PAGE_SIZE;
+    syncControlsFromState();
+    syncUrlState();
+    renderModels();
+  }
+
+  function bindEvents() {
+    dom.tabModels.addEventListener("click", () => {
+      applyView("models");
+      syncUrlState();
+    });
+    dom.tabRubric.addEventListener("click", () => {
+      applyView("rubric");
+      syncUrlState();
+    });
+
+    for (const link of document.querySelectorAll("[data-nav-view]")) {
+      link.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        const targetView = link.getAttribute("data-nav-view");
+        applyView(targetView);
+        syncUrlState();
+        window.scrollTo(0, 0);
+      });
+    }
+
+    dom.filterSearch.addEventListener("input", (ev) => {
+      state.search = ev.target.value;
+      state.visibleLimit = PAGE_SIZE;
+      syncUrlState();
+      renderModels();
+    });
+
+    dom.filterVendor.addEventListener("change", (ev) => {
+      state.vendor = ev.target.value;
+      state.visibleLimit = PAGE_SIZE;
+      syncUrlState();
+      renderModels();
+    });
+
+    dom.filterAxis.addEventListener("change", (ev) => {
+      state.axis = ev.target.value;
+      if (!state.axis) state.minTier = "any";
+      state.visibleLimit = PAGE_SIZE;
+      syncUrlState();
+      renderModels();
+    });
+
+    dom.filterTier.addEventListener("change", (ev) => {
+      state.minTier = ev.target.value;
+      state.visibleLimit = PAGE_SIZE;
+      syncUrlState();
+      renderModels();
+    });
+
+    dom.filterCost.addEventListener("change", (ev) => {
+      state.cost = ev.target.value;
+      state.visibleLimit = PAGE_SIZE;
+      syncUrlState();
+      renderModels();
+    });
+
+    dom.filterConfidence.addEventListener("change", (ev) => {
+      state.confidence = ev.target.value;
+      state.visibleLimit = PAGE_SIZE;
+      syncUrlState();
+      renderModels();
+    });
+
+    dom.scopeControl.addEventListener("click", (ev) => {
+      const btn = ev.target.closest("[data-scope]");
+      if (!btn) return;
+      state.scope = btn.getAttribute("data-scope");
+      state.visibleLimit = PAGE_SIZE;
+      syncControlsFromState();
+      syncUrlState();
+      renderModels();
+    });
+
+    dom.presetControl.addEventListener("click", (ev) => {
+      const btn = ev.target.closest("[data-preset]");
+      if (!btn) return;
+      state.preset = btn.getAttribute("data-preset");
+      syncControlsFromState();
+      syncUrlState();
+      renderModels();
+    });
+
+    dom.sortSelect.addEventListener("change", (ev) => {
+      const raw = ev.target.value;
+      if (raw.startsWith("axis:")) {
+        const parts = raw.split(":");
+        state.sortKey = parts[1];
+        state.sortDir = parts[2] || "desc";
+      } else {
+        const [k, d] = raw.split(":");
+        state.sortKey = k;
+        state.sortDir = d || "desc";
+      }
+      syncUrlState();
+      renderModels();
+    });
+
+    dom.resetFilters.addEventListener("click", resetAllFilters);
+    dom.emptyReset.addEventListener("click", resetAllFilters);
+
+    dom.showMoreBtn.addEventListener("click", () => {
+      state.visibleLimit += PAGE_SIZE;
+      renderModels();
+    });
+
+    document.addEventListener("keydown", (ev) => {
+      if (
+        ev.key === "/" &&
+        state.view === "models" &&
+        document.activeElement !== dom.filterSearch &&
+        !(document.activeElement && ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName))
+      ) {
+        ev.preventDefault();
+        dom.filterSearch.focus();
+      } else if (ev.key === "Escape") {
+        if (document.activeElement === dom.filterSearch) {
+          dom.filterSearch.blur();
+        } else if (state.expandedId) {
+          state.expandedId = null;
+          syncUrlState();
+          renderModels();
+        }
+      }
+    });
+  }
+
+  async function init() {
+    readUrlState();
+    bindEvents();
+    applyView(state.view);
+    renderRubric();
+
+    try {
+      const resp = await fetch("./capabilities.json", { cache: "no-cache" });
+      if (!resp.ok) {
+        throw new Error(`HTTP ${resp.status} while loading capabilities.json`);
+      }
+      rawDoc = await resp.json();
+      allModels = normalizeModels(rawDoc);
+
+      dom.navModelCount.textContent = String(allModels.length);
+      dom.countScopeAll.textContent = String(allModels.length);
+      dom.countScopeBench.textContent = String(allModels.filter((m) => m.isBenchmarked).length);
+      dom.countScopeProf.textContent = String(allModels.filter((m) => m.isProfiled).length);
+      if (rawDoc.generated_at) {
+        dom.footerCompiled.textContent = `Compiled ${formatDateShort(rawDoc.generated_at)}`;
+      }
+
+      populateSelectOptions();
+      syncControlsFromState();
+      renderModels();
+      renderRubric();
+
+      // Handle hash anchor inside rubric after render
+      const hash = window.location.hash;
+      if (state.view === "rubric" && hash && hash.length > 1) {
+        const target = document.getElementById(hash.slice(1));
+        if (target) target.scrollIntoView({ block: "start" });
+      }
+    } catch (err) {
+      dom.loadError.hidden = false;
+      dom.loadError.textContent = `Could not load ./capabilities.json (${err.message}). Serve dist/ over HTTP to browse live model data; the Rubric tab remains available offline.`;
+      dom.resultSummary.textContent = "Dataset unavailable";
+    }
+  }
+
+  init();
+})();
