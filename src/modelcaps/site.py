@@ -569,6 +569,315 @@ def build_explorer_payload(
     }
 
 
+_SHORT_AXIS_CODE: dict[str, str] = {
+    "software_eng": "sw",
+    "terminal_ops": "term",
+    "code_review": "rev",
+    "architecture": "arch",
+    "perf_opt": "perf",
+    "ui_visual": "ui",
+    "office_deliverables": "off",
+    "research_synthesis": "res",
+    "science_math": "math",
+    "cybersecurity": "sec",
+    "regulated_domains": "reg",
+    "writing_creative": "writ",
+    "multilingual": "mling",
+    "fast_grunt": "fg",
+    "tool_use": "tool",
+    "computer_use": "gui",
+    "vision_docs": "vis",
+    "long_context": "lctx",
+    "long_horizon": "hor",
+    "orchestration": "orch",
+}
+
+
+def _fmt_price_md(price: float | None) -> str:
+    if price is None or not math.isfinite(price):
+        return "?"
+    if price == 0.0:
+        return "free"
+    if price < 0.1:
+        return f"${price:.3f}"
+    if price < 1.0:
+        return f"${price:.2f}"
+    if price < 10.0:
+        return f"${int(price)}" if abs(price - round(price)) < 1e-6 else f"${price:.2f}"
+    return f"${int(price)}" if abs(price - round(price)) < 1e-6 else f"${price:.1f}"
+
+
+def _fmt_params_tag(open_weights: bool, params_b: float | None, local_tier: str | None) -> str:
+    if not open_weights:
+        return ""
+    p_str = ""
+    if params_b is not None:
+        if params_b >= 1000.0:
+            p_str = f"{params_b / 1000.0:.1f}T"
+        elif abs(params_b - round(params_b)) < 1e-6:
+            p_str = f"{int(params_b)}B"
+        else:
+            p_str = f"{params_b:.1f}B"
+    ram_map = {
+        "laptop_24gb": "<=24GB",
+        "workstation_64gb": "<=64GB",
+        "desktop_128gb": "<=128GB",
+    }
+    ram = ram_map.get(local_tier or "", "")
+    parts = ["open", p_str, ram]
+    return " ".join(x for x in parts if x)
+
+
+def _select_pareto_knees(points: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Select meaningful cost-vs-capability Pareto knee points without micro-step clutter."""
+    ordered = sorted(points, key=lambda p: (p["price"], -p["c"], p["id"]))
+    raw: list[dict[str, Any]] = []
+    best_c = -math.inf
+    for pt in ordered:
+        if pt["c"] > best_c:
+            raw.append(pt)
+            best_c = pt["c"]
+    if not raw:
+        return []
+
+    has_cheap_ab = any(p["tier"] in ("S", "A", "B") and p["price"] <= 0.50 for p in raw)
+    filtered = [
+        p
+        for p in raw
+        if not (has_cheap_ab and p["tier"] == "C")
+    ] or raw
+
+    first_s_id = next((p["id"] for p in filtered if p["tier"] == "S"), None)
+    peak_id = filtered[-1]["id"]
+
+    knees: list[dict[str, Any]] = []
+    for pt in filtered:
+        is_key = pt["id"] in (first_s_id, peak_id)
+        if not knees:
+            knees.append(pt)
+            continue
+        prev = knees[-1]
+        if prev["price"] > 0.0 and pt["price"] > 0.0:
+            price_ratio = pt["price"] / prev["price"]
+            gain = pt["c"] - prev["c"]
+            if price_ratio < 1.22 and prev["id"] != first_s_id:
+                knees[-1] = pt
+                continue
+            if not is_key and gain < 1.5 and price_ratio >= 1.4:
+                continue
+            if not is_key and gain < 1.0:
+                continue
+        knees.append(pt)
+    return knees
+
+
+def build_agent_markdown(
+    cal_state: CalibrationState,
+    doc: CapabilitiesDocument,
+    rubric_dir: Path,
+) -> str:
+    """Build a compact, token-efficient Markdown routing guide for LLM agents."""
+    frontier = build_frontier_payload(cal_state, doc, rubric_dir)
+    taxonomy = load_taxonomy(_resolve_rubric_file(rubric_dir, "taxonomy.yaml"))
+    categories = frontier["categories"]
+    op = cal_state.operational
+
+    lines: list[str] = [
+        f"# Model Capabilities Routing Guide (`{doc.taxonomy_version}`, updated {doc.generated_at[:10]})",
+        "",
+        "Compact cost-vs-capability guide for selecting models and delegating subtasks.",
+        "- **Price:** 3:1 blended `$/1M` tokens `(3 * input + output) / 4` (`free` = verified `$0` / local).",
+        "- **Index:** Derived Beta-IRT reporting scale `140 +/- 10` calibrated daily on the rolling 6-month active cohort (`+10` = 1 SD).",
+        "- **Tiers:** `S` top ~10% frontier (within 4 pts of scope ceiling), `A` 65-90%, `B` 30-65%, `C` bottom 30%; `*` marks thin/provisional evidence.",
+        "- **How to route:** Pick **Budget** (`<= $0.50`) for routine subtasks, **Value** (`$1-$4`) for high-quality daily work, or **Peak** (`$6-$16`) for hard reasoning and multi-file work. If your configured provider lacks the listed leader, pick from Other S-tier peers or Section 3.",
+        "",
+        "## 1. Cost-vs-Capability Ladders by Task",
+        "",
+    ]
+
+    featured_ids: set[str] = set()
+    global_by_id: dict[str, dict[str, Any]] = {}
+    for cat in categories:
+        if cat["key"] == "global":
+            global_by_id = {p["id"]: p for p in cat["points"]}
+            break
+
+    for cat in categories:
+        pts = cat["points"]
+        knees = _select_pareto_knees(pts)
+        knee_ids = {p["id"] for p in knees}
+        featured_ids.update(knee_ids)
+
+        s_peers = sorted(
+            [p for p in pts if p["tier"] == "S" and p["id"] not in knee_ids],
+            key=lambda p: (-p["c"], p["price"], p["id"]),
+        )
+        featured_ids.update(p["id"] for p in s_peers)
+
+        open_pts = [p for p in pts if p["open_weights"] and p["tier"] in ("S", "A", "B")]
+        open_knees = _select_pareto_knees(open_pts) if open_pts else []
+        open_picks: list[dict[str, Any]] = []
+        if open_knees:
+            top_open = open_knees[-1]
+            budget_open = next(
+                (p for p in open_knees if p["id"] != top_open["id"] and p["price"] <= 0.50),
+                None,
+            )
+            if budget_open is not None:
+                open_picks.append(budget_open)
+            open_picks.append(top_open)
+            featured_ids.update(p["id"] for p in open_picks)
+
+        def fmt_step(p: dict[str, Any]) -> str:
+            star = "*" if p["provisional"] else ""
+            wtag = _fmt_params_tag(p["open_weights"], p.get("params_b"), p.get("local_tier"))
+            extra = f", {wtag}" if wtag else ""
+            return f"`{p['id']}` ({_fmt_price_md(p['price'])}, {p['tier']}{star} {p['c']:.0f}, {p['effort']}{extra})"
+
+        lines.append(f"### {cat['label']} (`{cat['key']}`)")
+        if cat["scope"]:
+            lines.append(cat["scope"])
+        lines.append("- **Pareto ladder:** " + " -> ".join(fmt_step(p) for p in knees))
+        if s_peers:
+            lines.append("- **Other S-tier:** " + ", ".join(fmt_step(p) for p in s_peers[:5]))
+        if open_picks and not all(p["id"] in knee_ids for p in open_picks):
+            lines.append("- **Open weights:** " + ", ".join(fmt_step(p) for p in open_picks))
+        lines.append("")
+
+    # Non-IRT fast_grunt bulk triage section (S/A fast_grunt with <= $0.30/1M and B+ overall floor)
+    fg_candidates: list[tuple[float, float, str, dict[str, Any]]] = []
+    for cid, entry in doc.models.items():
+        if entry.domains.get("fast_grunt") not in ("S", "A"):
+            continue
+        g_pt = global_by_id.get(cid)
+        if g_pt is None or g_pt["tier"] not in ("S", "A", "B"):
+            continue
+        price = float(g_pt["price"])
+        if price > 0.30:
+            continue
+        fg_candidates.append((-g_pt["c"], price, cid, g_pt))
+    fg_candidates.sort()
+    if fg_candidates:
+        lines.append("### Fast bulk and triage (`fast_grunt`)")
+        lines.append("Cheap, low-latency triage, extraction, classification, and bulk subtasks (<= $0.30/1M with B+ overall floor).")
+        fg_str = ", ".join(
+            f"`{cid}` ({_fmt_price_md(pt['price'])}, overall {pt['tier']} {pt['c']:.0f}, {pt['effort']})"
+            for _, _, cid, pt in fg_candidates[:6]
+        )
+        lines.append(f"- **Top picks:** {fg_str}")
+        featured_ids.update(cid for _, _, cid, _ in fg_candidates[:6])
+        lines.append("")
+
+    # Section 2: Open-weights & Local computer picks
+    lines.append("## 2. Open-Weights and Local-Computer Picks")
+    lines.append("")
+    global_pts = list(global_by_id.values())
+    ow_global = _select_pareto_knees([p for p in global_pts if p["open_weights"]])
+    if ow_global:
+        lines.append(
+            "- **Hosted / cluster open weights (Overall Pareto):** "
+            + " -> ".join(
+                f"`{p['id']}` ({_fmt_price_md(p['price'])}, {p['tier']} {p['c']:.0f}, {_fmt_params_tag(True, p.get('params_b'), p.get('local_tier'))})"
+                for p in ow_global
+            )
+        )
+        featured_ids.update(p["id"] for p in ow_global)
+
+    local_buckets = [
+        ("Desktop `<= 128 GB` RAM (`<= 150B` at Q4)", {"laptop_24gb", "workstation_64gb", "desktop_128gb"}),
+        ("Workstation `<= 64 GB` RAM (`<= 80B` at Q4)", {"laptop_24gb", "workstation_64gb"}),
+        ("Laptop / 24 GB GPU (`<= 32B` at Q4)", {"laptop_24gb"}),
+    ]
+    for label, allowed_tiers in local_buckets:
+        matches = sorted(
+            [p for p in global_pts if p.get("local_tier") in allowed_tiers],
+            key=lambda p: (-p["c"], p["price"], p["id"]),
+        )[:3]
+        if matches:
+            featured_ids.update(p["id"] for p in matches[:2])
+            items = ", ".join(
+                f"`{p['id']}` ({_fmt_params_tag(True, p.get('params_b'), p.get('local_tier'))}, {_fmt_price_md(p['price'])} hosted, overall {p['tier']} {p['c']:.0f})"
+                for p in matches
+            )
+            lines.append(f"- **Local computer {label}:** {items}")
+    lines.append("")
+
+    # Section 3: Compact directory of active featured + profiled models with effort guidance
+    lines.append("## 3. Active Model Quick Reference")
+    lines.append("")
+    for cid, entry in doc.models.items():
+        if entry.summary and cid in global_by_id and (op.get(cid) or {}).get("active"):
+            featured_ids.add(cid)
+
+    ref_rows: list[tuple[float, str]] = []
+    for cid in sorted(featured_ids):
+        if cid not in doc.models:
+            continue
+        g_c = global_by_id[cid]["c"] if cid in global_by_id else 0.0
+        ref_rows.append((-g_c, cid))
+    ref_rows.sort()
+
+    for _, cid in ref_rows:
+        entry = doc.models[cid]
+        m_op = op.get(cid) or {}
+        price = m_op.get("blended_price")
+        wtag = _fmt_params_tag(bool(m_op.get("open_weights")), m_op.get("params_b"), m_op.get("local_tier"))
+        g_pt = global_by_id.get(cid)
+        ov_str = f"overall:{g_pt['tier']}({g_pt['c']:.0f})" if g_pt else ""
+
+        axis_bits: list[str] = []
+        prov = set(entry.provisional_domains)
+        for k in (*(d for d in LAYER_A_DOMAINS if d != "fast_grunt"), *LAYER_B_EXECUTION):
+            t = entry.domains.get(k) or entry.execution.get(k)
+            if t:
+                code = _SHORT_AXIS_CODE.get(k, k)
+                axis_bits.append(f"{code}:{t}{'*' if k in prov else ''}")
+        if entry.domains.get("fast_grunt") in ("S", "A"):
+            axis_bits.append(f"fg:{entry.domains['fast_grunt']}")
+
+        eff_str = f"eff:{entry.graded_effort}"
+        if entry.recommended_efforts:
+            rec_parts = []
+            for rk in sorted(entry.recommended_efforts, key=lambda x: ("" if x == "default" else x)):
+                short_rk = "def" if rk == "default" else _SHORT_AXIS_CODE.get(rk, rk)
+                rec_parts.append(f"{short_rk}={entry.recommended_efforts[rk]}")
+            eff_str += f" (rec {','.join(rec_parts)})"
+
+        meta_bits = [_fmt_price_md(price), eff_str]
+        if wtag:
+            meta_bits.append(wtag)
+        if ov_str:
+            meta_bits.append(ov_str)
+
+        lines.append(f"- `{cid}` | {' | '.join(meta_bits)} | {' '.join(axis_bits)}")
+        note = entry.effort_notes or entry.summary
+        if note:
+            lines.append(f"  {note}")
+
+    calibrated_keys = {c["key"] for c in categories}
+    uncalibrated = [
+        k
+        for k in (*(d for d in taxonomy["domains"] if d != "fast_grunt"), *taxonomy["execution"])
+        if k not in calibrated_keys
+    ]
+    lines.append("")
+    lines.append("## 4. Coverage Gaps and Full Data")
+    lines.append("")
+    if uncalibrated:
+        lines.append(
+            "- **Currently uncalibrated axes (awaiting >= 5 active models on independent suites):** "
+            + ", ".join(f"`{k}`" for k in uncalibrated)
+        )
+    lines.append(
+        "- **Interactive explorer, Pareto charts, and rubric:** https://primeradiant.com/model-capabilities/"
+    )
+    lines.append(
+        "- **Machine-readable JSON:** `capabilities.json` (all models) and `frontier.json` (cost-vs-capability coordinates)."
+    )
+    lines.append("")
+    return "\n".join(lines)
+
+
 def _safe_json_for_script(obj: Any) -> str:
     """Serialize JSON safely for inline <script type="application/json"> tags."""
     raw = json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
@@ -654,4 +963,8 @@ def compile_site(
             encoding="utf-8",
         )
         written.append(explorer_path)
+
+        md_path = out_dir / "capabilities.md"
+        md_path.write_text(build_agent_markdown(cal_state, doc, rubric_dir), encoding="utf-8")
+        written.append(md_path)
     return written

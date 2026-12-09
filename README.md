@@ -3,6 +3,7 @@
 Canonical model capability database, Bayesian Beta-IRT ranker, and cross-family qualitative synthesis pipeline for [Evener](https://github.com/prime-radiant-inc/evener).
 
 Published web explorer and rubric: `https://primeradiant.com/model-capabilities/`
+Published agent Markdown guide: `https://primeradiant.com/model-capabilities/capabilities.md`
 Published JSON artifact: `https://primeradiant.com/model-capabilities/capabilities.json` (compiled from `dist/capabilities.json` under `schema_version: 1`, `taxonomy_version: "2026-12"`).
 
 ## Architecture
@@ -47,5 +48,5 @@ uv run modelcaps validate --baseline <(git show origin/main:dist/capabilities.js
 
 ## Public vs. Local Files
 
-- Checked in: `rubric/`, `src/`, `skills/`, `data/calibration_state.json.gz`, `cards/**/card.json`, `cards/**/provenance.json`, `cards/**/validation.json`, `overrides/`, `dist/capabilities.json`, `dist/frontier.json`, `dist/explorer.json`, `dist/index.html`, `dist/styles.css`, `dist/app.js`.
+- Checked in: `rubric/`, `src/`, `skills/`, `data/calibration_state.json.gz`, `cards/**/card.json`, `cards/**/provenance.json`, `cards/**/validation.json`, `overrides/`, `dist/capabilities.json`, `dist/capabilities.md`, `dist/frontier.json`, `dist/explorer.json`, `dist/index.html`, `dist/styles.css`, `dist/app.js`.
 - Gitignored (never committed): `sources/` (raw fetched tables and Chrome captures) and `cards/**/evidence.json` (verbatim authoring excerpts).
