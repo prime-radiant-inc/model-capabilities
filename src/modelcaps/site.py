@@ -401,6 +401,7 @@ def build_frontier_payload(
         ),
     ]
 
+    provider_names: dict[str, str] = {}
     categories: list[dict[str, Any]] = []
     for scope_key, label, short_label, scope_desc, layer in ordered_keys:
         sc = cal_state.scopes.get(scope_key)
@@ -442,6 +443,11 @@ def build_frontier_payload(
                 is_prov = scope_key in entry.provisional_domains
 
             vendor = cid.split("/", 1)[0] if "/" in cid else "unknown"
+            prov_list = [str(p) for p in (op.get("providers") or []) if isinstance(p, str)]
+            for pid, pname in (op.get("provider_names") or {}).items():
+                if isinstance(pid, str) and isinstance(pname, str):
+                    provider_names.setdefault(pid, pname)
+            rel_date = str(op.get("release_date") or entry.updated_at[:10])[:10]
             points.append(
                 {
                     "id": cid,
@@ -454,6 +460,11 @@ def build_frontier_payload(
                     "provisional": bool(is_prov),
                     "active": bool(op.get("active", False)),
                     "effort": eff,
+                    "release_date": rel_date,
+                    "open_weights": bool(op.get("open_weights", False)),
+                    "local_tier": op.get("local_tier"),
+                    "params_b": op.get("params_b"),
+                    "providers": prov_list,
                 }
             )
 
@@ -479,7 +490,82 @@ def build_frontier_payload(
         "schema_version": 1,
         "generated_at": doc.generated_at,
         "taxonomy_version": doc.taxonomy_version,
+        "provider_names": dict(sorted(provider_names.items())),
         "categories": categories,
+    }
+
+
+def build_explorer_payload(
+    cal_state: CalibrationState,
+    doc: CapabilitiesDocument,
+    rubric_dir: Path,
+) -> dict[str, Any]:
+    """Build derived explorer metadata (providers, open-weights/local tiers, release dates, scope ranks, eval standings)."""
+    del rubric_dir  # reserved for future taxonomy extensions
+
+    # Precompute rank & total per calibrated scope over compiled models
+    scope_rankings: dict[str, dict[str, dict[str, Any]]] = {}
+    for scope_key, sc in cal_state.scopes.items():
+        if sc.status != "calibrated" or not sc.cutoffs:
+            continue
+        rows: list[tuple[float, str, float]] = []
+        for cid, eff in sc.graded_efforts.items():
+            if cid not in doc.models:
+                continue
+            est = sc.estimates.get(f"{cid}|{eff}")
+            if not isinstance(est, dict):
+                continue
+            c_raw, se_raw = est.get("c_hat"), est.get("se")
+            if isinstance(c_raw, (int, float)) and isinstance(se_raw, (int, float)):
+                rows.append((float(c_raw), cid, float(se_raw)))
+        rows.sort(key=lambda r: (-r[0], r[1]))
+        total = len(rows)
+        s_cut = round(float(sc.cutoffs["S"]), 2)
+        scope_map: dict[str, dict[str, Any]] = {}
+        for rank, (c_val, cid, se_val) in enumerate(rows, start=1):
+            scope_map[cid] = {
+                "c": round(c_val, 2),
+                "se": round(se_val, 2),
+                "rank": rank,
+                "total": total,
+                "s_cut": s_cut,
+            }
+        scope_rankings[scope_key] = scope_map
+
+    provider_names: dict[str, str] = {}
+    models_out: dict[str, dict[str, Any]] = {}
+    for cid in sorted(doc.models.keys()):
+        entry = doc.models[cid]
+        op = cal_state.operational.get(cid) or {}
+        prov_list = [str(p) for p in (op.get("providers") or []) if isinstance(p, str)]
+        for pid, pname in (op.get("provider_names") or {}).items():
+            if isinstance(pid, str) and isinstance(pname, str):
+                provider_names.setdefault(pid, pname)
+
+        model_scopes: dict[str, dict[str, Any]] = {}
+        for scope_key, smap in scope_rankings.items():
+            if cid in smap:
+                model_scopes[scope_key] = smap[cid]
+
+        rel_date = str(op.get("release_date") or entry.updated_at[:10])[:10]
+        models_out[cid] = {
+            "release_date": rel_date,
+            "open_weights": bool(op.get("open_weights", False)),
+            "params_b": op.get("params_b"),
+            "local_tier": op.get("local_tier"),
+            "license": op.get("license"),
+            "weights_url": op.get("weights_url"),
+            "providers": prov_list,
+            "scopes": dict(sorted(model_scopes.items())),
+            "evals": list(op.get("eval_standings") or []),
+        }
+
+    return {
+        "schema_version": 1,
+        "generated_at": doc.generated_at,
+        "taxonomy_version": doc.taxonomy_version,
+        "provider_names": dict(sorted(provider_names.items())),
+        "models": models_out,
     }
 
 
@@ -556,8 +642,16 @@ def compile_site(
         frontier_path = out_dir / "frontier.json"
         frontier_payload = build_frontier_payload(cal_state, doc, rubric_dir)
         frontier_path.write_text(
-            json.dumps(frontier_payload, indent=2, sort_keys=True) + "\n",
+            json.dumps(frontier_payload, sort_keys=True, separators=(",", ":")) + "\n",
             encoding="utf-8",
         )
         written.append(frontier_path)
+
+        explorer_path = out_dir / "explorer.json"
+        explorer_payload = build_explorer_payload(cal_state, doc, rubric_dir)
+        explorer_path.write_text(
+            json.dumps(explorer_payload, sort_keys=True, separators=(",", ":")) + "\n",
+            encoding="utf-8",
+        )
+        written.append(explorer_path)
     return written

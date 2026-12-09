@@ -28,10 +28,12 @@ from modelcaps.fetchers.epoch_ai import parse_epoch_csv
 from modelcaps.fetchers.models_dev import parse_models_dev
 from modelcaps.fetchers.openrouter import parse_openrouter_models
 from modelcaps.fetchers.tbench import parse_tbench_html
-from modelcaps.ranker.beta_irt import fit_scope, slot_in_model
+from modelcaps.ranker.beta_irt import _effort_match_rank, fit_scope, slot_in_model
 from modelcaps.ranker.operational import (
     base_cost_tier,
     calibrate_fast_grunt,
+    classify_local_tier,
+    estimate_params_b,
     select_canonical_price,
     speed_bucket,
 )
@@ -293,6 +295,88 @@ def cmd_normalize(root: Path) -> int:
     return 0
 
 
+def _format_eval_label(obs: ObservationRecord) -> str:
+    label = obs.benchmark
+    if obs.version not in ("", "default") and obs.version.lower() not in label.lower():
+        label = f"{label} {obs.version}"
+    if obs.dataset not in ("", "default") and obs.dataset.lower() not in label.lower():
+        label = f"{label} ({obs.dataset})"
+    if obs.variant_condition not in ("", "default", "models", "agents") and obs.variant_condition.lower() not in label.lower():
+        label = f"{label} [{obs.variant_condition}]"
+    return label
+
+
+def _compute_eval_standings(
+    observations: list[ObservationRecord],
+    active_models: set[str],
+    graded_efforts: dict[str, str],
+    domain_index: dict[str, list[str]],
+) -> dict[str, list[dict[str, Any]]]:
+    """Compute derived per-eval rank and active-cohort percentile standings (no raw scores)."""
+    indep = [
+        o
+        for o in observations
+        if o.canonical_model_id
+        and o.source != "models-dev"
+        and not o.is_vendor_self_report
+        and o.benchmark in domain_index
+        and (o.score is not None or o.elo is not None or o.win_rate is not None)
+    ]
+
+    by_item_model: dict[str, dict[str, list[ObservationRecord]]] = {}
+    for obs in indep:
+        ik = obs.item_key or f"{obs.benchmark}|{obs.version}|{obs.dataset}|{obs.metric}|{obs.variant_condition}|{obs.harness}"
+        by_item_model.setdefault(ik, {}).setdefault(obs.canonical_model_id or "", []).append(obs)
+
+    standings_by_model: dict[str, list[dict[str, Any]]] = {}
+    for _ik, per_model in sorted(by_item_model.items()):
+        picked: list[tuple[str, float, ObservationRecord]] = []
+        for cid, rows in per_model.items():
+            ge = graded_efforts.get(cid, "default")
+            best = min(
+                rows,
+                key=lambda o: _effort_match_rank((o.effort or "default").strip().lower() or "default", ge),
+            )
+            val = float(best.score if best.score is not None else best.elo if best.elo is not None else best.win_rate)
+            picked.append((cid, val, best))
+
+        active_vals = [val for cid, val, _ in picked if cid in active_models]
+        if len(picked) < 2 or len(active_vals) < 2:
+            continue
+
+        # Sort descending by value (ties share rank).
+        picked.sort(key=lambda x: (-x[1], x[0]))
+        total_n = len(picked)
+        active_n = len(active_vals)
+        ranks: dict[str, int] = {}
+        prev_val: float | None = None
+        curr_rank = 0
+        for idx, (cid, val, _) in enumerate(picked, start=1):
+            if prev_val is None or abs(val - prev_val) > 1e-12:
+                curr_rank = idx
+                prev_val = val
+            ranks[cid] = curr_rank
+
+        for cid, val, best in picked:
+            beaten_active = sum(1 for av in active_vals if val >= av - 1e-12)
+            pct = round(100.0 * beaten_active / active_n)
+            standings_by_model.setdefault(cid, []).append(
+                {
+                    "name": _format_eval_label(best),
+                    "domains": list(domain_index.get(best.benchmark, [])),
+                    "effort": (best.effort or "default").strip().lower() or "default",
+                    "rank": ranks[cid],
+                    "total": total_n,
+                    "active_n": active_n,
+                    "pct": int(pct),
+                }
+            )
+
+    for cid, rows in standings_by_model.items():
+        rows.sort(key=lambda r: (-r["active_n"], r["name"].lower()))
+    return standings_by_model
+
+
 def cmd_rank(root: Path, recalibrate: bool) -> int:
     sources_dir = root / "sources"
     norm_path = sources_dir / "normalized_observations.json"
@@ -357,21 +441,63 @@ def cmd_rank(root: Path, recalibrate: bool) -> int:
         graded_efforts[cid] = resolve_graded_effort(
             cid, m_obs, or_defaults.get(cid), effort_defaults
         )
+
+    eval_standings = _compute_eval_standings(
+        observations=observations,
+        active_models=active_models,
+        graded_efforts=graded_efforts,
+        domain_index=domain_index,
+    )
+
+    for cid in all_cids:
+        meta = catalog.get(cid) or {}
         providers = list(meta.get("providers") or [])
-        if meta.get("open_weights"):
+        open_weights = bool(meta.get("open_weights", False))
+        if open_weights:
             for p in providers:
                 if isinstance(p, dict):
                     p.setdefault("open_weights", True)
+        provider_ids: list[str] = []
+        provider_names: dict[str, str] = {}
+        for p in providers:
+            if not isinstance(p, dict):
+                continue
+            pid = str(p.get("provider_id") or "").strip()
+            if not pid:
+                continue
+            if pid not in provider_names:
+                provider_ids.append(pid)
+                provider_names[pid] = str(p.get("provider_name") or pid).strip()
+        provider_ids.sort()
+
         blended_price = select_canonical_price(cid, providers)
         tps = chrome_tps.get(cid)
+        rel_dt = _parse_date(meta.get("release_date")) or _parse_date(meta.get("last_updated"))
+        release_date = rel_dt.strftime("%Y-%m-%d") if rel_dt is not None else now.strftime("%Y-%m-%d")
+        params_b = (
+            estimate_params_b(cid, str(meta.get("name") or ""), str(meta.get("description") or ""))
+            if open_weights
+            else None
+        )
+        local_tier = classify_local_tier(open_weights, params_b)
+
         operational[cid] = {
             "name": str(meta.get("name") or cid),
             "updated_at": _to_rfc3339(meta.get("last_updated") or meta.get("release_date"), now_str),
+            "release_date": release_date,
             "graded_effort": graded_efforts[cid],
             "blended_price": blended_price,
             "cost_tier": base_cost_tier(blended_price),
             "tok_per_sec": tps,
             "speed": speed_bucket(tps),
+            "open_weights": open_weights,
+            "params_b": params_b,
+            "local_tier": local_tier,
+            "license": meta.get("license"),
+            "weights_url": meta.get("weights_url"),
+            "providers": provider_ids,
+            "provider_names": provider_names,
+            "eval_standings": eval_standings.get(cid, []),
             "sources_summary": sources_by_model.get(cid, ["models-dev"]),
             "active": cid in active_models,
         }

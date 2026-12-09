@@ -60,16 +60,37 @@
               <circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.5"/>
               <path d="M10.75 10.75L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
             </svg>
-            <input id="filter-search" type="search" placeholder="Search models, vendors, traits (/)" autocomplete="off" spellcheck="false">
+            <input id="filter-search" type="search" placeholder="Search models, labs, providers, traits (/)" autocomplete="off" spellcheck="false">
           </div>
 
           <div class="select-field">
-            <label for="filter-vendor">Vendor</label>
+            <label for="filter-vendor">Lab</label>
             <select id="filter-vendor">
-              <option value="">All vendors</option>
+              <option value="">All labs</option>
             </select>
           </div>
 
+          <div class="select-field select-provider">
+            <label for="filter-provider">Provider</label>
+            <select id="filter-provider">
+              <option value="">All providers</option>
+            </select>
+          </div>
+
+          <div class="select-field select-weights">
+            <label for="filter-weights">Weights</label>
+            <select id="filter-weights">
+              <option value="">All models</option>
+              <option value="open">Open weights</option>
+              <option value="local_128">Local (&lt;= 128 GB)</option>
+              <option value="local_64">Workstation (&lt;= 64 GB)</option>
+              <option value="local_24">Laptop / 24 GB GPU</option>
+              <option value="proprietary">Proprietary API</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="controls-row controls-filters">
           <div class="select-field select-axis">
             <label for="filter-axis">Axis</label>
             <select id="filter-axis">
@@ -107,6 +128,21 @@
               <option value="provisional">Provisional</option>
             </select>
           </div>
+
+          <div class="date-slider-field" aria-label="Filter models by release date">
+            <div class="date-slider-head">
+              <span class="date-slider-label">Released</span>
+              <span class="date-slider-value" id="models-date-label">All dates</span>
+              <button type="button" class="mini-snap-btn" id="models-date-6m" title="Snap to last 6 months">6m</button>
+              <button type="button" class="mini-snap-btn" id="models-date-all" title="Reset to full date range">All</button>
+            </div>
+            <div class="dual-range" id="models-date-range">
+              <div class="dual-range-track"></div>
+              <div class="dual-range-fill" id="models-date-fill"></div>
+              <input type="range" id="models-date-min" min="0" max="45" value="0" aria-label="Earliest release month">
+              <input type="range" id="models-date-max" min="0" max="45" value="45" aria-label="Latest release month">
+            </div>
+          </div>
         </div>
 
         <div class="controls-row controls-secondary">
@@ -131,10 +167,10 @@
               <select id="sort-select">
                 <option value="frontier:desc">Frontier rank</option>
                 <option value="name:asc">Model name (A-Z)</option>
+                <option value="released:desc">Newest released</option>
                 <option value="cost:asc">Cost (low to high)</option>
                 <option value="cost:desc">Cost (high to low)</option>
                 <option value="coverage:desc">Most rated axes</option>
-                <option value="updated:desc">Recently updated</option>
               </select>
             </div>
 
@@ -188,22 +224,54 @@
             <label for="frontier-cat-select">Category</label>
             <select id="frontier-cat-select"></select>
           </div>
+          <span class="frontier-status-text" id="frontier-status"></span>
         </div>
 
         <div class="controls-row controls-secondary frontier-opt-row">
           <div class="controls-group">
             <div class="select-field">
-              <label for="frontier-vendor">Highlight vendor</label>
+              <label for="frontier-vendor">Lab</label>
               <select id="frontier-vendor">
-                <option value="">All vendors</option>
+                <option value="">All labs</option>
               </select>
             </div>
 
-            <label class="check-field">
-              <input type="checkbox" id="frontier-active-only">
-              <span>6-month cohort only</span>
-            </label>
+            <div class="select-field select-provider">
+              <label for="frontier-provider">Provider</label>
+              <select id="frontier-provider">
+                <option value="">All providers</option>
+              </select>
+            </div>
 
+            <div class="select-field select-weights">
+              <label for="frontier-weights">Weights</label>
+              <select id="frontier-weights">
+                <option value="">All models</option>
+                <option value="open">Open weights</option>
+                <option value="local_128">Local (&lt;= 128 GB)</option>
+                <option value="local_64">Workstation (&lt;= 64 GB)</option>
+                <option value="local_24">Laptop / 24 GB GPU</option>
+                <option value="proprietary">Proprietary API</option>
+              </select>
+            </div>
+
+            <div class="date-slider-field" aria-label="Filter frontier by release date">
+              <div class="date-slider-head">
+                <span class="date-slider-label">Released</span>
+                <span class="date-slider-value" id="frontier-date-label">All dates</span>
+                <button type="button" class="mini-snap-btn" id="frontier-date-6m" title="Snap to last 6 months">6m</button>
+                <button type="button" class="mini-snap-btn" id="frontier-date-all" title="Reset to full date range">All</button>
+              </div>
+              <div class="dual-range" id="frontier-date-range">
+                <div class="dual-range-track"></div>
+                <div class="dual-range-fill" id="frontier-date-fill"></div>
+                <input type="range" id="frontier-date-min" min="0" max="45" value="0" aria-label="Earliest release month for frontier">
+                <input type="range" id="frontier-date-max" min="0" max="45" value="45" aria-label="Latest release month for frontier">
+              </div>
+            </div>
+          </div>
+
+          <div class="controls-group controls-right">
             <label class="check-field">
               <input type="checkbox" id="frontier-paid-only">
               <span>Paid API only</span>
@@ -211,17 +279,20 @@
 
             <label class="check-field">
               <input type="checkbox" id="frontier-show-ci">
-              <span>Show 90% CI</span>
+              <span>90% CI</span>
             </label>
-          </div>
 
-          <div class="controls-group controls-right">
-            <span class="frontier-status-text" id="frontier-status"></span>
+            <button type="button" id="frontier-reset" class="text-action" hidden>Reset filters</button>
           </div>
         </div>
       </div>
 
       <div id="frontier-error" class="error-banner" hidden></div>
+      <div id="frontier-empty" class="empty-state" hidden>
+        <p class="empty-title">No models in this category match the current filters.</p>
+        <p class="empty-hint">Broaden the lab, provider, weights, or release-date range to redraw the Pareto frontier.</p>
+        <button type="button" id="frontier-empty-reset" class="primary-action">Reset frontier filters</button>
+      </div>
 
       <div class="frontier-stage" id="frontier-stage">
         <div class="frontier-chart-panel">

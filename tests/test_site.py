@@ -8,7 +8,12 @@ from pathlib import Path
 
 from modelcaps.cli import cmd_compile
 from modelcaps.schema import CapabilitiesDocument, load_calibration_state, load_taxonomy
-from modelcaps.site import build_frontier_payload, build_rubric_payload, compile_site
+from modelcaps.site import (
+    build_explorer_payload,
+    build_frontier_payload,
+    build_rubric_payload,
+    compile_site,
+)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 RUBRIC_DIR = REPO_ROOT / "rubric"
@@ -149,7 +154,7 @@ def test_cmd_compile_generates_capabilities_and_site_assets(tmp_path: Path):
 
     rc = cmd_compile(tmp_path)
     assert rc == 0
-    for name in ("capabilities.json", "frontier.json", "index.html", "styles.css", "app.js"):
+    for name in ("capabilities.json", "frontier.json", "explorer.json", "index.html", "styles.css", "app.js"):
         artifact = tmp_path / "dist" / name
         assert artifact.exists() and artifact.stat().st_size > 0, f"missing compiled {name}"
 
@@ -206,10 +211,15 @@ def test_build_frontier_payload_computes_non_dominated_pareto_curves():
                 "provisional",
                 "active",
                 "effort",
+                "release_date",
+                "open_weights",
+                "local_tier",
+                "params_b",
+                "providers",
             }
 
 
-def test_compile_site_with_cal_state_writes_deterministic_frontier_json(tmp_path: Path):
+def test_compile_site_with_cal_state_writes_deterministic_frontier_and_explorer_json(tmp_path: Path):
     doc = CapabilitiesDocument.model_validate_json(DIST_CAPABILITIES.read_text(encoding="utf-8"))
     cal_state = load_calibration_state(CAL_STATE_PATH)
 
@@ -218,9 +228,20 @@ def test_compile_site_with_cal_state_writes_deterministic_frontier_json(tmp_path
     files_a = compile_site(RUBRIC_DIR, doc, out_a, cal_state=cal_state)
     files_b = compile_site(RUBRIC_DIR, doc, out_b, cal_state=cal_state)
 
-    assert [p.name for p in files_a] == ["index.html", "styles.css", "app.js", "frontier.json"]
+    assert [p.name for p in files_a] == ["index.html", "styles.css", "app.js", "frontier.json", "explorer.json"]
     for pa, pb in zip(files_a, files_b, strict=True):
         assert pa.read_bytes() == pb.read_bytes()
 
     frontier = json.loads((out_a / "frontier.json").read_text(encoding="utf-8"))
     assert any(c["key"] == "software_eng" for c in frontier["categories"])
+
+    explorer = build_explorer_payload(cal_state, doc, RUBRIC_DIR)
+    assert explorer["schema_version"] == 1
+    assert len(explorer["models"]) == len(doc.models)
+    # Check derived scope standings are present for calibrated frontier models
+    sample_id = "anthropic/claude-fable-5-2"
+    if sample_id in explorer["models"]:
+        s_info = explorer["models"][sample_id]
+        assert "software_eng" in s_info["scopes"]
+        assert s_info["scopes"]["software_eng"]["rank"] >= 1
+        assert s_info["scopes"]["software_eng"]["total"] >= s_info["scopes"]["software_eng"]["rank"]

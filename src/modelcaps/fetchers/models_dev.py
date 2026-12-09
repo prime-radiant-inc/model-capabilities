@@ -81,6 +81,7 @@ def parse_models_dev(
                 continue
             providers_by_canon.setdefault(canon, []).append({
                 "provider_id": pdata.get("id") or pid,
+                "provider_name": str(pdata.get("name") or pdata.get("id") or pid),
                 "provider_model_id": row.get("id") or rid,
                 "canonical_model_id": canon,
                 "cost": row.get("cost"),
@@ -95,6 +96,11 @@ def parse_models_dev(
         if not isinstance(mdata, dict):
             continue
         valid_canon = _valid_canon_id(canon_id)
+        weights_url: str | None = None
+        for w in mdata.get("weights") or []:
+            if isinstance(w, dict) and isinstance(w.get("url"), str) and w["url"].startswith(("http://", "https://")):
+                weights_url = w["url"]
+                break
         catalog[canon_id] = {
             "id": mdata.get("id") or canon_id,
             "name": mdata.get("name") or canon_id,
@@ -105,6 +111,8 @@ def parse_models_dev(
             "reasoning": bool(mdata.get("reasoning", False)),
             "tool_call": bool(mdata.get("tool_call", False)),
             "open_weights": bool(mdata.get("open_weights", False)),
+            "license": mdata.get("license"),
+            "weights_url": weights_url,
             "limit": mdata.get("limit") or {},
             "modalities": mdata.get("modalities") or {},
             "providers": providers_by_canon.get(canon_id, []),

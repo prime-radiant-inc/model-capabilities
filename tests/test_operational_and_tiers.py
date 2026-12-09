@@ -5,7 +5,9 @@ import pytest
 from modelcaps.ranker.operational import (
     base_cost_tier,
     calibrate_fast_grunt,
+    classify_local_tier,
     compute_effort_deltas,
+    estimate_params_b,
     score_fast_grunt,
     select_canonical_price,
     speed_bucket,
@@ -251,3 +253,23 @@ def test_effort_deltas_compare_matched_item_keys_only():
     assert med["mean_cost_ratio"] == pytest.approx(0.4)
     assert med["mean_token_delta"] == pytest.approx(-1000.0)
     assert med["mean_token_ratio"] == pytest.approx(0.5)
+
+
+def test_estimate_params_and_local_hardware_tiers():
+    # Standard dense and MoE open-weights parameter extraction
+    assert estimate_params_b("google/gemma-4-31b-it", "Gemma 4 31B", "") == pytest.approx(31.0)
+    assert estimate_params_b("alibaba/qwen3-next-80b-a3b-instruct", "Qwen3 Next 80B A3B", "") == pytest.approx(80.0)
+    assert estimate_params_b("openai/gpt-oss-120b", "gpt-oss-120b", "") == pytest.approx(120.0)
+    assert estimate_params_b("alibaba/qwen3.8-2.4t-a95b", "Qwen3.8 2.4T A95B", "") == pytest.approx(2400.0)
+    assert estimate_params_b("mistral/mixtral-8x7b-instruct", "Mixtral 8x7B", "") == pytest.approx(47.0)
+    assert estimate_params_b("meta/llama-4-scout-17b-instruct", "Llama 4 Scout", "") == pytest.approx(109.0)
+    assert estimate_params_b("meta/llama-4-maverick-17b-instruct", "Llama 4 Maverick", "") == pytest.approx(400.0)
+    # Must NOT treat "2.5B active parameters" or "15T tokens" as total model weights
+    assert estimate_params_b("recursive/flint", "Flint", "Sparse MoE with about 2.5B active parameters trained on 15T tokens") is None
+
+    assert classify_local_tier(False, 32.0) is None
+    assert classify_local_tier(True, None) == "open_unknown"
+    assert classify_local_tier(True, 31.0) == "laptop_24gb"
+    assert classify_local_tier(True, 70.0) == "workstation_64gb"
+    assert classify_local_tier(True, 120.0) == "desktop_128gb"
+    assert classify_local_tier(True, 400.0) == "cluster"

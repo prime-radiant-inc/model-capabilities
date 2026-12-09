@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import re
 import statistics
 from functools import lru_cache
 from pathlib import Path
@@ -22,6 +23,72 @@ from modelcaps.schema import (
 _PRICE_EPS = 0.01
 _LOCAL_PROVIDERS = frozenset({"ollama", "lmstudio", "llama.cpp", "vllm", "local"})
 _VENDOR_FAMILIES_PATH = Path(__file__).resolve().parents[3] / "rubric" / "vendor_families.yaml"
+
+_MOE_EXPERT_RE = re.compile(r"(?:^|[^a-z0-9])(\d+)\s*x\s*(\d+(?:\.\d+)?)\s*b(?![a-z0-9])", re.IGNORECASE)
+_ACTIVE_SLUG_RE = re.compile(r"(?:^|[^a-z0-9])a\d+(?:\.\d+)?\s*b(?![a-z0-9])", re.IGNORECASE)
+_ACTIVE_PROSE_RE = re.compile(r"\d+(?:\.\d+)?\s*[bt]\s+active\b", re.IGNORECASE)
+_TOKENS_PROSE_RE = re.compile(r"\d+(?:\.\d+)?\s*[bt]\s+(?:tokens?|context)\b", re.IGNORECASE)
+_PARAM_TOTAL_RE = re.compile(r"(?:^|[^a-z0-9])(\d+(?:\.\d+)?)\s*([bt])(?![a-z0-9])", re.IGNORECASE)
+# Known MoE checkpoints whose slug embeds active expert size (17b) rather than total weights.
+_KNOWN_TOTAL_PARAMS_B: dict[str, float] = {
+    "llama-4-scout": 109.0,
+    "llama-4-maverick": 400.0,
+    "mixtral-8x7b": 47.0,
+    "mixtral-8x22b": 141.0,
+    "wizardlm-2-8x22b": 141.0,
+}
+
+
+def estimate_params_b(canonical_id: str, name: str = "", description: str = "") -> float | None:
+    """Estimate total model weights in billions of parameters from ID, name, or description."""
+    low_id = canonical_id.lower()
+    for token, total_b in _KNOWN_TOTAL_PARAMS_B.items():
+        if token in low_id:
+            return total_b
+
+    for text in (canonical_id, name or "", description or ""):
+        if not text:
+            continue
+        moe_match = _MOE_EXPERT_RE.search(text)
+        if moe_match:
+            experts = int(moe_match.group(1))
+            per_expert = float(moe_match.group(2))
+            if experts == 8 and abs(per_expert - 7.0) < 0.1:
+                return 47.0
+            if experts == 8 and abs(per_expert - 22.0) < 0.1:
+                return 141.0
+            return round(experts * per_expert * 0.84, 1)
+
+        cleaned = _ACTIVE_SLUG_RE.sub(" ", text)
+        cleaned = _ACTIVE_PROSE_RE.sub(" ", cleaned)
+        cleaned = _TOKENS_PROSE_RE.sub(" ", cleaned)
+        matches = list(_PARAM_TOTAL_RE.finditer(cleaned))
+        if matches:
+            vals: list[float] = []
+            for m in matches:
+                num = float(m.group(1))
+                unit = m.group(2).lower()
+                billions = num * 1000.0 if unit == "t" else num
+                if 0.1 <= billions <= 10000.0:
+                    vals.append(billions)
+            if vals:
+                return round(max(vals), 1)
+    return None
+
+
+def classify_local_tier(open_weights: bool, params_b: float | None) -> str | None:
+    """Classify local-computer hardware tier (4-bit quantization + KV cache) for open-weights models."""
+    if not open_weights:
+        return None
+    if params_b is None or not math.isfinite(params_b) or params_b <= 0.0:
+        return "open_unknown"
+    if params_b <= 32.0:
+        return "laptop_24gb"
+    if params_b <= 80.0:
+        return "workstation_64gb"
+    if params_b <= 150.0:
+        return "desktop_128gb"
+    return "cluster"
 
 
 @lru_cache(maxsize=1)
