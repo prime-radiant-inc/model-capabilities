@@ -48,6 +48,10 @@ def _norm_tokens(text: str) -> str:
     return _NON_ALNUM_RE.sub(" ", text.lower()).strip()
 
 
+def _compact_tokens(text: str) -> str:
+    return _NON_ALNUM_RE.sub("", text.lower())
+
+
 def _clean_key_part(value: str) -> str:
     return " ".join(value.replace("|", "/").split())
 
@@ -101,6 +105,7 @@ class EntityResolver:
         self._vendor_norm_map: dict[str, Any] = {}
         self._name_map: dict[str, Any] = {}
         self._norm_name_map: dict[str, Any] = {}
+        self._compact_map: dict[str, Any] = {}
 
         def index_id(raw_key: str, target: str) -> None:
             _register_unique(self._lower_map, raw_key.lower(), target)
@@ -109,9 +114,11 @@ class EntityResolver:
                 _register_unique(self._slug_map, slug.lower(), target)
                 _register_unique(self._norm_slug_map, _norm_tokens(slug), target)
                 _register_unique(self._vendor_norm_map, f"{vendor.lower()}/{_norm_tokens(slug)}", target)
+                _register_unique(self._compact_map, _compact_tokens(slug), target)
             else:
                 _register_unique(self._slug_map, raw_key.lower(), target)
                 _register_unique(self._norm_slug_map, _norm_tokens(raw_key), target)
+                _register_unique(self._compact_map, _compact_tokens(raw_key), target)
 
         for cid, meta in canonical_models.items():
             index_id(cid, cid)
@@ -121,6 +128,7 @@ class EntityResolver:
                 if display_name:
                     _register_unique(self._name_map, display_name.lower(), cid)
                     _register_unique(self._norm_name_map, _norm_tokens(display_name), cid)
+                    _register_unique(self._compact_map, _compact_tokens(display_name), cid)
                 for prov in meta.get("providers") or ():
                     if isinstance(prov, dict):
                         pid = str(prov.get("provider_model_id") or "").strip()
@@ -160,6 +168,9 @@ class EntityResolver:
         if isinstance(hit, str):
             return hit
         hit = self._norm_name_map.get(norm)
+        if isinstance(hit, str):
+            return hit
+        hit = self._compact_map.get(_compact_tokens(candidate))
         return hit if isinstance(hit, str) else None
 
     def resolve(self, raw_id: str) -> str | None:

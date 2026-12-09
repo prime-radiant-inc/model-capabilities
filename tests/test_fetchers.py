@@ -590,3 +590,134 @@ def test_fetch_all_writes_payloads_and_etag_meta_and_handles_304(tmp_path: Path)
         paths_second = fetch_all(tmp_path / "sources", client=client)
         assert paths_second["models_dev_models"] == paths["models_dev_models"]
         assert seen_if_none_match["https://models.dev/models.json"] == '"etag-md-models"'
+
+
+def test_parse_lmarena_boards_extracts_efforts_elo_and_inverted_hallucination():
+    from modelcaps.fetchers.lmarena import parse_lmarena_boards
+
+    payload = {
+        "boards": {
+            "text_style_control:creative_writing": [
+                {"model_name": "Claude Fable 5.2 (Max)", "rating": 1524.7, "category": "creative_writing"},
+            ],
+            "text_style_control:non_english": [
+                {"model_name": "Gemini 4 Carbon (High)", "rating": 1518.1, "category": "non_english"},
+            ],
+            "agent:overall": [
+                {"model_name": "Gemini 4 Neon (xHigh)", "score": 0.2143, "category": "overall"},
+            ],
+            "agent_tool_efficiency:overall": [
+                {"model_name": "Claude Opus 5.5 (Max)", "index_score": 1240.6, "category": "overall"},
+            ],
+            "agent_tool_hallucination:overall": [
+                {"model_name": "GLM-5.3 (Max)", "score": 0.0126, "category": "overall"},
+            ],
+            "vision_style_control:ocr": [
+                {"model_name": "Claude Fable 5.2 (Max)", "rating": 1302.1, "category": "ocr"},
+            ],
+            "search_style_control:overall": [
+                {"model_name": "GPT-5.6 Sol (xHigh, Codex Harness)", "rating": 1410.0, "category": "overall"},
+                {"model_name": "Claude Opus 4.6 (Search)", "rating": 1405.0, "category": "overall"},
+                {"model_name": "GPT-4 (0613)", "rating": 1100.0, "category": "overall"},
+            ],
+        }
+    }
+    obs = parse_lmarena_boards(payload)
+    assert len(obs) == 9
+    by_bench = {o.benchmark: o for o in obs if o.benchmark != "LMArena search"}
+
+    cw = by_bench["LMArena creative_writing"]
+    assert cw.raw_model_id == "Claude Fable 5.2"
+    assert cw.effort == "max"
+    assert cw.elo == pytest.approx(1524.7)
+    assert cw.score is None
+
+    ag = by_bench["LMArena agent"]
+    assert ag.raw_model_id == "Gemini 4 Neon"
+    assert ag.effort == "xhigh"
+    assert ag.score == pytest.approx(0.2143)
+
+    te = by_bench["LMArena agent_tool_efficiency"]
+    assert te.elo == pytest.approx(1240.6)
+
+    # Hallucination rate is lower-is-better -> inverted to 1 - score so higher = better tool fidelity
+    th = by_bench["LMArena agent_tool_hallucination"]
+    assert th.raw_model_id == "GLM-5.3"
+    assert th.effort == "max"
+    assert th.score == pytest.approx(1.0 - 0.0126)
+
+    search_obs = {o.raw_model_id: o for o in obs if o.benchmark == "LMArena search"}
+    assert search_obs["GPT-5.6 Sol"].effort == "xhigh"
+    assert search_obs["GPT-5.6 Sol"].harness == "codex"
+    assert search_obs["Claude Opus 4.6"].effort == "default"
+    assert search_obs["Claude Opus 4.6"].harness == "search"
+    assert "GPT-4 (0613)" in search_obs
+
+
+def test_parse_tau2_submissions_extracts_domains_and_efforts():
+    from modelcaps.fetchers.tau2 import parse_tau2_submissions
+
+    payload = {
+        "submissions": [
+            {
+                "id": "claude-opus-5_sierra_2026-08-04",
+                "model_name": "Claude Opus 5",
+                "reasoning_effort": "max",
+                "results": {
+                    "airline": {"pass_1": 74.0},
+                    "retail": None,
+                    "banking_knowledge": {"pass_1": 48.71},
+                },
+            }
+        ]
+    }
+    obs = parse_tau2_submissions(payload)
+    assert len(obs) == 2
+    by_ds = {o.dataset: o for o in obs}
+    assert by_ds["airline"].benchmark == "tau2-bench"
+    assert by_ds["airline"].effort == "max"
+    assert by_ds["airline"].score == pytest.approx(0.74)
+    assert by_ds["banking_knowledge"].score == pytest.approx(0.4871)
+
+
+def test_parse_osworld_results_extracts_e2e_full_rows_and_skips_composite_agents():
+    from modelcaps.fetchers.osworld import parse_osworld_results
+
+    payload = {
+        "results": [
+            {
+                "model": "Claude Opus 5",
+                "reasoning": "max",
+                "stepBudget": 500,
+                "releaseVersion": "v2.1",
+                "datasetScope": "full",
+                "binaryAccuracy": 44.33,
+                "partialScore": 77.67,
+            },
+            # Offline subset skipped when full is canonical
+            {
+                "model": "Claude Opus 5",
+                "reasoning": "max",
+                "stepBudget": 500,
+                "releaseVersion": "v2.1",
+                "datasetScope": "offline",
+                "binaryAccuracy": 48.65,
+            },
+            # Third-party composite multi-agent harness skipped
+            {
+                "model": "NVIDIA Open Computer Agent (NOCA) w/ Claude Opus 5.5",
+                "reasoning": "max",
+                "stepBudget": 500,
+                "releaseVersion": "v2.1",
+                "datasetScope": "full",
+                "binaryAccuracy": 44.44,
+            },
+        ]
+    }
+    obs = parse_osworld_results(payload)
+    assert len(obs) == 1
+    assert obs[0].benchmark == "OSWorld"
+    assert obs[0].version == "v2.1"
+    assert obs[0].raw_model_id == "Claude Opus 5"
+    assert obs[0].effort == "max"
+    assert obs[0].score == pytest.approx(0.4433)

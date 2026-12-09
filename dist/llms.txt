@@ -1,0 +1,21 @@
+# Model Capabilities
+
+> Daily calibrated LLM capability ratings, cost-vs-capability Pareto ladders, and routing guides across 14 task domains and 6 agentic execution axes (`taxonomy_version: 2026-12`, `602` models, updated `2026-12-09`).
+
+Published by Prime Radiant from independent public benchmark suites (Epoch AI, LMArena CC-BY 4.0, OpenRouter DesignArena and capability indices, Terminal-Bench, Sierra tau2-bench, OSWorld-V2) and models.dev pricing/metadata.
+
+## Start Here (Recommended for Agents)
+
+- [Agent Routing Guide (Markdown)](https://primeradiant.com/model-capabilities/capabilities.md): Compact Markdown cost-vs-capability Pareto ladders by task, open-weights and local-computer picks, and effort sweet spots. Read this first when choosing which model to use or delegate to.
+- [Agent Reporting Instructions (agents.md)](https://primeradiant.com/model-capabilities/agents.md): How agents should report data issues, entity-resolution misses, or missing benchmark feeds on GitHub.
+
+## Machine-Readable Artifacts
+
+- [Full Model Catalog (capabilities.json)](https://primeradiant.com/model-capabilities/capabilities.json): Canonical `schema_version: 1` JSON keyed by `models.dev` canonical model IDs for harnesses intersecting locally configured providers.
+- [Pareto Frontier Coordinates (frontier.json)](https://primeradiant.com/model-capabilities/frontier.json): Derived Beta-IRT reporting scores (`140 +/- 10`), standard errors, blended `$/1M` prices, and non-dominated Pareto frontiers per calibrated category.
+- [Explorer Metadata & Eval Standings (explorer.json)](https://primeradiant.com/model-capabilities/explorer.json): Hosting providers, open-weights and 4-bit local-hardware tiers, release dates, scope ranks, and per-eval comparative percentiles.
+
+## Human Explorer & Rubric
+
+- [Interactive Capabilities Explorer & Pareto Charts](https://primeradiant.com/model-capabilities/): Sortable/filterable table, cost-vs-capability Pareto graphs, and full scoring rubric.
+- [Source Repository & Issue Tracker](https://github.com/prime-radiant-inc/model-capabilities): Open an issue if you find ranking errors, broken entity mappings, or missing active benchmarks.

@@ -1096,3 +1096,159 @@ benchmarks:
     ceiling: 1.0
     scale_type: accuracy
     harness_sensitive: false
+
+  # LMArena official CC-BY 4.0 Hugging Face leaderboard dataset
+  LMArena creative_writing:
+    domains: [writing_creative]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  LMArena instruction_following:
+    domains: [writing_creative]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  LMArena writing_literature:
+    domains: [writing_creative]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  LMArena non_english:
+    domains: [multilingual]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  LMArena coding:
+    domains: [software_eng]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  LMArena math:
+    domains: [science_math]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  LMArena hard_prompts:
+    domains: [architecture]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  LMArena legal:
+    domains: [regulated_domains]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  LMArena healthcare:
+    domains: [regulated_domains]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  LMArena finance_business:
+    domains: [regulated_domains, office_deliverables]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  LMArena agent:
+    domains: [tool_use, orchestration]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  LMArena agent_tool_efficiency:
+    domains: [tool_use]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  LMArena agent_tool_hallucination:
+    domains: [tool_use]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  LMArena agent_bash_reliability:
+    domains: [terminal_ops]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  LMArena agent_steerability:
+    domains: [orchestration]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false
+
+  LMArena vision:
+    domains: [vision_docs]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  LMArena vision_ocr:
+    domains: [vision_docs]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  LMArena vision_diagram:
+    domains: [vision_docs]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  LMArena document:
+    domains: [vision_docs, office_deliverables]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  LMArena search:
+    domains: [research_synthesis]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  LMArena webdev:
+    domains: [ui_visual, software_eng]
+    floor: 0.0
+    ceiling: null
+    scale_type: elo
+    harness_sensitive: false
+
+  # Sierra official tau2-bench leaderboard (MIT)
+  tau2-bench:
+    domains: [tool_use]
+    floor: 0.0
+    ceiling: 1.0
+    scale_type: accuracy
+    harness_sensitive: false

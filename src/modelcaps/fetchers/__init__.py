@@ -89,8 +89,11 @@ def fetch_all(sources_dir: Path, client: httpx.Client | None = None) -> dict[str
     """Run all automated HTTP fetchers into `sources_dir` (core feeds required; secondary feeds warn on outage)."""
     from modelcaps.fetchers.aider import fetch_aider
     from modelcaps.fetchers.epoch_ai import fetch_epoch_ai
+    from modelcaps.fetchers.lmarena import fetch_lmarena
     from modelcaps.fetchers.models_dev import fetch_models_dev
     from modelcaps.fetchers.openrouter import fetch_openrouter_models
+    from modelcaps.fetchers.osworld import fetch_osworld
+    from modelcaps.fetchers.tau2 import fetch_tau2
     from modelcaps.fetchers.tbench import fetch_tbench
 
     cm = nullcontext(client) if client is not None else httpx.Client(timeout=60.0, follow_redirects=True)
@@ -105,10 +108,13 @@ def fetch_all(sources_dir: Path, client: httpx.Client | None = None) -> dict[str
             ("openrouter", fetch_openrouter_models),
             ("aider", fetch_aider),
             ("tbench", fetch_tbench),
+            ("lmarena", fetch_lmarena),
+            ("tau2", fetch_tau2),
+            ("osworld", fetch_osworld),
         ):
             try:
                 results[name] = fn(sources_dir, client=http)
-            except (httpx.HTTPError, OSError) as exc:
+            except (httpx.HTTPError, OSError, ValueError) as exc:
                 logger.warning("Optional upstream feed %s failed; continuing without refresh: %s", name, exc)
         return results
 

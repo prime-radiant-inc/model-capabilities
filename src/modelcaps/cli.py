@@ -25,8 +25,11 @@ from modelcaps.fetchers import fetch_all
 from modelcaps.fetchers.aider import parse_aider_html
 from modelcaps.fetchers.chrome_ingest import load_chrome_captures
 from modelcaps.fetchers.epoch_ai import parse_epoch_csv
+from modelcaps.fetchers.lmarena import parse_lmarena_boards
 from modelcaps.fetchers.models_dev import parse_models_dev
 from modelcaps.fetchers.openrouter import parse_openrouter_models
+from modelcaps.fetchers.osworld import parse_osworld_results
+from modelcaps.fetchers.tau2 import parse_tau2_submissions
 from modelcaps.fetchers.tbench import parse_tbench_html
 from modelcaps.ranker.beta_irt import _effort_match_rank, fit_scope, slot_in_model
 from modelcaps.ranker.operational import (
@@ -266,6 +269,18 @@ def cmd_normalize(root: Path) -> int:
             if prev is None or (unified.score or -1.0) > (prev.score or -1.0):
                 best_tbench[key] = unified
         raw_obs.extend(best_tbench.values())
+
+    lmarena_path = sources_dir / "lmarena" / "boards.json"
+    if lmarena_path.exists():
+        raw_obs.extend(parse_lmarena_boards(json.loads(lmarena_path.read_text(encoding="utf-8"))))
+
+    tau2_path = sources_dir / "tau2" / "submissions.json"
+    if tau2_path.exists():
+        raw_obs.extend(parse_tau2_submissions(json.loads(tau2_path.read_text(encoding="utf-8"))))
+
+    osworld_path = sources_dir / "osworld" / "official_results.json"
+    if osworld_path.exists():
+        raw_obs.extend(parse_osworld_results(json.loads(osworld_path.read_text(encoding="utf-8"))))
 
     chrome_speed: dict[str, float] = {}
     for rec in load_chrome_captures(sources_dir / "chrome"):

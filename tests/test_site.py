@@ -113,7 +113,7 @@ def test_compile_site_writes_deterministic_assets_and_escapes_script_tags(tmp_pa
     files_a = compile_site(rubric_copy, doc, out_a)
     files_b = compile_site(rubric_copy, doc, out_b)
 
-    assert [p.name for p in files_a] == ["index.html", "styles.css", "app.js"]
+    assert [p.name for p in files_a] == ["index.html", "styles.css", "app.js", "llms.txt", "agents.md"]
     for pa, pb in zip(files_a, files_b, strict=True):
         assert pa.read_bytes() == pb.read_bytes(), f"non-deterministic output for {pa.name}"
 
@@ -155,7 +155,7 @@ def test_cmd_compile_generates_capabilities_and_site_assets(tmp_path: Path):
 
     rc = cmd_compile(tmp_path)
     assert rc == 0
-    for name in ("capabilities.json", "capabilities.md", "frontier.json", "explorer.json", "index.html", "styles.css", "app.js"):
+    for name in ("capabilities.json", "capabilities.md", "llms.txt", "agents.md", "frontier.json", "explorer.json", "index.html", "styles.css", "app.js"):
         artifact = tmp_path / "dist" / name
         assert artifact.exists() and artifact.stat().st_size > 0, f"missing compiled {name}"
 
@@ -233,6 +233,8 @@ def test_compile_site_with_cal_state_writes_deterministic_frontier_and_explorer_
         "index.html",
         "styles.css",
         "app.js",
+        "llms.txt",
+        "agents.md",
         "frontier.json",
         "explorer.json",
         "capabilities.md",
@@ -240,9 +242,19 @@ def test_compile_site_with_cal_state_writes_deterministic_frontier_and_explorer_
     for pa, pb in zip(files_a, files_b, strict=True):
         assert pa.read_bytes() == pb.read_bytes()
 
+    llms_txt = (out_a / "llms.txt").read_text(encoding="utf-8")
+    assert "capabilities.md" in llms_txt
+    assert "capabilities.json" in llms_txt
+    assert "agents.md" in llms_txt
+    assert BANNED_COPY_RE.search(llms_txt) is None
+
+    agents_md = (out_a / "agents.md").read_text(encoding="utf-8")
+    assert "github.com/prime-radiant-inc/model-capabilities/issues" in agents_md
+    assert BANNED_COPY_RE.search(agents_md) is None
+
     md = build_agent_markdown(cal_state, doc, RUBRIC_DIR)
     assert (out_a / "capabilities.md").read_text(encoding="utf-8") == md
-    assert 3000 <= len(md.encode("utf-8")) <= 22000, f"unexpected agent markdown size: {len(md)} bytes"
+    assert 3000 <= len(md.encode("utf-8")) <= 32000, f"unexpected agent markdown size: {len(md)} bytes"
     assert BANNED_COPY_RE.search(md) is None
     assert "software_eng" in md
     assert "terminal_ops" in md

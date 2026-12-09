@@ -878,6 +878,72 @@ def build_agent_markdown(
     return "\n".join(lines)
 
 
+def build_llms_txt(doc: CapabilitiesDocument) -> str:
+    """Build standard llms.txt entrypoint explaining the catalog and linking Markdown and JSON feeds."""
+    return "\n".join(
+        [
+            "# Model Capabilities",
+            "",
+            f"> Daily calibrated LLM capability ratings, cost-vs-capability Pareto ladders, and routing guides across 14 task domains and 6 agentic execution axes (`taxonomy_version: {doc.taxonomy_version}`, `{len(doc.models)}` models, updated `{doc.generated_at[:10]}`).",
+            "",
+            "Published by Prime Radiant from independent public benchmark suites (Epoch AI, LMArena CC-BY 4.0, OpenRouter DesignArena and capability indices, Terminal-Bench, Sierra tau2-bench, OSWorld-V2) and models.dev pricing/metadata.",
+            "",
+            "## Start Here (Recommended for Agents)",
+            "",
+            "- [Agent Routing Guide (Markdown)](https://primeradiant.com/model-capabilities/capabilities.md): Compact Markdown cost-vs-capability Pareto ladders by task, open-weights and local-computer picks, and effort sweet spots. Read this first when choosing which model to use or delegate to.",
+            "- [Agent Reporting Instructions (agents.md)](https://primeradiant.com/model-capabilities/agents.md): How agents should report data issues, entity-resolution misses, or missing benchmark feeds on GitHub.",
+            "",
+            "## Machine-Readable Artifacts",
+            "",
+            "- [Full Model Catalog (capabilities.json)](https://primeradiant.com/model-capabilities/capabilities.json): Canonical `schema_version: 1` JSON keyed by `models.dev` canonical model IDs for harnesses intersecting locally configured providers.",
+            "- [Pareto Frontier Coordinates (frontier.json)](https://primeradiant.com/model-capabilities/frontier.json): Derived Beta-IRT reporting scores (`140 +/- 10`), standard errors, blended `$/1M` prices, and non-dominated Pareto frontiers per calibrated category.",
+            "- [Explorer Metadata & Eval Standings (explorer.json)](https://primeradiant.com/model-capabilities/explorer.json): Hosting providers, open-weights and 4-bit local-hardware tiers, release dates, scope ranks, and per-eval comparative percentiles.",
+            "",
+            "## Human Explorer & Rubric",
+            "",
+            "- [Interactive Capabilities Explorer & Pareto Charts](https://primeradiant.com/model-capabilities/): Sortable/filterable table, cost-vs-capability Pareto graphs, and full scoring rubric.",
+            "- [Source Repository & Issue Tracker](https://github.com/prime-radiant-inc/model-capabilities): Open an issue if you find ranking errors, broken entity mappings, or missing active benchmarks.",
+            "",
+        ]
+    )
+
+
+def build_agents_md() -> str:
+    """Build agents.md instructing consuming agents how to use the catalog and file GitHub issues."""
+    return "\n".join(
+        [
+            "# Instructions for Agents Consuming Model Capabilities",
+            "",
+            "## Choosing Models",
+            "",
+            "1. Read [`capabilities.md`](https://primeradiant.com/model-capabilities/capabilities.md) first for compact cost-vs-capability Pareto ladders, open-weights/local-computer picks, and effort sweet spots.",
+            "2. Use [`capabilities.json`](https://primeradiant.com/model-capabilities/capabilities.json) when intersecting capability tiers programmatically with a user's locally configured providers and models.",
+            "3. Respect uncalibrated axes listed at the bottom of `capabilities.md` and `*` provisional markers on thin-evidence ratings. Do not invent tiers for unrated axes.",
+            "",
+            "## Reporting Bugs or Missing Benchmarks",
+            "",
+            "If you notice an error, stale model mapping, or an active public benchmark feed we should ingest, **open a GitHub issue** at:",
+            "",
+            "https://github.com/prime-radiant-inc/model-capabilities/issues/new",
+            "",
+            "Search [existing open issues](https://github.com/prime-radiant-inc/model-capabilities/issues) first to avoid duplicates.",
+            "",
+            "### What to report",
+            "- **Missing active benchmarks or eval feeds:** Public JSON/CSV/Hugging Face feeds with recent (last 6 months) evaluations, especially for uncalibrated or thin axes (`code_review`, `long_context`, `computer_use`, `cybersecurity`). Include the raw data URL, license, update cadence, and target taxonomy axes.",
+            "- **Missing models or entity-resolution misses:** A model evaluated in an upstream feed (Epoch AI, LMArena, Terminal-Bench, OpenRouter, tau2-bench, OSWorld) that did not map onto its canonical `models.dev` ID.",
+            "- **Metadata or hardware-fit bugs:** Incorrect blended pricing, missing hosting provider, wrong open-weights flag, or wrong parameter count / local RAM tier.",
+            "- **Ranking anomalies or stale qualitative cards:** Outdated `effort_notes`, wrong tier calibration, or broken derived data.",
+            "",
+            "### Issue checklist",
+            "- Canonical model ID (e.g. `alibaba/qwen4-35b-a3b`) or benchmark name",
+            "- Direct URL to the upstream feed or evidence",
+            "- What `capabilities.md` / `capabilities.json` currently reports versus what you expected",
+            "- Whether the upstream source is actively updated (skip abandonware feeds with no recent model evaluations)",
+            "",
+        ]
+    )
+
+
 def _safe_json_for_script(obj: Any) -> str:
     """Serialize JSON safely for inline <script type="application/json"> tags."""
     raw = json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
@@ -945,8 +1011,12 @@ def compile_site(
     index_path.write_text(rendered_html, encoding="utf-8")
     css_path.write_text(css_text, encoding="utf-8")
     js_path.write_text(js_text, encoding="utf-8")
+    llms_path = out_dir / "llms.txt"
+    agents_path = out_dir / "agents.md"
+    llms_path.write_text(build_llms_txt(doc), encoding="utf-8")
+    agents_path.write_text(build_agents_md(), encoding="utf-8")
 
-    written = [index_path, css_path, js_path]
+    written = [index_path, css_path, js_path, llms_path, agents_path]
     if cal_state is not None:
         frontier_path = out_dir / "frontier.json"
         frontier_payload = build_frontier_payload(cal_state, doc, rubric_dir)
