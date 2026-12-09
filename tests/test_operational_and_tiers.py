@@ -1,0 +1,254 @@
+import math
+
+import pytest
+
+from modelcaps.ranker.operational import (
+    base_cost_tier,
+    calibrate_fast_grunt,
+    compute_effort_deltas,
+    score_fast_grunt,
+    select_canonical_price,
+    speed_bucket,
+)
+from modelcaps.ranker.tiers import assign_irt_tier, assign_model_confidence
+from modelcaps.schema import FastGruntCalibration, ObservationRecord, ScopeCalibration
+
+
+def test_unknown_price_stays_none_while_explicit_free_is_zero():
+    # Null cost across all rows (including open-weights hosted model) stays unknown (None).
+    unknown_rows = [
+        {"provider_id": "cohere", "open_weights": True, "cost": None},
+        {"provider_id": "openrouter", "open_weights": True, "cost": None},
+    ]
+    assert select_canonical_price("cohere/c4ai-aya-vision-32b", unknown_rows) is None
+    assert base_cost_tier(None) is None
+
+    # Third-party subscription/free wrapper without open-weights or first-party metadata stays unknown.
+    third_party_zero = [
+        {"provider_id": "github-copilot", "cost": {"input": 0.0, "output": 0.0}},
+    ]
+    assert select_canonical_price("openai/gpt-5", third_party_zero) is None
+
+    # Explicit first-party input=0, output=0 -> 0.0 ("$").
+    fp_free = [{"provider_id": "meta", "cost": {"input": 0.0, "output": 0.0}}]
+    assert select_canonical_price("meta/llama-4-local", fp_free) == 0.0
+    assert base_cost_tier(0.0) == "$"
+
+    # Explicit open-weights input=0, output=0 or local_only -> 0.0 ("$").
+    ow_free = [{"provider_id": "ollama", "open_weights": True, "cost": {"input": 0.0, "output": 0.0}}]
+    assert select_canonical_price("qwen/qwen3-32b", ow_free) == 0.0
+    assert select_canonical_price("qwen/qwen3-32b", [{"provider_id": "ollama", "local_only": True, "cost": None}]) == 0.0
+
+    # First-party positive row beats reseller median; 3:1 blended price (3*in + out)/4.
+    mixed_rows = [
+        {"provider_id": "openrouter", "cost": {"input": 10.0, "output": 30.0}},
+        {"provider_id": "openai", "cost": {"input": 2.0, "output": 6.0}},
+    ]
+    assert select_canonical_price("openai/gpt-5-mini", mixed_rows) == pytest.approx(3.0)
+    assert base_cost_tier(3.0) == "$$"
+
+    # Without first-party positive row, uses median across positive provider rows.
+    reseller_rows = [
+        {"provider_id": "cohere", "cost": None},
+        {"provider_id": "together", "cost": {"input": 1.0, "output": 1.0}},
+        {"provider_id": "fireworks", "cost": {"input": 4.0, "output": 4.0}},
+        {"provider_id": "deepinfra", "cost": {"input": 2.0, "output": 2.0}},
+    ]
+    assert select_canonical_price("cohere/command-a", reseller_rows) == pytest.approx(2.0)
+
+    # Cost and speed bucket boundaries.
+    assert base_cost_tier(0.49) == "$"
+    assert base_cost_tier(0.50) == "$$"
+    assert base_cost_tier(3.00) == "$$"
+    assert base_cost_tier(3.01) == "$$$"
+    assert base_cost_tier(15.00) == "$$$"
+    assert base_cost_tier(15.01) == "$$$$"
+
+    assert speed_bucket(None) is None
+    assert speed_bucket(100.0) == "fast"
+    assert speed_bucket(99.9) == "medium"
+    assert speed_bucket(40.0) == "medium"
+    assert speed_bucket(39.9) == "slow"
+
+    # Explicit free 0.0 stays finite under -log(max(price, 0.01)).
+    cal = calibrate_fast_grunt([
+        {"blended_price": 0.0, "tok_per_sec": 120.0, "software_eng": 145.0, "tool_use": 145.0},
+        {"blended_price": 1.0, "tok_per_sec": 80.0, "software_eng": 140.0, "tool_use": 140.0},
+        {"blended_price": 5.0, "tok_per_sec": 50.0, "software_eng": 135.0, "tool_use": 135.0},
+        {"blended_price": 12.0, "tok_per_sec": 30.0, "software_eng": 130.0, "tool_use": 130.0},
+    ])
+    assert cal.price_cdf is not None
+    assert all(math.isfinite(x) for x in cal.price_cdf)
+    assert cal.price_cdf[-1] == pytest.approx(-math.log(0.01))
+    tier, is_prov = score_fast_grunt(
+        {"blended_price": 0.0, "tok_per_sec": 130.0, "software_eng": 146.0, "tool_use": 146.0},
+        cal,
+    )
+    assert tier == "S"
+    assert is_prov is False
+
+
+def test_fast_grunt_frozen_cdf_handles_null_speed_axis_and_omits_both_unknown():
+    # Active cohort with zero speed telemetry -> speed_cdf=None.
+    active_no_speed = [
+        {"blended_price": 0.10, "tok_per_sec": None, "software_eng": 148.0, "tool_use": 152.0},
+        {"blended_price": 0.50, "tok_per_sec": None, "software_eng": 144.0, "tool_use": 144.0},
+        {"blended_price": 2.00, "tok_per_sec": None, "global": 140.0},
+        {"blended_price": 8.00, "tok_per_sec": None, "global": 134.0},
+        {"blended_price": 20.0, "tok_per_sec": None, "global": 128.0},
+    ]
+    cal = calibrate_fast_grunt(active_no_speed)
+    FastGruntCalibration.model_validate(cal.model_dump())
+    assert cal.speed_cdf is None
+    assert cal.price_cdf is not None
+    assert cal.floor_cdf is not None
+    assert cal.cutoffs is not None
+
+    # Scoring when speed_cdf is None imputes speed at 0.5 and marks fast_grunt provisional.
+    tier, is_prov = score_fast_grunt(
+        {"blended_price": 0.10, "tok_per_sec": 150.0, "software_eng": 150.0, "tool_use": 150.0},
+        cal,
+    )
+    assert tier in {"S", "A"}
+    assert is_prov is True
+
+    # Both price and speed unknown -> (None, False).
+    assert score_fast_grunt({"blended_price": None, "tok_per_sec": None, "global": 155.0}, cal) == (None, False)
+
+    # Full 3-axis calibration to test F_floor < 0.25 cap at "B" and missing-single-input provisionality.
+    full_cal = calibrate_fast_grunt([
+        {"blended_price": 0.10, "tok_per_sec": 180.0, "floor": 120.0},
+        {"blended_price": 0.40, "tok_per_sec": 140.0, "floor": 130.0},
+        {"blended_price": 1.50, "tok_per_sec": 90.0, "floor": 140.0},
+        {"blended_price": 5.00, "tok_per_sec": 60.0, "floor": 150.0},
+        {"blended_price": 15.0, "tok_per_sec": 25.0, "floor": 160.0},
+    ])
+    # Very cheap & very fast, so raw score = 0.40*1.0 + 0.35*1.0 + 0.25*0.0 = 0.75 (would be S/A),
+    # but F_floor < 0.25 caps at "B".
+    capped_tier, capped_prov = score_fast_grunt(
+        {"blended_price": 0.05, "tok_per_sec": 220.0, "floor": 110.0},
+        full_cal,
+    )
+    assert capped_tier == "B"
+    assert capped_prov is False
+
+    # Missing single input (speed=None) on full_cal -> provisional=True.
+    miss_tier, miss_prov = score_fast_grunt(
+        {"blended_price": 0.10, "tok_per_sec": None, "floor": 150.0},
+        full_cal,
+    )
+    assert miss_tier is not None
+    assert miss_prov is True
+
+
+def test_s_tier_blocks_uncertain_candidate_and_uncertain_leader():
+    # Eligible non-provisional leader: SE=4.0 -> 1.645*4.0 = 6.58, capped at 4.0 -> threshold = 152 - 4 = 148.
+    cal_valid_leader = ScopeCalibration(
+        scope="software_eng",
+        status="calibrated",
+        cutoffs={"S": 151.0, "A": 142.0, "B": 133.0},
+        leader={"c_hat": 152.0, "se": 4.0},
+    )
+
+    # Non-provisional candidate at 148.5 (>= 152 - 4.0) promotes to S.
+    assert assign_irt_tier(148.5, se=3.0, n_unsat=3, scope_cal=cal_valid_leader) == ("S", False)
+    # Non-provisional candidate at 147.5 (< 152 - 4.0, even though within 1.645*4.0=6.58) stays A (margin capped at 4.0).
+    assert assign_irt_tier(147.5, se=3.0, n_unsat=3, scope_cal=cal_valid_leader) == ("A", False)
+
+    # Provisional candidate (SE > 8.0/1.645) below top-15% cutoff never promotes to S.
+    assert assign_irt_tier(149.5, se=5.0, n_unsat=3, scope_cal=cal_valid_leader) == ("A", True)
+    # Provisional candidate (< 2 unsat) below top-15% cutoff never promotes to S.
+    assert assign_irt_tier(149.5, se=2.0, n_unsat=1, scope_cal=cal_valid_leader) == ("A", True)
+    # Provisional candidate above top-15% cutoff still gets S (marked provisional).
+    assert assign_irt_tier(151.5, se=5.0, n_unsat=1, scope_cal=cal_valid_leader) == ("S", True)
+
+    # Uncertain leader (SE = 9 -> 1.645 * 9 = 14.8 > 8.0) cannot promote a median model.
+    cal_uncertain_leader = ScopeCalibration(
+        scope="software_eng",
+        status="calibrated",
+        cutoffs={"S": 151.0, "A": 142.0, "B": 133.0},
+        leader={"c_hat": 150.0, "se": 9.0},
+    )
+    assert assign_irt_tier(140.0, se=2.0, n_unsat=5, scope_cal=cal_uncertain_leader) == ("B", False)
+    assert assign_irt_tier(149.0, se=2.0, n_unsat=5, scope_cal=cal_uncertain_leader) == ("A", False)
+
+    # Global model confidence rules: >= 4 unsat and 90% CI half-width <= 6.0 (SE <= 6.0/1.645).
+    assert assign_model_confidence(6.0 / 1.645 - 0.01, 4) == "established"
+    assert assign_model_confidence(6.0 / 1.645 + 0.05, 6) == "provisional"
+    assert assign_model_confidence(2.0, 3) == "provisional"
+    assert assign_model_confidence(None, 10) == "provisional"
+
+
+def test_effort_deltas_compare_matched_item_keys_only():
+    obs = [
+        # Matched item across medium and high
+        ObservationRecord(
+            raw_model_id="openai/gpt-5",
+            canonical_model_id="openai/gpt-5",
+            benchmark="SWE-bench Verified",
+            metric="accuracy",
+            effort="high",
+            score=0.80,
+            source="epoch-ai",
+            item_key="SWE-bench Verified|default|default|accuracy|default|none",
+            metadata={"cost_usd": 10.0, "tokens": 2000},
+        ),
+        ObservationRecord(
+            raw_model_id="openai/gpt-5",
+            canonical_model_id="openai/gpt-5",
+            benchmark="SWE-bench Verified",
+            metric="accuracy",
+            effort="medium",
+            score=0.76,
+            source="epoch-ai",
+            item_key="SWE-bench Verified|default|default|accuracy|default|none",
+            metadata={"cost_usd": 4.0, "tokens": 1000},
+        ),
+        # Unmatched item only in high (must NOT skew delta)
+        ObservationRecord(
+            raw_model_id="openai/gpt-5",
+            canonical_model_id="openai/gpt-5",
+            benchmark="FrontierMath",
+            metric="accuracy",
+            effort="high",
+            score=0.30,
+            source="epoch-ai",
+            item_key="FrontierMath|default|default|accuracy|default|none",
+            metadata={"cost_usd": 50.0, "tokens": 9000},
+        ),
+        # Unmatched item only in medium (must NOT skew delta)
+        ObservationRecord(
+            raw_model_id="openai/gpt-5",
+            canonical_model_id="openai/gpt-5",
+            benchmark="Aider Polyglot",
+            metric="percent_correct",
+            effort="medium",
+            score=0.95,
+            source="aider-polyglot",
+            item_key="Aider Polyglot|default|default|percent_correct|default|aider",
+            metadata={"cost_usd": 1.0, "tokens": 200},
+        ),
+        # Disjoint effort with zero matched items against high -> excluded
+        ObservationRecord(
+            raw_model_id="openai/gpt-5",
+            canonical_model_id="openai/gpt-5",
+            benchmark="Aider Polyglot",
+            metric="percent_correct",
+            effort="low",
+            score=0.50,
+            source="aider-polyglot",
+            item_key="Aider Polyglot|default|default|percent_correct|default|aider",
+            metadata={"cost_usd": 0.5, "tokens": 100},
+        ),
+    ]
+
+    deltas = compute_effort_deltas(obs, graded_effort="high")
+    assert set(deltas.keys()) == {"medium"}
+    med = deltas["medium"]
+    assert med["n_matched"] == 1
+    assert med["matched_items"] == ["SWE-bench Verified|default|default|accuracy|default|none"]
+    assert med["mean_score_delta"] == pytest.approx(-0.04)
+    assert med["mean_cost_delta"] == pytest.approx(-6.0)
+    assert med["mean_cost_ratio"] == pytest.approx(0.4)
+    assert med["mean_token_delta"] == pytest.approx(-1000.0)
+    assert med["mean_token_ratio"] == pytest.approx(0.5)
