@@ -175,8 +175,8 @@ def test_unconstrained_jacobian_and_day1_twin_parity():
         sl = slice(3 * b_idx, 3 * b_idx + 3)
         sigma_block[sl, sl] = sigma_theta[sl, sl]
 
-    # Reconstruct g and H_CC from persisted items at c_twin to compare joint vs block-diagonal SE.
-    from scipy.special import digamma, polygamma
+    # Reconstruct EFIM g and H_CC from persisted items at c_twin to compare joint vs block-diagonal SE.
+    from scipy.special import polygamma
 
     h_cc = 1.0 / (cal_full.sigma_prior**2)
     g_vec = np.zeros(3 * n_items, dtype=float)
@@ -190,21 +190,17 @@ def test_unconstrained_jacobian_and_day1_twin_parity():
         phi = math.exp(log_phi)
         eta = alpha * (c_twin - d_c)
         mu = _sigmoid(eta)
-        y = float(o.score)
-        logit_y = math.log(y / (1.0 - y))
         a_param, b_param = mu * phi, (1.0 - mu) * phi
-        dl_dmu = phi * (logit_y - digamma(a_param) + digamma(b_param))
-        d2l_dmu2 = -(phi**2) * (polygamma(1, a_param) + polygamma(1, b_param))
-        dl_deta = dl_dmu * mu * (1.0 - mu)
-        d2l_deta2 = d2l_dmu2 * (mu * (1.0 - mu)) ** 2 + dl_dmu * mu * (1.0 - mu) * (1.0 - 2.0 * mu)
-        d2l_dmudv = dl_dmu + phi * (-a_param * polygamma(1, a_param) + b_param * polygamma(1, b_param))
-        d2l_detadv = mu * (1.0 - mu) * d2l_dmudv
+        tri_a, tri_b = polygamma(1, a_param), polygamma(1, b_param)
+        mu1 = mu * (1.0 - mu)
+        i_ee = (phi**2) * (tri_a + tri_b) * (mu1**2)
+        i_ev = phi * mu1 * (a_param * tri_a - b_param * tri_b)
 
-        h_cc += -(alpha**2) * d2l_deta2
+        h_cc += (alpha**2) * i_ee
         idx = item_idx[k]
-        g_vec[3 * idx + 0] = -(alpha**2) * d2l_deta2
-        g_vec[3 * idx + 1] = alpha * dl_deta + alpha * eta * d2l_deta2
-        g_vec[3 * idx + 2] = alpha * d2l_detadv
+        g_vec[3 * idx + 0] = -(alpha**2) * i_ee
+        g_vec[3 * idx + 1] = alpha * eta * i_ee
+        g_vec[3 * idx + 2] = alpha * i_ev
 
     var_joint_expected = 1.0 / h_cc + (1.0 / (h_cc**2)) * float(g_vec @ sigma_theta @ g_vec)
     var_block_expected = 1.0 / h_cc + (1.0 / (h_cc**2)) * float(g_vec @ sigma_block @ g_vec)
@@ -433,12 +429,13 @@ def test_multi_effort_models_do_not_inflate_cohort_stats():
     assert cal.graded_efforts["openai/gpt-5"] == "high"
     assert len(cal.estimates) == 14  # all 14 operating points estimated
 
-    # Cohort cutoffs and leader must match ONLY the 6 graded_effort rows, never xhigh/minimal rows.
-    graded_chats = np.array([cal.estimates[f"{cid}|{eff}"]["c_hat"] for cid, eff in graded_six.items()])
+    # Cohort cutoffs and leader must match ONLY the 10 graded_effort rows under tight-frontier rules.
+    graded_chats = np.sort(np.array([cal.estimates[f"{cid}|{eff}"]["c_hat"] for cid, eff in graded_six.items()]))
     assert cal.cutoffs is not None
-    assert cal.cutoffs["S"] == pytest.approx(float(np.percentile(graded_chats, 85)))
-    assert cal.cutoffs["A"] == pytest.approx(float(np.percentile(graded_chats, 60)))
-    assert cal.cutoffs["B"] == pytest.approx(float(np.percentile(graded_chats, 25)))
+    expected_s = max(float(np.percentile(graded_chats, 90)), float(graded_chats[-2]) - 4.0)
+    assert cal.cutoffs["S"] == pytest.approx(expected_s)
+    assert cal.cutoffs["A"] == pytest.approx(float(np.percentile(graded_chats, 65)))
+    assert cal.cutoffs["B"] == pytest.approx(float(np.percentile(graded_chats, 30)))
     assert float(np.std(graded_chats, ddof=0)) == pytest.approx(10.0, abs=1e-5)
     assert float(np.mean(graded_chats)) == pytest.approx(140.0, abs=1e-5)
 
@@ -448,3 +445,66 @@ def test_multi_effort_models_do_not_inflate_cohort_stats():
     assert xhigh_c > high_c
     assert cal.leader is not None
     assert cal.leader["c_hat"] == pytest.approx(high_c)
+
+
+def test_independent_benchmarks_filter_stale_items_and_vendor_self_reports():
+    # 6 active models evaluated on 2 shared independent benchmarks + 1 stale 0-active benchmark +
+    # 1 cherry-picked vendor self-report where a weak model claims 0.99.
+    active = {f"vendor/new-{i}": -1.0 + 0.45 * i for i in range(6)}
+    old = {f"vendor/old-{i}": -1.2 + 0.3 * i for i in range(4)}
+    all_z = {**active, **old}
+    items = [("Indep-A", -0.2, 1.4, 30.0), ("Indep-B", 0.3, 1.5, 30.0)]
+    obs = _make_synthetic_panel({(cid, "max"): z for cid, z in all_z.items()}, items, seed=71)
+
+    # Stale item evaluated only on old models (0 active models) must be dropped automatically.
+    for cid, z in old.items():
+        obs.append(
+            ObservationRecord(
+                raw_model_id=cid,
+                canonical_model_id=cid,
+                benchmark="Legacy-2024",
+                metric="accuracy",
+                effort="max",
+                score=0.95,
+                source="epoch-ai",
+                item_key="Legacy-2024|default|default|accuracy|default|none",
+            )
+        )
+
+    # Cherry-picked vendor self-report from models-dev must not contaminate an independent scope.
+    for cid in all_z:
+        obs.append(
+            ObservationRecord(
+                raw_model_id=cid,
+                canonical_model_id=cid,
+                benchmark="SelfReport-Bench",
+                metric="accuracy",
+                effort="max",
+                score=0.99 if cid == "vendor/old-0" else 0.20,
+                source="models-dev",
+                is_vendor_self_report=True,
+                item_key="SelfReport-Bench|default|default|accuracy|default|none",
+            )
+        )
+
+    # Nearest-effort fallback: top active model evaluated at "high" on Indep-B while graded at "max".
+    obs = [
+        o.model_copy(update={"effort": "high"})
+        if o.canonical_model_id == "vendor/new-5" and o.benchmark == "Indep-B"
+        else o
+        for o in obs
+    ]
+
+    cal = fit_scope(
+        "software_eng",
+        obs,
+        {cid: "max" for cid in all_z},
+        set(active.keys()),
+        anchors=None,
+    )
+    assert cal.status == "calibrated"
+    assert "Legacy-2024|default|default|accuracy|default|none" not in cal.items
+    assert "SelfReport-Bench|default|default|accuracy|default|none" not in cal.items
+    # vendor/new-5 must still top vendor/old-0 despite the self-report and adjacent-effort eval.
+    assert cal.estimates["vendor/new-5|max"]["c_hat"] > cal.estimates["vendor/old-0|max"]["c_hat"]
+    assert cal.estimates["vendor/new-5|max"]["n_unsaturated"] == 2

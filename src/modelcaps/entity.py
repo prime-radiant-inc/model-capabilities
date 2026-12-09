@@ -171,10 +171,31 @@ class EntityResolver:
         if direct is not None:
             return direct
 
+        candidates = [cleaned]
         for pattern in (_EFFORT_PAREN_RE, _EFFORT_SUFFIX_RE):
             stripped = pattern.sub("", cleaned).strip()
-            if stripped and stripped != cleaned:
+            if stripped and stripped not in candidates:
                 hit = self._lookup_direct(stripped)
+                if hit is not None:
+                    return hit
+                candidates.append(stripped)
+
+        # Generic prefix / preview fallbacks for leaderboards that omit vendor family names
+        # (e.g. "Opus 5.5" -> "claude opus 5.5", "Gemini 3.1 Pro" -> "gemini 3.1 pro preview").
+        for cand in candidates:
+            if "/" in cand:
+                continue
+            low = cand.lower()
+            fallbacks: list[str] = []
+            if not low.startswith("claude "):
+                fallbacks.append(f"claude {cand}")
+            if not low.startswith("gemini "):
+                fallbacks.append(f"gemini {cand}")
+            if not low.endswith("preview"):
+                fallbacks.append(f"{cand} preview")
+                fallbacks.append(f"{cand}-preview")
+            for fb in fallbacks:
+                hit = self._lookup_direct(fb)
                 if hit is not None:
                     return hit
         return None
@@ -207,14 +228,23 @@ def resolve_graded_effort(
     openrouter_default: str | None,
     curated_defaults: dict[str, str],
 ) -> str:
-    """Select a single graded_effort per canonical model according to Spec §5.3."""
-    benches_by_effort: dict[str, set[str]] = {}
+    """Select one graded_effort per model based on modal benchmarked effort (ties prefer default/higher)."""
+    indep_by_effort: dict[str, set[str]] = {}
+    all_by_effort: dict[str, set[str]] = {}
     for obs in observations:
         obs_id = obs.canonical_model_id if obs.canonical_model_id is not None else obs.raw_model_id
         if obs_id != canonical_id:
             continue
         eff = (obs.effort or "default").strip().lower() or "default"
-        benches_by_effort.setdefault(eff, set()).add(obs.benchmark)
+        all_by_effort.setdefault(eff, set()).add(obs.benchmark)
+        if obs.source != "models-dev" and not obs.is_vendor_self_report:
+            indep_by_effort.setdefault(eff, set()).add(obs.benchmark)
+
+    explicit_indep = {e: bs for e, bs in indep_by_effort.items() if e in _EFFORT_ORDER}
+    explicit_all = {e: bs for e, bs in all_by_effort.items() if e in _EFFORT_ORDER}
+    pool = explicit_indep or explicit_all
+    if not pool:
+        return "default"
 
     preferred: str | None = None
     if openrouter_default and openrouter_default.strip().lower() in _EFFORT_ORDER:
@@ -222,17 +252,17 @@ def resolve_graded_effort(
     elif canonical_id in curated_defaults and curated_defaults[canonical_id].strip().lower() in _EFFORT_ORDER:
         preferred = curated_defaults[canonical_id].strip().lower()
 
-    if preferred in _EFFORT_ORDER and len(benches_by_effort.get(preferred, ())) >= 2:
-        return preferred
-    if len(benches_by_effort.get("high", ())) >= 2:
-        return "high"
-    if len(benches_by_effort.get("medium", ())) >= 2:
-        return "medium"
-
-    explicit = [eff for eff in benches_by_effort if eff in _EFFORT_ORDER]
-    if explicit:
-        return max(explicit, key=lambda eff: _EFFORT_ORDER[eff])
-    return "default"
+    # Pick the explicit effort with the broadest benchmark coverage so multi-effort frontier
+    # models are not graded on a 2-benchmark subset while dropping 8+ independent suites.
+    # Tie-break: preferred default, then higher reasoning effort.
+    return max(
+        pool.keys(),
+        key=lambda eff: (
+            len(pool[eff]),
+            1 if eff == preferred else 0,
+            _EFFORT_ORDER[eff],
+        ),
+    )
 
 
 def _dedup_rank(obs: ObservationRecord) -> tuple[bool, int, bool, int]:

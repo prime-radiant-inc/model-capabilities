@@ -68,6 +68,22 @@ def test_distinct_dated_checkpoints_stay_separate():
     assert shared_name_resolver.resolve("gpt-4o") == "openai/gpt-4o"
     assert shared_name_resolver.resolve("gpt-4o-2024-08-06") == "openai/gpt-4o-2024-08-06"
 
+    # Generic family-prefix and preview fallbacks resolve short leaderboard names automatically.
+    short_name_resolver = EntityResolver(
+        canonical_models={
+            "anthropic/claude-opus-5-5": {"id": "anthropic/claude-opus-5-5", "name": "Claude Opus 5.5"},
+            "anthropic/claude-fable-5-2": {"id": "anthropic/claude-fable-5-2", "name": "Claude Fable 5.2"},
+            "google/gemini-3.1-pro-preview": {
+                "id": "google/gemini-3.1-pro-preview",
+                "name": "Gemini 3.1 Pro Preview",
+            },
+        },
+        aliases={},
+    )
+    assert short_name_resolver.resolve("Opus 5.5") == "anthropic/claude-opus-5-5"
+    assert short_name_resolver.resolve("Fable 5.2 (max)") == "anthropic/claude-fable-5-2"
+    assert short_name_resolver.resolve("Gemini 3.1 Pro") == "google/gemini-3.1-pro-preview"
+
 
 def test_virtual_item_key_separates_subsets_and_harnesses():
     fm_t13 = ObservationRecord(
@@ -347,6 +363,18 @@ def test_resolve_graded_effort_precedence():
         mk("MMLU-Pro", "default", "meta/llama-4"),
     ]
     assert resolve_graded_effort("meta/llama-4", obs_unlabeled, None, curated_defaults) == "default"
+
+    # (5) Broader benchmark coverage beats a 2-benchmark default effort so frontier models do not drop suites.
+    obs_modal = [
+        mk("ARC-AGI-1", "medium", "openai/gpt-6.2-astra"),
+        mk("ARC-AGI-2", "medium", "openai/gpt-6.2-astra"),
+        mk("FrontierMath", "max", "openai/gpt-6.2-astra"),
+        mk("GPQA Diamond", "max", "openai/gpt-6.2-astra"),
+        mk("APEX-Agents", "max", "openai/gpt-6.2-astra"),
+        mk("Terminal-Bench", "max", "openai/gpt-6.2-astra"),
+        mk("SimpleQA-Verified", "max", "openai/gpt-6.2-astra"),
+    ]
+    assert resolve_graded_effort("openai/gpt-6.2-astra", obs_modal, "medium", curated_defaults) == "max"
 
 
 def test_dedup_prefers_independent_over_vendor_self_report():

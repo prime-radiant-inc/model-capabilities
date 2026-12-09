@@ -13,11 +13,12 @@ This rubric governs qualitative card synthesis (`skills/synthesize-card/SKILL.md
    - **Phase 3 (`card.json`)** owns `verbosity`, `ergonomics`, `calibration`, `recommended_efforts`, `effort_notes`, `summary`, and optional `S | A | B | C` tiers **strictly for unbenchmarked** Layer A (excluding `fast_grunt`) and Layer B axes.
    - Every key assigned in `card.json` `domains` or `execution` MUST appear identically in `card.json` `qualitative_domains` (`CardFile` forbids `fast_grunt` in `domains`).
    - `provisional_domains` and `qualitative_domains` are strictly disjoint in published `capabilities.json`; if Phase 2 later gains a benchmark for an axis in `qualitative_domains`, Phase 4 (`compiler.py`) deterministically overrides the tier and strips that key from compiled `qualitative_domains`.
-4. **Tier semantics on reporting scale `(140, 10)`:**
-   - `S`: Top ~15% of active 18-month frontier cohort (or within eligible leader CI margin on calibrated IRT scopes). Clear best-in-class reliability.
-   - `A`: 60th-85th percentile; strong production capability with minor caveats.
-   - `B`: 25th-60th percentile; capable on routine tasks, noticeable gaps on hard edge cases.
-   - `C`: Bottom 25%; unsuitable as a primary choice for demanding work in this axis.
+4. **Tier semantics on reporting scale `(140, 10)` (rolling 6-month active cohort):**
+   - `S`: Top ~10% of the rolling 6-month (180-day) active cohort AND within 4.0 reporting points (`0.4 SD`) of the robust scope frontier ceiling. Best-in-class current frontier reliability.
+   - `A`: 65th-90th percentile of the rolling 6-month cohort; strong production capability with minor caveats or slightly behind the current frontier ceiling.
+   - `B`: 30th-65th percentile; capable on routine tasks, noticeable gaps on hard edge cases.
+   - `C`: Bottom 30% of the rolling 6-month cohort; unsuitable as a primary choice for demanding work in this axis.
+   - IRT scopes calibrate strictly on independent third-party benchmark suites (`epoch-ai`, `terminal-bench`, `openrouter` DesignArena) once at least 5 active models have independent coverage. Cherry-picked vendor self-reports, single-model items, and retired benchmarks with too few active-cohort models are excluded automatically during daily rolling recalibration.
 
 ---
 

@@ -180,26 +180,41 @@
   }
 
   function computeFrontierScore(entry) {
-    let score = 0;
-    const prov = new Set(entry.provisional_domains || []);
     const qual = new Set(entry.qualitative_domains || []);
-    const weights = { S: 4.0, A: 2.4, B: 1.0, C: 0.0 };
+    const weights = { S: 4.0, A: 2.5, B: 1.0, C: 0.0 };
+    let sum = 0;
+    let count = 0;
+    let sCount = 0;
+    let aCount = 0;
 
     for (const [key, tier] of Object.entries(entry.domains || {})) {
       if (key === "fast_grunt") continue;
-      let w = weights[tier] || 0;
-      if (prov.has(key) || qual.has(key)) w *= 0.88;
-      score += w;
+      let w = weights[tier] ?? 0;
+      if (qual.has(key)) w *= 0.92;
+      sum += w;
+      count += 1;
+      if (tier === "S") sCount += 1;
+      else if (tier === "A") aCount += 1;
     }
     for (const [key, tier] of Object.entries(entry.execution || {})) {
-      let w = (weights[tier] || 0) * 1.05;
-      if (prov.has(key) || qual.has(key)) w *= 0.88;
-      score += w;
+      let w = weights[tier] ?? 0;
+      if (qual.has(key)) w *= 0.92;
+      sum += w;
+      count += 1;
+      if (tier === "S") sCount += 1;
+      else if (tier === "A") aCount += 1;
     }
-    if (entry.summary) score += 6.0;
-    if (entry.confidence === "established") score += 2.0;
-    if (entry.domains && entry.domains.fast_grunt === "S") score += 0.4;
-    return score;
+
+    if (count === 0) {
+      const fg = entry.domains && entry.domains.fast_grunt;
+      return fg ? 0.1 * (weights[fg] ?? 0) : 0;
+    }
+
+    // Shrink mean tier quality slightly toward neutral (1.2) with pseudo-count k=3 so a single
+    // isolated domain does not beat a broad S/A flagship, and reward S/A breadth without favoring
+    // older models for accumulating historical B/C rows or hand-authored cards.
+    const shrunkMean = (sum + 3.0 * 1.2) / (count + 3.0);
+    return shrunkMean + 0.22 * sCount + 0.05 * aCount;
   }
 
   function normalizeModels(doc) {
@@ -1065,7 +1080,7 @@
       el("h2", { text: "Tiers, confidence, and grading principles" }),
       el("p", {
         class: "rubric-prose",
-        text: "Capabilities are projected onto discrete S, A, B, and C tiers on a reporting scale of (140, 10) relative to the active 18-month frontier cohort. Each model carries an overall confidence status (established or provisional) plus cell markers when an individual axis has thin benchmark evidence (*) or comes from cross-family qualitative synthesis (~).",
+        text: "Capabilities are projected onto discrete S, A, B, and C tiers on a reporting scale of (140, 10) calibrated against the rolling 6-month (180-day) active model cohort. Each model carries an overall confidence status (established or provisional) plus cell markers when an individual axis has thin benchmark evidence (*) or comes from cross-family qualitative synthesis (~).",
       }),
       el(
         "div",

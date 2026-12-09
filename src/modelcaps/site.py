@@ -82,48 +82,48 @@ _VERBOSITY_DESCRIPTIONS: dict[str, str] = {
 _TIER_META: tuple[dict[str, str], ...] = (
     {
         "tier": "S",
-        "band": "Top ~15%",
-        "summary": "Active 18-month frontier leaders (or within the eligible leader CI margin on calibrated IRT scopes). Best-in-class reliability.",
+        "band": "Top ~10% frontier",
+        "summary": "Clears the 90th percentile of the rolling 6-month active cohort and stays within 4.0 points (0.4 SD) of the robust scope frontier ceiling. Best-in-class current reliability.",
     },
     {
         "tier": "A",
-        "band": "60th to 85th pct",
-        "summary": "Strong production capability with minor caveats or narrower edge-case coverage.",
+        "band": "65th to 90th pct",
+        "summary": "Strong production contender in the current 6-month cohort, with minor caveats or a clear gap below the tight S frontier ceiling.",
     },
     {
         "tier": "B",
-        "band": "25th to 60th pct",
+        "band": "30th to 65th pct",
         "summary": "Capable on routine tasks, with noticeable gaps on demanding multi-step edge cases.",
     },
     {
         "tier": "C",
-        "band": "Bottom 25%",
+        "band": "Bottom 30%",
         "summary": "Unsuitable as a primary pick for demanding work on this axis (also the cap for fast_grunt when cost is $$$$ or speed is slow).",
     },
 )
 
 _PRINCIPLES: tuple[dict[str, str], ...] = (
     {
-        "title": "Derived-only public output",
-        "body": "Published capabilities contain discrete tiers, effort guidance, behavioral tags, and short summaries. Raw third-party score tables and verbatim excerpts stay local and never ship in git or capabilities.json.",
+        "title": "Rolling 6-month frontier curve",
+        "body": "Cutoffs calibrate daily against models released within the trailing 180 days. Older models stay scored on the same scale and naturally drop from S to A, B, or C as newer generations advance the frontier.",
     },
     {
-        "title": "Non-fabrication rule",
-        "body": "When evidence for a domain, execution axis, trait, or effort claim is missing, ambiguous, or contradictory, the field is omitted. The pipeline never guesses a tier to fill an empty cell.",
+        "title": "Independent benchmarks only for IRT",
+        "body": "IRT scopes calibrate strictly on independent third-party benchmark suites (Epoch AI, Terminal-Bench, OpenRouter DesignArena) with at least 5 active models. Cherry-picked vendor self-reports are excluded, and single-model or retired items age out automatically.",
     },
     {
         "title": "Benchmark ranker vs qualitative cards",
-        "body": "Phase 2 (Bayesian Beta-IRT ranker + frozen-CDF fast_grunt) owns every benchmark-backed Layer A/B tier, cost_tier, and speed. Phase 3 qualitative cards add summaries, effort sweet spots, Layer C traits, and qualitative tiers strictly for unbenchmarked axes. When a benchmark later arrives for a qualitative axis, Phase 2 automatically supersedes it.",
+        "body": "Phase 2 (Expected Fisher Beta-IRT ranker + frozen-CDF fast_grunt) owns every benchmark-backed Layer A/B tier, cost_tier, and speed. Phase 3 qualitative cards add summaries, effort sweet spots, Layer C traits, and qualitative tiers strictly for unbenchmarked axes.",
     },
     {
-        "title": "Cross-family validation",
-        "body": "Every qualitative frontier card is validated by a model from a different vendor family (defined in rubric/vendor_families.yaml) and checked against SHA-256 hashes of the card, provenance, and Phase 2 rank projection.",
+        "title": "Derived-only output and cross-family validation",
+        "body": "Published capabilities ship discrete tiers, effort guidance, behavioral tags, and short summaries without raw third-party score dumps. Every qualitative card is validated by a model from a different vendor family and checked by SHA-256 digests.",
     },
 )
 
 _EFFORT_GUIDANCE: tuple[str, ...] = (
-    "Every row grades a model at one practical default frontier effort (graded_effort), avoiding apples-to-oranges comparisons across effort settings.",
-    "recommended_efforts specifies a default effort plus domain-specific overrides when stepping up (for example to high or xhigh on architecture, science_math, or tough terminal tasks) pays off.",
+    "Every row grades a model at its modal independent benchmarked effort (graded_effort), with nearest-effort fallback for suites evaluated at an adjacent setting so frontier models keep full benchmark coverage.",
+    "recommended_efforts specifies a practical default effort plus domain-specific overrides when stepping up (for example to high or xhigh on architecture, science_math, or tough terminal tasks) pays off.",
     "effort_notes highlights cost-quality sweet spots and inverse-scaling traps where max or xhigh adds latency or over-engineering without meaningful quality gains.",
 )
 

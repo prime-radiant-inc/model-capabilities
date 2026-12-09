@@ -1,0 +1,124 @@
+name: Daily Capabilities Refresh
+
+on:
+  schedule:
+    # Run daily at 06:17 UTC to pick up newly released models and fresh benchmark feeds.
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+    inputs:
+      accept_drift:
+        description: "Allow >10% established drift during manual recalibration"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: daily-capabilities-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh-and-validate:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.check_changes.outputs.changed }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --frozen || uv sync
+
+      - name: Save baseline capabilities artifact
+        run: cp dist/capabilities.json /tmp/baseline-capabilities.json
+
+      - name: Fetch upstream catalogs and benchmark feeds
+        run: uv run modelcaps fetch
+
+      - name: Normalize observations
+        run: uv run modelcaps normalize
+
+      - name: Recalibrate rolling 6-month frontier rankings
+        run: uv run modelcaps rank --recalibrate
+
+      - name: Compile capabilities artifact and static web site
+        run: uv run modelcaps compile
+
+      - name: Validate compiled artifact, cards, and drift guard
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.accept_drift }}" = "true" ]; then
+            uv run modelcaps validate --baseline /tmp/baseline-capabilities.json --accept-drift
+          else
+            uv run modelcaps validate --baseline /tmp/baseline-capabilities.json
+          fi
+
+      - name: Check for semantic changes
+        id: check_changes
+        shell: bash
+        run: |
+          uv run python - <<'PY' > /tmp/change_flag.txt
+          import json
+          from pathlib import Path
+
+          old = json.loads(Path("/tmp/baseline-capabilities.json").read_text(encoding="utf-8"))
+          new = json.loads(Path("dist/capabilities.json").read_text(encoding="utf-8"))
+
+          def strip_volatile(doc):
+              return {
+                  "schema_version": doc.get("schema_version"),
+                  "taxonomy_version": doc.get("taxonomy_version"),
+                  "aliases": doc.get("aliases"),
+                  "models": doc.get("models"),
+              }
+
+          changed = strip_volatile(old) != strip_volatile(new)
+          print("true" if changed else "false")
+          PY
+          CHANGED="$(cat /tmp/change_flag.txt)"
+          echo "changed=${CHANGED}" >> "$GITHUB_OUTPUT"
+          echo "Semantic capabilities change detected: ${CHANGED}"
+
+      - name: Commit and push updated calibration state and dist artifacts
+        if: steps.check_changes.outputs.changed == 'true'
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/calibration_state.json.gz dist/capabilities.json dist/index.html dist/styles.css dist/app.js
+          if git diff --cached --quiet; then
+            echo "No staged changes to commit."
+            exit 0
+          fi
+          DATE_UTC="$(date -u +%Y-%m-%d)"
+          git commit -m "chore(data): daily capabilities refresh (${DATE_UTC})"
+          git push origin HEAD:main
+
+      - name: Upload compiled artifact for Pages
+        if: steps.check_changes.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy-pages:
+    if: needs.refresh-and-validate.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+    needs: refresh-and-validate
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

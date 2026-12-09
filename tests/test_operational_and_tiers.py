@@ -141,36 +141,35 @@ def test_fast_grunt_frozen_cdf_handles_null_speed_axis_and_omits_both_unknown():
     assert miss_prov is True
 
 
-def test_s_tier_blocks_uncertain_candidate_and_uncertain_leader():
-    # Eligible non-provisional leader: SE=4.0 -> 1.645*4.0 = 6.58, capped at 4.0 -> threshold = 152 - 4 = 148.
-    cal_valid_leader = ScopeCalibration(
+def test_s_tier_enforces_tight_frontier_cutoff_without_below_cutoff_promotion():
+    cal = ScopeCalibration(
         scope="software_eng",
         status="calibrated",
-        cutoffs={"S": 151.0, "A": 142.0, "B": 133.0},
-        leader={"c_hat": 152.0, "se": 4.0},
+        cutoffs={"S": 151.0, "A": 144.0, "B": 135.0},
+        leader={"c_hat": 152.0, "se": 3.0},
     )
 
-    # Non-provisional candidate at 148.5 (>= 152 - 4.0) promotes to S.
-    assert assign_irt_tier(148.5, se=3.0, n_unsat=3, scope_cal=cal_valid_leader) == ("S", False)
-    # Non-provisional candidate at 147.5 (< 152 - 4.0, even though within 1.645*4.0=6.58) stays A (margin capped at 4.0).
-    assert assign_irt_tier(147.5, se=3.0, n_unsat=3, scope_cal=cal_valid_leader) == ("A", False)
+    # Strictly enforces S cutoff: models below cutoffs["S"] stay in A even if established and close to leader.
+    assert assign_irt_tier(151.0, se=2.5, n_unsat=3, scope_cal=cal) == ("S", False)
+    assert assign_irt_tier(150.9, se=2.5, n_unsat=3, scope_cal=cal) == ("A", False)
+    assert assign_irt_tier(144.0, se=2.5, n_unsat=3, scope_cal=cal) == ("A", False)
+    assert assign_irt_tier(135.0, se=2.5, n_unsat=3, scope_cal=cal) == ("B", False)
+    assert assign_irt_tier(134.9, se=2.5, n_unsat=3, scope_cal=cal) == ("C", False)
 
-    # Provisional candidate (SE > 8.0/1.645) below top-15% cutoff never promotes to S.
-    assert assign_irt_tier(149.5, se=5.0, n_unsat=3, scope_cal=cal_valid_leader) == ("A", True)
-    # Provisional candidate (< 2 unsat) below top-15% cutoff never promotes to S.
-    assert assign_irt_tier(149.5, se=2.0, n_unsat=1, scope_cal=cal_valid_leader) == ("A", True)
-    # Provisional candidate above top-15% cutoff still gets S (marked provisional).
-    assert assign_irt_tier(151.5, se=5.0, n_unsat=1, scope_cal=cal_valid_leader) == ("S", True)
+    # Thin evidence above S cutoff still gets S but is flagged provisional.
+    assert assign_irt_tier(151.5, se=5.0, n_unsat=1, scope_cal=cal) == ("S", True)
+    assert assign_irt_tier(149.5, se=5.0, n_unsat=3, scope_cal=cal) == ("A", True)
+    assert assign_irt_tier(149.5, se=2.0, n_unsat=1, scope_cal=cal) == ("A", True)
 
-    # Uncertain leader (SE = 9 -> 1.645 * 9 = 14.8 > 8.0) cannot promote a median model.
-    cal_uncertain_leader = ScopeCalibration(
-        scope="software_eng",
+    # Even if leader sits below cutoffs["S"] in a legacy calibration state, below-cutoff rows stay A/B.
+    cal_below_cutoff_leader = ScopeCalibration(
+        scope="architecture",
         status="calibrated",
-        cutoffs={"S": 151.0, "A": 142.0, "B": 133.0},
-        leader={"c_hat": 150.0, "se": 9.0},
+        cutoffs={"S": 150.0, "A": 144.0, "B": 135.0},
+        leader={"c_hat": 144.1, "se": 3.0},
     )
-    assert assign_irt_tier(140.0, se=2.0, n_unsat=5, scope_cal=cal_uncertain_leader) == ("B", False)
-    assert assign_irt_tier(149.0, se=2.0, n_unsat=5, scope_cal=cal_uncertain_leader) == ("A", False)
+    assert assign_irt_tier(143.5, se=2.0, n_unsat=5, scope_cal=cal_below_cutoff_leader) == ("B", False)
+    assert assign_irt_tier(144.1, se=2.0, n_unsat=5, scope_cal=cal_below_cutoff_leader) == ("A", False)
 
     # Global model confidence rules: >= 4 unsat and 90% CI half-width <= 6.0 (SE <= 6.0/1.645).
     assert assign_model_confidence(6.0 / 1.645 - 0.01, 4) == "established"

@@ -22,8 +22,19 @@ _Y_LO, _Y_HI = 0.001, 0.999
 _UNSAT_LO, _UNSAT_HI = 0.05, 0.95
 _MU_EPS = 1e-12
 _LOG_PHI_MEAN = math.log(20.0)
-_D_VAR, _U_VAR, _V_VAR = 9.0, 0.75**2, 1.0
+_LOG_PHI_MAX = math.log(100.0)
+_D_VAR, _U_VAR, _V_VAR = 9.0, 0.35**2, 1.0
 _MIN_ACTIVE_UNANCHORED = 5
+_FRONTIER_S_MARGIN = 4.0
+_EFFORT_RANK: dict[str, int] = {
+    "none": 0,
+    "minimal": 1,
+    "low": 2,
+    "medium": 3,
+    "high": 4,
+    "xhigh": 5,
+    "max": 6,
+}
 
 
 @dataclass(frozen=True)
@@ -72,9 +83,14 @@ def _obs_to_y(
     return None
 
 
-def _beta_ll_derivs(
+def _beta_ll_efim(
     y: np.ndarray, logit_y: np.ndarray, z: np.ndarray, d: np.ndarray, u: np.ndarray, v: np.ndarray
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Compute Beta-IRT log-likelihood, score gradients, and Expected Fisher Information entries.
+
+    Using Expected Fisher Information (EFIM) guarantees a positive-definite Laplace precision
+    matrix everywhere in parameter space, eliminating indefinite-Hessian covariance explosions.
+    """
     alpha, phi = np.exp(u), np.exp(v)
     eta = alpha * (z - d)
     mu = np.clip(expit(eta), _MU_EPS, 1.0 - _MU_EPS)
@@ -86,14 +102,15 @@ def _beta_ll_derivs(
     tri_a, tri_b, tri_phi = polygamma(1, a), polygamma(1, b), polygamma(1, phi)
     mu_1mmu = mu * (1.0 - mu)
     dl_dmu = phi * (logit_y - dig_a + dig_b)
-    d2l_dmu2 = -(phi**2) * (tri_a + tri_b)
 
     g_eta = dl_dmu * mu_1mmu
-    h_eta_eta = d2l_dmu2 * (mu_1mmu**2) + dl_dmu * mu_1mmu * (1.0 - 2.0 * mu)
     g_v = phi * (dig_phi - mu * dig_a - (1.0 - mu) * dig_b + mu * log_y + (1.0 - mu) * log_1my)
-    h_eta_v = mu_1mmu * (dl_dmu + phi * (-a * tri_a + b * tri_b))
-    h_vv = g_v + (phi**2) * (tri_phi - (mu**2) * tri_a - ((1.0 - mu) ** 2) * tri_b)
-    return ll, alpha, eta, g_eta, g_v, h_eta_eta, h_eta_v, h_vv
+
+    # Expected Fisher Information for (eta, v): strictly positive-definite for all (mu, phi).
+    i_eta_eta = (phi**2) * (tri_a + tri_b) * (mu_1mmu**2)
+    i_eta_v = phi * mu_1mmu * (a * tri_a - b * tri_b)
+    i_vv = np.maximum(1e-12, (phi**2) * ((mu**2) * tri_a + ((1.0 - mu) ** 2) * tri_b - tri_phi))
+    return ll, alpha, eta, g_eta, g_v, i_eta_eta, i_eta_v, i_vv
 
 
 def _extract_components(edges: list[_PreparedObs]) -> list[tuple[set[tuple[str, str]], set[str]]]:
@@ -192,24 +209,37 @@ def _slot_in_se(
     d_arr = np.array([items[k]["d"] for k, _ in obs_pairs], dtype=float)
     u_arr = np.array([items[k]["log_alpha"] for k, _ in obs_pairs], dtype=float)
     v_arr = np.array([items[k]["log_phi"] for k, _ in obs_pairs], dtype=float)
-    _, alpha, eta, g_eta, _, h_eta_eta, h_eta_v, _ = _beta_ll_derivs(
+    _, alpha, eta, _, _, i_ee, i_ev, _ = _beta_ll_efim(
         y_arr, np.log(y_arr / (1.0 - y_arr)), np.full(len(obs_pairs), c_hat), d_arr, u_arr, v_arr
     )
 
-    h_cc = 1.0 / (sigma_prior**2) + float(np.sum(-(alpha**2) * h_eta_eta))
+    h_cc = 1.0 / (sigma_prior**2) + float(np.sum((alpha**2) * i_ee))
     if not math.isfinite(h_cc) or h_cc <= 1e-8:
         logger.warning("Non-positive slot-in H_CC=%.3e; clamping with prior floor", h_cc)
         h_cc = max(1e-6, 1.0 / (sigma_prior**2))
 
+    # Cross-information g = -E[d^2 ll / (dc dtheta)] = [alpha^2 I_ee, -alpha eta I_ee, -alpha I_ev]
+    # (signs cancel in quadratic form g^T Sigma_theta g, keeping exact alignment with joint H_zt)
     g_vec = np.zeros(3 * len(item_order), dtype=float)
     for pos, (k, _) in enumerate(obs_pairs):
         b = 3 * item_idx[k]
-        g_vec[b + 0] += -(alpha[pos] ** 2) * h_eta_eta[pos]
-        g_vec[b + 1] += alpha[pos] * g_eta[pos] + alpha[pos] * eta[pos] * h_eta_eta[pos]
-        g_vec[b + 2] += alpha[pos] * h_eta_v[pos]
+        g_vec[b + 0] += -(alpha[pos] ** 2) * i_ee[pos]
+        g_vec[b + 1] += alpha[pos] * eta[pos] * i_ee[pos]
+        g_vec[b + 2] += alpha[pos] * i_ev[pos]
 
     lt_g = l_theta.T @ g_vec if l_theta.size else np.zeros(0, dtype=float)
     return math.sqrt(max(1e-12, (1.0 / h_cc) + (1.0 / (h_cc**2)) * float(np.dot(lt_g, lt_g))))
+
+
+def _effort_match_rank(obs_effort: str, target_effort: str) -> tuple[int, int, int]:
+    """Rank candidate observations for a model's target operating effort (lower is better)."""
+    if obs_effort == target_effort:
+        return (0, 0, 0)
+    if obs_effort == "default":
+        return (1, 0, 0)
+    if target_effort in _EFFORT_RANK and obs_effort in _EFFORT_RANK:
+        return (2, abs(_EFFORT_RANK[obs_effort] - _EFFORT_RANK[target_effort]), -_EFFORT_RANK[obs_effort])
+    return (3, 0, 0)
 
 
 def fit_scope(
@@ -227,10 +257,31 @@ def fit_scope(
         else {}
     )
 
+    # Calibrate strictly on independent third-party benchmarks (excluding vendor self-reports
+    # and models-dev blog mirrors) so cherry-picked self-reported numbers cannot crown S tiers
+    # or fabricate noisy thin scopes missing current frontier models.
+    indep_obs = [
+        o for o in observations if o.source != "models-dev" and not o.is_vendor_self_report
+    ]
+    indep_active = {
+        cid
+        for o in indep_obs
+        if (cid := (o.canonical_model_id or o.raw_model_id).strip()) in active_models
+    }
+    if len(indep_active) < _MIN_ACTIVE_UNANCHORED and not anchor_map:
+        return ScopeCalibration(scope=scope, status="uncalibrated", anchored=False)
+    filtered_obs = indep_obs
+    used_indep = True
+
+    # Keep all explicit operating points (for multi-effort delta inspection) AND ensure each model's
+    # graded_effort receives a nearest-effort fallback on items tested only at an adjacent effort.
     raw_by_key: dict[tuple[tuple[str, str], str], tuple[ObservationRecord, bool]] = {}
-    for obs in observations:
+    by_model_item: dict[tuple[str, str], list[ObservationRecord]] = {}
+    for obs in filtered_obs:
         if not (cid := (obs.canonical_model_id or obs.raw_model_id).strip()):
             continue
+        item_key = _obs_item_key(obs)
+        by_model_item.setdefault((cid, item_key), []).append(obs)
         raw_eff = (obs.effort or "default").strip().lower() or "default"
         is_exp = raw_eff != "default"
         eff = (
@@ -238,7 +289,7 @@ def fit_scope(
             if raw_eff == "default" and (cid, "default") not in anchor_map
             else raw_eff
         )
-        dedup_k = ((cid, eff), _obs_item_key(obs))
+        dedup_k = ((cid, eff), item_key)
         prev = raw_by_key.get(dedup_k)
         if prev is not None:
             if prev[1] and not is_exp:
@@ -246,6 +297,47 @@ def fit_scope(
             if prev[1] == is_exp and not prev[0].is_vendor_self_report and obs.is_vendor_self_report:
                 continue
         raw_by_key[dedup_k] = (obs, is_exp)
+
+    # Nearest-effort fallback into each model's graded_effort operating point when an item was
+    # evaluated only at an adjacent effort (e.g., high on Terminal-Bench while graded at xhigh).
+    for (cid, item_key), rows in by_model_item.items():
+        target_eff = (graded_efforts.get(cid) or "default").strip().lower() or "default"
+        if ((cid, target_eff), item_key) in raw_by_key:
+            continue
+        if (cid, target_eff) in anchor_map:
+            continue
+        best_obs = min(
+            rows,
+            key=lambda o: (
+                *_effort_match_rank((o.effort or "default").strip().lower() or "default", target_eff),
+                1 if o.is_vendor_self_report else 0,
+            ),
+        )
+        raw_by_key[((cid, target_eff), item_key)] = (best_obs, False)
+
+    # Filter out singleton items (< 2 distinct models) and stale items with too few active models
+    # so retired historical benchmarks age out automatically during unattended daily recalibrations.
+    item_models: dict[str, set[str]] = {}
+    item_active_models: dict[str, set[str]] = {}
+    for (cid, eff), item_key in raw_by_key:
+        item_models.setdefault(item_key, set()).add(cid)
+        target_eff = (graded_efforts.get(cid) or "default").strip().lower() or "default"
+        if cid in active_models and eff == target_eff:
+            item_active_models.setdefault(item_key, set()).add(cid)
+
+    min_act_per_item = 4 if used_indep else 2
+    valid_items = {
+        ik
+        for ik, mset in item_models.items()
+        if len(mset) >= 2 and len(item_active_models.get(ik, ())) >= min_act_per_item
+    }
+    if not valid_items:
+        valid_items = {
+            ik
+            for ik, mset in item_models.items()
+            if len(mset) >= 2 and len(item_active_models.get(ik, ())) >= 2
+        }
+    raw_by_key = {k: v for k, v in raw_by_key.items() if k[1] in valid_items}
 
     arena_cands: dict[str, dict[tuple[str, str], float]] = {}
     for (op_key, item_key), (obs, _) in raw_by_key.items():
@@ -259,7 +351,9 @@ def fit_scope(
             c: e for (c, ef), e in op_elos.items()
             if ef == (graded_efforts.get(c) or "default").strip().lower()
         }
-        cal = calibrate_arena_item(graded_elos if len(graded_elos) >= 2 else {f"{c}|{ef}": v for (c, ef), v in op_elos.items()})
+        cal = calibrate_arena_item(
+            graded_elos if len(graded_elos) >= 2 else {f"{c}|{ef}": v for (c, ef), v in op_elos.items()}
+        )
         if cal is None:
             omitted_arena.add(item_key)
         else:
@@ -285,7 +379,8 @@ def fit_scope(
     def _active_count(ops: set[tuple[str, str]]) -> int:
         return len({
             cid for cid, eff in ops
-            if cid in active_models and eff == ((graded_efforts.get(cid) or eff).strip().lower() if cid in graded_efforts else eff)
+            if cid in active_models
+            and eff == ((graded_efforts.get(cid) or eff).strip().lower() if cid in graded_efforts else eff)
         })
 
     anchored, selected_comp = False, None
@@ -322,7 +417,7 @@ def fit_scope(
         th = x[n_free:].reshape(n_items, 3)
         d, u, v = th[:, 0], th[:, 1], th[:, 2]
         z_obs = np.where(obs_is_free, z_f[np.maximum(obs_free_idx, 0)], obs_fixed_z)
-        ll, alpha, eta, g_eta, g_v, _, _, _ = _beta_ll_derivs(
+        ll, alpha, eta, g_eta, g_v, _, _, _ = _beta_ll_efim(
             obs_y, obs_logit_y, z_obs, d[obs_item_idx], u[obs_item_idx], v[obs_item_idx]
         )
         nll = (
@@ -343,39 +438,41 @@ def fit_scope(
 
     x0 = np.zeros(n_free + 3 * n_items, dtype=float)
     x0[n_free + 2 :: 3] = _LOG_PHI_MEAN
-    bounds = [(-15.0, 15.0)] * n_free + [(-25.0, 25.0), (-6.0, 6.0), (-5.0, 8.0)] * n_items
+    bounds = [(-10.0, 10.0)] * n_free + [(-15.0, 15.0), (-1.0, 1.0), (-2.0, _LOG_PHI_MAX)] * n_items
     opt = minimize(_obj_grad, x0, method="L-BFGS-B", jac=True, bounds=bounds, options={"ftol": 1e-9, "gtol": 1e-5, "maxiter": 500})
 
     z_free_hat = opt.x[:n_free]
     th_hat = opt.x[n_free:].reshape(n_items, 3)
     d_hat, u_hat, v_hat = th_hat[:, 0], th_hat[:, 1], th_hat[:, 2]
     z_obs = np.where(obs_is_free, z_free_hat[np.maximum(obs_free_idx, 0)], obs_fixed_z)
-    _, alpha, eta, g_eta, _, h_eta_eta, h_eta_v, h_vv = _beta_ll_derivs(
+    _, alpha, eta, _, _, i_ee, i_ev, i_vv = _beta_ll_efim(
         obs_y, obs_logit_y, z_obs, d_hat[obs_item_idx], u_hat[obs_item_idx], v_hat[obs_item_idx]
     )
 
     h_zz = np.eye(n_free, dtype=float)
     h_tt = np.diag(np.tile([1.0 / _D_VAR, 1.0 / _U_VAR, 1.0 / _V_VAR], n_items))
     h_zt = np.zeros((n_free, 3 * n_items), dtype=float)
-    a2_h = (alpha**2) * h_eta_eta
-    a_gh = alpha * g_eta + alpha * eta * h_eta_eta
-    a_hv, eta_gh, eta_hv = alpha * h_eta_v, eta * g_eta + (eta**2) * h_eta_eta, eta * h_eta_v
+    a2_i = (alpha**2) * i_ee
+    a_eta_i = alpha * eta * i_ee
+    a_iv = alpha * i_ev
+    eta2_i = (eta**2) * i_ee
+    eta_iv = eta * i_ev
     for k in range(len(comp_obs)):
         base, f_i = 3 * int(obs_item_idx[k]), int(obs_free_idx[k])
-        h_tt[base + 0, base + 0] -= a2_h[k]
-        h_tt[base + 0, base + 1] += a_gh[k]
-        h_tt[base + 1, base + 0] += a_gh[k]
-        h_tt[base + 0, base + 2] += a_hv[k]
-        h_tt[base + 2, base + 0] += a_hv[k]
-        h_tt[base + 1, base + 1] -= eta_gh[k]
-        h_tt[base + 1, base + 2] -= eta_hv[k]
-        h_tt[base + 2, base + 1] -= eta_hv[k]
-        h_tt[base + 2, base + 2] -= h_vv[k]
+        h_tt[base + 0, base + 0] += a2_i[k]
+        h_tt[base + 0, base + 1] -= a_eta_i[k]
+        h_tt[base + 1, base + 0] -= a_eta_i[k]
+        h_tt[base + 0, base + 2] -= a_iv[k]
+        h_tt[base + 2, base + 0] -= a_iv[k]
+        h_tt[base + 1, base + 1] += eta2_i[k]
+        h_tt[base + 1, base + 2] += eta_iv[k]
+        h_tt[base + 2, base + 1] += eta_iv[k]
+        h_tt[base + 2, base + 2] += i_vv[k]
         if f_i >= 0:
-            h_zz[f_i, f_i] -= a2_h[k]
-            h_zt[f_i, base + 0] += a2_h[k]
-            h_zt[f_i, base + 1] -= a_gh[k]
-            h_zt[f_i, base + 2] -= a_hv[k]
+            h_zz[f_i, f_i] += a2_i[k]
+            h_zt[f_i, base + 0] -= a2_i[k]
+            h_zt[f_i, base + 1] += a_eta_i[k]
+            h_zt[f_i, base + 2] += a_iv[k]
 
     sigma_zz, sigma_tt = _invert_with_schur_and_jitter(scope, h_zz, h_zt, h_tt)
     z_by_op = {op: float(z_free_hat[i]) for i, op in enumerate(free_ops)} | fixed_anchors
@@ -434,10 +531,23 @@ def fit_scope(
     ]
     cutoffs, leader = None, None
     if active_ests:
-        c_vals = np.array([e["c_hat"] for e in active_ests], dtype=float)
-        cutoffs = {"S": float(np.percentile(c_vals, 85)), "A": float(np.percentile(c_vals, 60)), "B": float(np.percentile(c_vals, 25))}
+        c_vals = np.sort(np.array([e["c_hat"] for e in active_ests], dtype=float))
+        # Tight frontier S bar: must clear BOTH the 90th percentile of the rolling 6-month active
+        # cohort AND sit within 4.0 reporting points (0.4 SD) of the robust frontier ceiling
+        # (2nd-highest active model when >=4 active models exist, resisting single-model noise).
+        robust_top = float(c_vals[-2]) if c_vals.size >= 4 else float(c_vals[-1])
+        s_cut = max(float(np.percentile(c_vals, 90)), robust_top - _FRONTIER_S_MARGIN)
+        cutoffs = {
+            "S": s_cut,
+            "A": float(np.percentile(c_vals, 65)),
+            "B": float(np.percentile(c_vals, 30)),
+        }
         min_u, max_hw = (4, 6.0) if scope == "global" else (2, 8.0)
-        elig = [e for e in active_ests if e["n_unsaturated"] >= min_u and 1.645 * e["se"] <= max_hw]
+        elig = [
+            e
+            for e in active_ests
+            if e["c_hat"] >= s_cut and e["n_unsaturated"] >= min_u and 1.645 * e["se"] <= max_hw
+        ]
         if elig:
             best = max(elig, key=lambda e: e["c_hat"])
             leader = {"c_hat": float(best["c_hat"]), "se": float(best["se"])}
@@ -469,14 +579,10 @@ def slot_in_model(
     non_def = {(o.effort or "default").strip().lower() or "default" for o in model_obs} - {"default"}
     allow_remap = target_eff == (graded_effort or "").strip().lower() if graded_effort is not None else len(non_def) <= 1
 
-    by_item: dict[str, tuple[float, bool]] = {}
+    by_item: dict[str, tuple[float, tuple[int, int, int, int]]] = {}
     for obs in model_obs:
         raw_eff = (obs.effort or "default").strip().lower() or "default"
-        if raw_eff == target_eff:
-            is_exp = True
-        elif raw_eff == "default" and target_eff != "default" and allow_remap:
-            is_exp = False
-        else:
+        if raw_eff != target_eff and not allow_remap:
             continue
         item_key = _obs_item_key(obs)
         if item_key not in scope_cal.items:
@@ -487,9 +593,10 @@ def slot_in_model(
             fl, ce = 0.0, 1.0
         if (y := _obs_to_y(obs, fl, ce, scope_cal.arena_items.get(item_key))) is None:
             continue
-        if (prev := by_item.get(item_key)) is not None and prev[1] and not is_exp:
+        rank = (*_effort_match_rank(raw_eff, target_eff), 1 if obs.is_vendor_self_report else 0)
+        if (prev := by_item.get(item_key)) is not None and prev[1] <= rank:
             continue
-        by_item[item_key] = (y, is_exp)
+        by_item[item_key] = (y, rank)
 
     if not by_item:
         return None
@@ -505,7 +612,7 @@ def slot_in_model(
 
     def _obj(x: np.ndarray) -> tuple[float, np.ndarray]:
         c_val = float(x[0])
-        ll, alpha, _, g_eta, _, _, _, _ = _beta_ll_derivs(y_arr, logit_y, np.full(len(obs_pairs), c_val), d_arr, u_arr, v_arr)
+        ll, alpha, _, g_eta, _, _, _, _ = _beta_ll_efim(y_arr, logit_y, np.full(len(obs_pairs), c_val), d_arr, u_arr, v_arr)
         return 0.5 * ((c_val - mu_p) ** 2) / p_var - float(np.sum(ll)), np.array([(c_val - mu_p) / p_var - float(np.sum(alpha * g_eta))], dtype=float)
 
     opt = minimize(_obj, np.array([mu_p], dtype=float), method="L-BFGS-B", jac=True, bounds=[(mu_p - 15.0 * sig_p, mu_p + 15.0 * sig_p)], options={"ftol": 1e-11, "gtol": 1e-7, "maxiter": 200})

@@ -51,7 +51,7 @@ def assign_irt_tier(
     n_unsat: int,
     scope_cal: ScopeCalibration,
 ) -> tuple[Tier, bool]:
-    """Assign (tier, is_provisional) for a calibrated IRT domain using frozen cutoffs and leader CI."""
+    """Assign (tier, is_provisional) for a calibrated IRT domain using tight-frontier cutoffs."""
     if scope_cal.status != "calibrated" or scope_cal.cutoffs is None:
         raise ValueError(f"cannot assign IRT tier for uncalibrated scope {scope_cal.scope!r}")
     if not math.isfinite(c_hat):
@@ -67,12 +67,6 @@ def assign_irt_tier(
     cutoffs = scope_cal.cutoffs
     if c_hat >= cutoffs["S"]:
         return "S", is_provisional
-
-    if not is_provisional and (leader := _eligible_leader(scope_cal)) is not None:
-        l_c, l_se = leader
-        if c_hat >= l_c - min(_Z_90 * l_se, _LEADER_MAX_MARGIN):
-            return "S", False
-
     if c_hat >= cutoffs["A"]:
         return "A", is_provisional
     if c_hat >= cutoffs["B"]:

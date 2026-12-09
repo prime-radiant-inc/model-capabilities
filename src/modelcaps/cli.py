@@ -50,10 +50,7 @@ from modelcaps.validator import validate_repo
 
 logger = logging.getLogger("modelcaps")
 
-_ANCHORS: tuple[tuple[str, str, float], tuple[str, str, float]] = (
-    ("anthropic/claude-3-5-sonnet-20241022", "default", -1.0),
-    ("openai/gpt-5", "high", 1.0),
-)
+_ACTIVE_COHORT_DAYS = 180
 _VALID_SUMMARY_SOURCES = frozenset(
     {
         "models-dev",
@@ -226,7 +223,25 @@ def cmd_normalize(root: Path) -> int:
 
     tbench_path = sources_dir / "tbench" / "leaderboard.html"
     if tbench_path.exists():
-        raw_obs.extend(parse_tbench_html(tbench_path.read_text(encoding="utf-8", errors="ignore")))
+        # Unify vendor-native CLI harnesses on tbench.ai (Codex, Claude Code, Antigravity CLI, etc.)
+        # under one cross-vendor leaderboard item per version, keeping each model's best verified rate.
+        best_tbench: dict[tuple[str, str, str], ObservationRecord] = {}
+        for tb_obs in parse_tbench_html(tbench_path.read_text(encoding="utf-8", errors="ignore")):
+            cid = resolver.resolve(tb_obs.raw_model_id)
+            if cid is None:
+                continue
+            key = (cid, tb_obs.version, tb_obs.effort)
+            unified = tb_obs.model_copy(
+                update={
+                    "canonical_model_id": cid,
+                    "harness": "tbench-leaderboard",
+                    "metadata": {**tb_obs.metadata, "agent": tb_obs.harness},
+                }
+            )
+            prev = best_tbench.get(key)
+            if prev is None or (unified.score or -1.0) > (prev.score or -1.0):
+                best_tbench[key] = unified
+        raw_obs.extend(best_tbench.values())
 
     chrome_speed: dict[str, float] = {}
     for rec in load_chrome_captures(sources_dir / "chrome"):
@@ -302,7 +317,7 @@ def cmd_rank(root: Path, recalibrate: bool) -> int:
 
     now = datetime.now(timezone.utc)
     now_str = now.strftime("%Y-%m-%dT%H:%M:%SZ")
-    cutoff_dt = now - timedelta(days=548)
+    cutoff_dt = now - timedelta(days=_ACTIVE_COHORT_DAYS)
 
     obs_by_model: dict[str, list[ObservationRecord]] = {}
     sources_by_model: dict[str, list[str]] = {}
@@ -376,7 +391,7 @@ def cmd_rank(root: Path, recalibrate: bool) -> int:
                 observations=s_obs,
                 graded_efforts=graded_efforts,
                 active_models=active_models,
-                anchors=_ANCHORS,
+                anchors=None,
                 benchmark_map=benchmark_map,
             )
 
