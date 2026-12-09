@@ -487,7 +487,7 @@ def cmd_compile(root: Path) -> int:
         out_path=out_path,
         models_dev_etag=md_etag,
     )
-    site_paths = compile_site(root / "rubric", doc, root / "dist")
+    site_paths = compile_site(root / "rubric", doc, root / "dist", cal_state=cal_state)
     size_bytes = out_path.stat().st_size
     print(
         f"compiled {len(doc.models)} models and {len(doc.aliases)} aliases "

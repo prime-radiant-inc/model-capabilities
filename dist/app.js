@@ -104,17 +104,25 @@
     visibleLimit: PAGE_SIZE,
     benchDomain: "",
     benchSearch: "",
+    frontierCat: "software_eng",
+    frontierVendor: "",
+    frontierActiveOnly: false,
+    frontierPaidOnly: false,
+    frontierShowCi: false,
   };
 
   let allModels = [];
   let aliasesByTarget = new Map();
   let axisStats = new Map();
   let rawDoc = null;
+  let frontierData = null;
 
   const dom = {
     tabModels: document.getElementById("tab-models"),
+    tabFrontiers: document.getElementById("tab-frontiers"),
     tabRubric: document.getElementById("tab-rubric"),
     viewModels: document.getElementById("view-models"),
+    viewFrontiers: document.getElementById("view-frontiers"),
     viewRubric: document.getElementById("view-rubric"),
     navModelCount: document.getElementById("nav-model-count"),
     filterSearch: document.getElementById("filter-search"),
@@ -143,6 +151,25 @@
     countScopeBench: document.getElementById("count-scope-benchmarked"),
     countScopeProf: document.getElementById("count-scope-profiled"),
     footerCompiled: document.getElementById("footer-compiled"),
+    frontierCatTabs: document.getElementById("frontier-cat-tabs"),
+    frontierCatSelect: document.getElementById("frontier-cat-select"),
+    frontierVendor: document.getElementById("frontier-vendor"),
+    frontierActiveOnly: document.getElementById("frontier-active-only"),
+    frontierPaidOnly: document.getElementById("frontier-paid-only"),
+    frontierShowCi: document.getElementById("frontier-show-ci"),
+    frontierStatus: document.getElementById("frontier-status"),
+    frontierError: document.getElementById("frontier-error"),
+    frontierStage: document.getElementById("frontier-stage"),
+    frontierTitle: document.getElementById("frontier-title"),
+    frontierScope: document.getElementById("frontier-scope"),
+    frontierPlotWrap: document.getElementById("frontier-plot-wrap"),
+    frontierSvg: document.getElementById("frontier-svg"),
+    frontierTooltip: document.getElementById("frontier-tooltip"),
+    frontierFootnote: document.getElementById("frontier-footnote"),
+    ladderCount: document.getElementById("ladder-count"),
+    frontierLadderBody: document.getElementById("frontier-ladder-body"),
+    ladderNote: document.getElementById("ladder-note"),
+    frontierMultiples: document.getElementById("frontier-multiples"),
   };
 
   function el(tag, attrs, children) {
@@ -1293,17 +1320,728 @@
     );
   }
 
+  function svgEl(tag, attrs, children) {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v === null || v === undefined || v === false) continue;
+        if (k === "text") node.textContent = String(v);
+        else node.setAttribute(k, String(v));
+      }
+    }
+    if (children) {
+      for (const child of Array.isArray(children) ? children : [children]) {
+        if (child) node.appendChild(child);
+      }
+    }
+    return node;
+  }
+
+  const TIER_DOT_COLOR = {
+    S: "#1B4FD8",
+    A: "#0F7A5B",
+    B: "#B07B18",
+    C: "#7D889B",
+  };
+
+  function formatPrice(price) {
+    if (price === 0) return "Free";
+    if (price < 0.1) return `$${price.toFixed(3)}`;
+    if (price < 1) return `$${price.toFixed(2)}`;
+    if (price < 10) return Number.isInteger(price) ? `$${price}` : `$${price.toFixed(2)}`;
+    return Number.isInteger(price) ? `$${price}` : `$${price.toFixed(1)}`;
+  }
+
+  function computeParetoPoints(points) {
+    const ordered = points
+      .slice()
+      .sort((a, b) => a.price - b.price || b.c - a.c || a.id.localeCompare(b.id));
+    const frontier = [];
+    let bestC = -Infinity;
+    for (const pt of ordered) {
+      if (pt.c > bestC) {
+        frontier.push(pt);
+        bestC = pt.c;
+      }
+    }
+    return frontier;
+  }
+
+  function filterCategoryPoints(cat) {
+    return (cat.points || []).filter((p) => {
+      if (state.frontierActiveOnly && !p.active) return false;
+      if (state.frontierPaidOnly && p.price <= 0) return false;
+      return true;
+    });
+  }
+
+  function openModelInExplorer(cid) {
+    state.view = "models";
+    state.search = "";
+    state.vendor = "";
+    state.axis = "";
+    state.minTier = "any";
+    state.cost = "";
+    state.confidence = "";
+    state.scope = "all";
+    state.expandedId = cid;
+    state.visibleLimit = Math.max(PAGE_SIZE, allModels.length);
+    syncControlsFromState();
+    applyView("models");
+    syncUrlState();
+    renderModels();
+    window.requestAnimationFrame(() => {
+      const expanded = document.querySelector(".model-row.is-expanded, .mobile-row.is-expanded");
+      if (expanded) expanded.scrollIntoView({ block: "center" });
+    });
+  }
+
+  function buildPlotScales(points, cutoffs, bounds) {
+    const paidPrices = points.filter((p) => p.price > 0).map((p) => p.price);
+    const hasFree = points.some((p) => p.price === 0);
+
+    const minPaid = paidPrices.length ? Math.min(...paidPrices) : 0.1;
+    const maxPaid = paidPrices.length ? Math.max(...paidPrices) : 20;
+    const logPaidMin = Math.min(Math.log10(0.1), Math.floor(Math.log10(minPaid) * 4) / 4 - 0.08);
+    const logPaidMax = Math.max(Math.log10(24), Math.log10(maxPaid) + 0.16);
+    const logFreeX = logPaidMin - 0.34;
+    const logMin = hasFree ? logFreeX - 0.12 : logPaidMin - 0.06;
+    const logMax = logPaidMax;
+
+    const cVals = points.map((p) => p.c);
+    if (cutoffs) {
+      for (const v of Object.values(cutoffs)) {
+        if (typeof v === "number") cVals.push(v);
+      }
+    }
+    const rawYMin = cVals.length ? Math.min(...cVals) : 120;
+    const rawYMax = cVals.length ? Math.max(...cVals) : 160;
+    const ySpan = Math.max(10, rawYMax - rawYMin);
+    const yPadBottom = Math.max(2.5, ySpan * 0.08);
+    const yPadTop = Math.max(6.0, ySpan * 0.16);
+    const yMin = Math.floor((rawYMin - yPadBottom) / 5) * 5;
+    const yMax = Math.ceil((rawYMax + yPadTop) / 5) * 5;
+
+    const plotW = bounds.right - bounds.left;
+    const plotH = bounds.bottom - bounds.top;
+
+    const xOf = (price) => {
+      const lx = price <= 0 ? logFreeX : Math.log10(Math.max(price, 0.001));
+      return bounds.left + ((lx - logMin) / (logMax - logMin)) * plotW;
+    };
+    const yOf = (c) => bounds.bottom - ((c - yMin) / (yMax - yMin)) * plotH;
+
+    return { hasFree, logFreeX, logPaidMin, logMin, logMax, yMin, yMax, xOf, yOf };
+  }
+
+  function placeFrontierLabels(paretoPoints, scales, bounds) {
+    // Reserve every Pareto dot's bounding box first so labels never sit on top of dots,
+    // then place highest-capability labels first into open space cleanly above or below the curve.
+    const candidates = paretoPoints.slice().sort((a, b) => b.c - a.c || b.price - a.price);
+    const placedBoxes = paretoPoints.map((pt) => {
+      const x = scales.xOf(pt.price);
+      const y = scales.yOf(pt.c);
+      return { x0: x - 8, y0: y - 8, x1: x + 8, y1: y + 8 };
+    });
+    const placements = [];
+
+    const overlaps = (box) =>
+      placedBoxes.some(
+        (b) => !(box.x1 < b.x0 - 3 || box.x0 > b.x1 + 3 || box.y1 < b.y0 - 2 || box.y0 > b.y1 + 2)
+      );
+
+    for (const pt of candidates) {
+      const px = scales.xOf(pt.price);
+      const py = scales.yOf(pt.c);
+      const label = pt.name.length > 22 ? pt.name.slice(0, 21) + "…" : pt.name;
+      const w = Math.max(46, label.length * 6.7 + 8);
+      const h = 15;
+
+      const offsets = [
+        { dx: -10, dy: -14, anchor: "end" },
+        { dx: 10, dy: -14, anchor: "start" },
+        { dx: -12, dy: -28, anchor: "end" },
+        { dx: 12, dy: -28, anchor: "start" },
+        { dx: 12, dy: 20, anchor: "start" },
+        { dx: -12, dy: 20, anchor: "end" },
+        { dx: -16, dy: -42, anchor: "end" },
+        { dx: 16, dy: -42, anchor: "start" },
+        { dx: 14, dy: 34, anchor: "start" },
+        { dx: -14, dy: 34, anchor: "end" },
+      ];
+
+      let chosen = null;
+      for (const off of offsets) {
+        const tx = px + off.dx;
+        const ty = py + off.dy;
+        const x0 = off.anchor === "end" ? tx - w : tx;
+        const x1 = off.anchor === "end" ? tx : tx + w;
+        const y0 = ty - h + 3;
+        const y1 = ty + 3;
+        if (x0 < bounds.left + 2 || x1 > bounds.right - 2 || y0 < bounds.top + 2 || y1 > bounds.bottom - 2) {
+          continue;
+        }
+        const box = { x0, y0, x1, y1 };
+        if (!overlaps(box)) {
+          chosen = { pt, px, py, tx, ty, anchor: off.anchor, label, box, needsLeader: Math.hypot(off.dx, off.dy) > 19 };
+          break;
+        }
+      }
+
+      if (chosen) {
+        placedBoxes.push(chosen.box);
+        placements.push(chosen);
+      }
+    }
+    return placements;
+  }
+
+  function showFrontierTooltip(pt, isPareto, anchorX, anchorY, svgW, svgH) {
+    const tip = dom.frontierTooltip;
+    if (!tip) return;
+    tip.replaceChildren(
+      el("div", { class: "tooltip-name", text: pt.name }),
+      el("div", { class: "tooltip-id", text: pt.id }),
+      el("div", { class: "tooltip-grid" }, [
+        el("span", { class: "tooltip-k", text: "Blended price" }),
+        el("span", { class: "tooltip-v", text: pt.price === 0 ? "Free" : `${formatPrice(pt.price)} / 1M` }),
+        el("span", { class: "tooltip-k", text: "Capability" }),
+        el("span", { class: "tooltip-v", text: `${pt.c.toFixed(1)} +/- ${(1.645 * pt.se).toFixed(1)}` }),
+        el("span", { class: "tooltip-k", text: "Tier" }),
+        el("span", { class: "tooltip-v", text: `${pt.tier}${pt.provisional ? " (provisional)" : ""}` }),
+        el("span", { class: "tooltip-k", text: "Graded effort" }),
+        el("span", { class: "tooltip-v", text: pt.effort }),
+      ]),
+      isPareto ? el("div", { class: "tooltip-pareto", text: "Pareto optimal (click to inspect)" }) : null
+    );
+    tip.hidden = false;
+
+    const wrapRect = dom.frontierPlotWrap.getBoundingClientRect();
+    const px = (anchorX / svgW) * wrapRect.width;
+    const py = (anchorY / svgH) * wrapRect.height;
+    const tipW = tip.offsetWidth || 230;
+    const tipH = tip.offsetHeight || 120;
+    const left = px + 16 + tipW > wrapRect.width ? Math.max(6, px - tipW - 14) : px + 14;
+    const top = Math.max(6, Math.min(wrapRect.height - tipH - 6, py - tipH / 2));
+    tip.style.left = `${left}px`;
+    tip.style.top = `${top}px`;
+  }
+
+  function hideFrontierTooltip() {
+    if (dom.frontierTooltip) dom.frontierTooltip.hidden = true;
+  }
+
+  function renderFeaturedFrontierChart(cat, points, pareto) {
+    const svg = dom.frontierSvg;
+    const W = 820;
+    const H = 460;
+    const bounds = { left: 64, right: W - 36, top: 20, bottom: H - 52 };
+    const scales = buildPlotScales(points, cat.cutoffs, bounds);
+    const paretoSet = new Set(pareto.map((p) => p.id));
+    const nodes = [];
+
+    // 1. S-tier shaded frontier zone
+    if (cat.cutoffs && typeof cat.cutoffs.S === "number") {
+      const yS = Math.max(bounds.top, Math.min(bounds.bottom, scales.yOf(cat.cutoffs.S)));
+      if (yS > bounds.top) {
+        nodes.push(
+          svgEl("rect", {
+            x: bounds.left,
+            y: bounds.top,
+            width: bounds.right - bounds.left,
+            height: yS - bounds.top,
+            fill: "#E3ECFF",
+            "fill-opacity": "0.38",
+          })
+        );
+      }
+    }
+
+    // 2. Vertical price ticks & gridlines
+    const priceTicks = [0.1, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64];
+    if (scales.hasFree) {
+      const fx = scales.xOf(0);
+      nodes.push(svgEl("line", { x1: fx, y1: bounds.top, x2: fx, y2: bounds.bottom, class: "svg-grid-line" }));
+      nodes.push(
+        svgEl("text", { x: fx, y: bounds.bottom + 18, "text-anchor": "middle", class: "svg-tick-text", text: "Free" })
+      );
+      const sepX = (fx + scales.xOf(Math.pow(10, scales.logPaidMin))) / 2;
+      nodes.push(
+        svgEl("line", {
+          x1: sepX,
+          y1: bounds.top,
+          x2: sepX,
+          y2: bounds.bottom,
+          stroke: "#CBD5E1",
+          "stroke-width": "1",
+          "stroke-dasharray": "2 4",
+        })
+      );
+    }
+
+    for (const tick of priceTicks) {
+      const lx = Math.log10(tick);
+      if (lx < scales.logPaidMin - 0.02 || lx > scales.logMax + 0.02) continue;
+      const x = scales.xOf(tick);
+      nodes.push(svgEl("line", { x1: x, y1: bounds.top, x2: x, y2: bounds.bottom, class: "svg-grid-line" }));
+      nodes.push(
+        svgEl("text", {
+          x,
+          y: bounds.bottom + 18,
+          "text-anchor": "middle",
+          class: "svg-tick-text",
+          text: formatPrice(tick),
+        })
+      );
+    }
+
+    // 3. Horizontal capability gridlines
+    const yStep = scales.yMax - scales.yMin > 45 ? 10 : 5;
+    for (let v = scales.yMin; v <= scales.yMax; v += yStep) {
+      const y = scales.yOf(v);
+      nodes.push(svgEl("line", { x1: bounds.left, y1: y, x2: bounds.right, y2: y, class: "svg-grid-line" }));
+      nodes.push(
+        svgEl("text", {
+          x: bounds.left - 10,
+          y: y + 4,
+          "text-anchor": "end",
+          class: "svg-tick-text",
+          text: String(v),
+        })
+      );
+    }
+
+    // 4. Tier cutoff reference lines (S, A, B)
+    for (const tierKey of ["S", "A", "B"]) {
+      const val = cat.cutoffs && cat.cutoffs[tierKey];
+      if (typeof val !== "number") continue;
+      const y = scales.yOf(val);
+      if (y < bounds.top || y > bounds.bottom) continue;
+      nodes.push(
+        svgEl("line", {
+          x1: bounds.left,
+          y1: y,
+          x2: bounds.right,
+          y2: y,
+          class: tierKey === "S" ? "svg-cutoff-line is-s" : "svg-cutoff-line",
+        })
+      );
+      nodes.push(
+        svgEl("text", {
+          x: bounds.right + 7,
+          y: y + 4,
+          class: tierKey === "S" ? "svg-cutoff-label is-s" : "svg-cutoff-label",
+          text: tierKey,
+        })
+      );
+    }
+
+    // 5. Axes & titles
+    nodes.push(svgEl("line", { x1: bounds.left, y1: bounds.bottom, x2: bounds.right, y2: bounds.bottom, class: "svg-axis-line" }));
+    nodes.push(svgEl("line", { x1: bounds.left, y1: bounds.top, x2: bounds.left, y2: bounds.bottom, class: "svg-axis-line" }));
+    nodes.push(
+      svgEl("text", {
+        x: (bounds.left + bounds.right) / 2,
+        y: H - 10,
+        "text-anchor": "middle",
+        class: "svg-axis-title",
+        text: "Blended price ($/1M tokens, 3:1 input-to-output, log scale)",
+      })
+    );
+    nodes.push(
+      svgEl("text", {
+        x: 18,
+        y: (bounds.top + bounds.bottom) / 2,
+        "text-anchor": "middle",
+        transform: `rotate(-90 18 ${(bounds.top + bounds.bottom) / 2})`,
+        class: "svg-axis-title",
+        text: "Derived capability index (140 +/- 10)",
+      })
+    );
+
+    // 6. Pareto frontier envelope & polyline
+    if (pareto.length >= 2) {
+      const polyPts = pareto.map((p) => `${scales.xOf(p.price).toFixed(1)},${scales.yOf(p.c).toFixed(1)}`);
+      const firstX = scales.xOf(pareto[0].price).toFixed(1);
+      const lastX = scales.xOf(pareto[pareto.length - 1].price).toFixed(1);
+      const areaD = `M ${firstX},${bounds.bottom} L ${polyPts.join(" L ")} L ${lastX},${bounds.bottom} Z`;
+      nodes.push(svgEl("path", { d: areaD, class: "svg-frontier-area" }));
+      nodes.push(svgEl("polyline", { points: polyPts.join(" "), class: "svg-frontier-line" }));
+    }
+
+    // 7. Optional 90% CI error bars
+    if (state.frontierShowCi) {
+      for (const pt of points) {
+        const hw = 1.645 * pt.se;
+        const x = scales.xOf(pt.price);
+        const y1 = Math.max(bounds.top, scales.yOf(pt.c + hw));
+        const y2 = Math.min(bounds.bottom, scales.yOf(pt.c - hw));
+        const dimmed = state.frontierVendor && pt.vendor !== state.frontierVendor;
+        nodes.push(
+          svgEl("line", {
+            x1: x,
+            y1,
+            x2: x,
+            y2,
+            class: "svg-ci-bar",
+            opacity: dimmed ? "0.14" : "0.65",
+          })
+        );
+      }
+    }
+
+    // 8. Scatter points (dominated first, then highlighted/Pareto on top)
+    const vendorFilter = state.frontierVendor;
+    const drawOrder = points.slice().sort((a, b) => {
+      const aPri = (paretoSet.has(a.id) ? 2 : 0) + (vendorFilter && a.vendor === vendorFilter ? 3 : 0);
+      const bPri = (paretoSet.has(b.id) ? 2 : 0) + (vendorFilter && b.vendor === vendorFilter ? 3 : 0);
+      return aPri - bPri;
+    });
+
+    for (const pt of drawOrder) {
+      const isPareto = paretoSet.has(pt.id);
+      const isVendorMatch = !vendorFilter || pt.vendor === vendorFilter;
+      const cx = scales.xOf(pt.price);
+      const cy = scales.yOf(pt.c);
+      const fill = TIER_DOT_COLOR[pt.tier] || "#7D889B";
+      const r = isPareto ? 5.5 : isVendorMatch && vendorFilter ? 5.2 : 4.2;
+      const opacity = isVendorMatch ? (isPareto ? 1 : 0.62) : 0.16;
+
+      if (isPareto && isVendorMatch) {
+        nodes.push(
+          svgEl("circle", {
+            cx,
+            cy,
+            r: r + 2.4,
+            fill: "none",
+            stroke: "#1B4FD8",
+            "stroke-width": "1.25",
+            "stroke-opacity": "0.45",
+            "pointer-events": "none",
+          })
+        );
+      }
+
+      const dot = svgEl("circle", {
+        cx,
+        cy,
+        r,
+        fill,
+        opacity,
+        stroke: isPareto ? "#FFFFFF" : isVendorMatch && vendorFilter ? "#141923" : "#FFFFFF",
+        "stroke-width": isPareto ? "1.75" : isVendorMatch && vendorFilter ? "1.4" : "0.9",
+        class: "svg-point",
+        tabindex: "0",
+        role: "button",
+        "aria-label": `${pt.name}, ${formatPrice(pt.price)} per million, capability ${pt.c.toFixed(1)}, tier ${pt.tier}`,
+      });
+
+      dot.addEventListener("mouseenter", () => showFrontierTooltip(pt, isPareto, cx, cy, W, H));
+      dot.addEventListener("focus", () => showFrontierTooltip(pt, isPareto, cx, cy, W, H));
+      dot.addEventListener("mouseleave", hideFrontierTooltip);
+      dot.addEventListener("blur", hideFrontierTooltip);
+      dot.addEventListener("click", () => openModelInExplorer(pt.id));
+      dot.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          openModelInExplorer(pt.id);
+        }
+      });
+      nodes.push(dot);
+    }
+
+    // 9. Collision-free direct labels on Pareto points
+    const placements = placeFrontierLabels(pareto, scales, bounds);
+    for (const pl of placements) {
+      const dimmed = vendorFilter && pl.pt.vendor !== vendorFilter;
+      if (pl.needsLeader) {
+        nodes.push(
+          svgEl("line", {
+            x1: pl.px,
+            y1: pl.py,
+            x2: pl.tx,
+            y2: pl.ty - 3,
+            class: "svg-label-leader",
+            opacity: dimmed ? "0.2" : "0.7",
+          })
+        );
+      }
+      nodes.push(
+        svgEl("text", {
+          x: pl.tx,
+          y: pl.ty,
+          "text-anchor": pl.anchor,
+          class: "svg-point-label",
+          opacity: dimmed ? "0.25" : "1",
+          text: pl.label,
+        })
+      );
+    }
+
+    svg.replaceChildren(...nodes);
+  }
+
+  function renderMiniFrontierSvg(cat) {
+    const W = 320;
+    const H = 168;
+    const bounds = { left: 32, right: W - 16, top: 10, bottom: H - 24 };
+    const points = filterCategoryPoints(cat);
+    const pareto = computeParetoPoints(points);
+    const scales = buildPlotScales(points, cat.cutoffs, bounds);
+    const paretoSet = new Set(pareto.map((p) => p.id));
+    const vendorFilter = state.frontierVendor;
+    const nodes = [];
+
+    if (cat.cutoffs && typeof cat.cutoffs.S === "number") {
+      const yS = Math.max(bounds.top, Math.min(bounds.bottom, scales.yOf(cat.cutoffs.S)));
+      if (yS > bounds.top) {
+        nodes.push(
+          svgEl("rect", {
+            x: bounds.left,
+            y: bounds.top,
+            width: bounds.right - bounds.left,
+            height: yS - bounds.top,
+            fill: "#E3ECFF",
+            "fill-opacity": "0.42",
+          })
+        );
+        nodes.push(
+          svgEl("line", {
+            x1: bounds.left,
+            y1: yS,
+            x2: bounds.right,
+            y2: yS,
+            stroke: "#98B8FF",
+            "stroke-width": "1",
+            "stroke-dasharray": "3 3",
+          })
+        );
+      }
+    }
+
+    nodes.push(svgEl("line", { x1: bounds.left, y1: bounds.bottom, x2: bounds.right, y2: bounds.bottom, class: "svg-axis-line" }));
+    nodes.push(svgEl("line", { x1: bounds.left, y1: bounds.top, x2: bounds.left, y2: bounds.bottom, class: "svg-axis-line" }));
+
+    if (scales.hasFree) {
+      nodes.push(
+        svgEl("text", { x: scales.xOf(0), y: H - 7, "text-anchor": "middle", class: "svg-tick-text", text: "Free" })
+      );
+    }
+    for (const tick of [0.25, 1, 4, 16]) {
+      const lx = Math.log10(tick);
+      if (lx < scales.logPaidMin || lx > scales.logMax) continue;
+      const x = scales.xOf(tick);
+      nodes.push(svgEl("text", { x, y: H - 7, "text-anchor": "middle", class: "svg-tick-text", text: formatPrice(tick) }));
+    }
+
+    if (pareto.length >= 2) {
+      const polyPts = pareto.map((p) => `${scales.xOf(p.price).toFixed(1)},${scales.yOf(p.c).toFixed(1)}`);
+      const firstX = scales.xOf(pareto[0].price).toFixed(1);
+      const lastX = scales.xOf(pareto[pareto.length - 1].price).toFixed(1);
+      nodes.push(svgEl("path", { d: `M ${firstX},${bounds.bottom} L ${polyPts.join(" L ")} L ${lastX},${bounds.bottom} Z`, class: "svg-frontier-area" }));
+      nodes.push(svgEl("polyline", { points: polyPts.join(" "), stroke: "#1B4FD8", fill: "none", "stroke-width": "1.8", "stroke-linejoin": "round" }));
+    }
+
+    for (const pt of points) {
+      const isPareto = paretoSet.has(pt.id);
+      const isVendor = !vendorFilter || pt.vendor === vendorFilter;
+      nodes.push(
+        svgEl("circle", {
+          cx: scales.xOf(pt.price),
+          cy: scales.yOf(pt.c),
+          r: isPareto ? 3.2 : 2.2,
+          fill: TIER_DOT_COLOR[pt.tier] || "#7D889B",
+          opacity: isVendor ? (isPareto ? 1 : 0.45) : 0.14,
+          stroke: isPareto ? "#FFFFFF" : "none",
+          "stroke-width": isPareto ? "1" : "0",
+        })
+      );
+    }
+
+    const svg = svgEl("svg", { class: "mini-svg", viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" }, nodes);
+    return { svg, points, pareto };
+  }
+
+  function populateFrontierControls() {
+    if (!frontierData || !Array.isArray(frontierData.categories)) return;
+    const cats = frontierData.categories;
+    if (!cats.some((c) => c.key === state.frontierCat) && cats.length > 0) {
+      state.frontierCat = cats.find((c) => c.key === "software_eng")?.key || cats[0].key;
+    }
+
+    dom.frontierCatTabs.replaceChildren(
+      ...cats.map((c) =>
+        el("button", {
+          type: "button",
+          role: "tab",
+          class: c.key === state.frontierCat ? "seg-option is-active" : "seg-option",
+          "aria-selected": c.key === state.frontierCat ? "true" : "false",
+          "data-fcat": c.key,
+          text: c.short_label,
+          onClick: () => {
+            state.frontierCat = c.key;
+            syncUrlState();
+            renderFrontiers();
+          },
+        })
+      )
+    );
+
+    dom.frontierCatSelect.replaceChildren(
+      ...cats.map((c) => el("option", { value: c.key, text: c.label }))
+    );
+    dom.frontierCatSelect.value = state.frontierCat;
+
+    const vendorCounts = new Map();
+    const seenIds = new Set();
+    for (const c of cats) {
+      for (const pt of c.points || []) {
+        if (seenIds.has(pt.id)) continue;
+        seenIds.add(pt.id);
+        vendorCounts.set(pt.vendor, (vendorCounts.get(pt.vendor) || 0) + 1);
+      }
+    }
+    const sortedVendors = Array.from(vendorCounts.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    dom.frontierVendor.replaceChildren(el("option", { value: "", text: "All vendors" }));
+    for (const [v, cnt] of sortedVendors) {
+      dom.frontierVendor.appendChild(el("option", { value: v, text: `${v} (${cnt})` }));
+    }
+    dom.frontierVendor.value = state.frontierVendor;
+  }
+
+  function renderFrontiers() {
+    if (!frontierData || !Array.isArray(frontierData.categories) || frontierData.categories.length === 0) {
+      return;
+    }
+    const cats = frontierData.categories;
+    const cat = cats.find((c) => c.key === state.frontierCat) || cats[0];
+    state.frontierCat = cat.key;
+
+    for (const btn of dom.frontierCatTabs.querySelectorAll("[data-fcat]")) {
+      const active = btn.getAttribute("data-fcat") === cat.key;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    }
+    dom.frontierCatSelect.value = cat.key;
+    dom.frontierVendor.value = state.frontierVendor;
+    dom.frontierActiveOnly.checked = state.frontierActiveOnly;
+    dom.frontierPaidOnly.checked = state.frontierPaidOnly;
+    dom.frontierShowCi.checked = state.frontierShowCi;
+
+    const points = filterCategoryPoints(cat);
+    const pareto = computeParetoPoints(points);
+
+    dom.frontierTitle.textContent = cat.label;
+    dom.frontierScope.textContent = cat.scope;
+    dom.frontierStatus.textContent = `${points.length} models plotted, ${pareto.length} on frontier`;
+
+    hideFrontierTooltip();
+    renderFeaturedFrontierChart(cat, points, pareto);
+
+    const cut = cat.cutoffs || {};
+    const cutBits = ["S", "A", "B"]
+      .filter((k) => typeof cut[k] === "number")
+      .map((k) => `${k} >= ${cut[k].toFixed(1)}`);
+    dom.frontierFootnote.textContent = `Derived Beta-IRT reporting scale (mean 140, SD 10 on rolling 6-month cohort). Cutoffs: ${cutBits.join(", ")}. Click any point to open its model dossier.`;
+
+    // Pareto ladder table (cheapest to strongest)
+    dom.ladderCount.textContent = `${pareto.length} models`;
+    const ladderRows = pareto.map((pt) =>
+      el(
+        "tr",
+        {
+          class: "ladder-row",
+          tabindex: "0",
+          onClick: () => openModelInExplorer(pt.id),
+          onKeydown: (ev) => {
+            if (ev.key === "Enter" || ev.key === " ") {
+              ev.preventDefault();
+              openModelInExplorer(pt.id);
+            }
+          },
+        },
+        [
+          el("td", null, [
+            el("span", { class: "ladder-model-name", text: pt.name }),
+            el("span", { class: "ladder-model-sub", text: `${pt.vendor} / ${pt.effort}` }),
+          ]),
+          el("td", { class: "num", text: formatPrice(pt.price) }),
+          el("td", { class: "num", text: pt.c.toFixed(1) }),
+          el(
+            "td",
+            { class: "center" },
+            el("span", { class: `tier-cell tier-${pt.tier}`, text: `${pt.tier}${pt.provisional ? "*" : ""}` })
+          ),
+        ]
+      )
+    );
+    dom.frontierLadderBody.replaceChildren(...ladderRows);
+
+    const notes = [];
+    if (cat.unpriced_count > 0) {
+      notes.push(`${cat.unpriced_count} rated model${cat.unpriced_count === 1 ? "" : "s"} omitted without published API pricing.`);
+    }
+    if (state.frontierActiveOnly) {
+      notes.push("Showing only models released within the rolling 6-month active cohort.");
+    }
+    dom.ladderNote.textContent = notes.join(" ");
+
+    // Small-multiples overview grid across all calibrated categories
+    const cards = cats.map((c) => {
+      const { svg, points: cPts, pareto: cPareto } = renderMiniFrontierSvg(c);
+      const top = cPareto.length ? cPareto[cPareto.length - 1] : null;
+      const isSelected = c.key === cat.key;
+      return el(
+        "button",
+        {
+          type: "button",
+          class: isSelected ? "mini-chart-card is-selected" : "mini-chart-card",
+          onClick: () => {
+            state.frontierCat = c.key;
+            syncUrlState();
+            renderFrontiers();
+            window.scrollTo(0, 0);
+          },
+        },
+        [
+          el("div", { class: "mini-chart-head" }, [
+            el("span", { class: "mini-chart-name", text: c.label }),
+            el("span", { class: "mini-chart-count", text: `${cPts.length} models` }),
+          ]),
+          svg,
+          el(
+            "div",
+            { class: "mini-chart-leader" },
+            top
+              ? ["Peak: ", el("strong", { text: top.name }), ` (${formatPrice(top.price)}/1M)`]
+              : "No plotted models under current filter"
+          ),
+        ]
+      );
+    });
+    dom.frontierMultiples.replaceChildren(...cards);
+  }
+
   function applyView(viewName) {
-    state.view = viewName === "rubric" ? "rubric" : "models";
+    state.view = viewName === "rubric" ? "rubric" : viewName === "frontiers" ? "frontiers" : "models";
+    const isModels = state.view === "models";
+    const isFrontiers = state.view === "frontiers";
     const isRubric = state.view === "rubric";
 
-    dom.viewModels.hidden = isRubric;
+    dom.viewModels.hidden = !isModels;
+    dom.viewFrontiers.hidden = !isFrontiers;
     dom.viewRubric.hidden = !isRubric;
 
-    dom.tabModels.classList.toggle("is-active", !isRubric);
-    dom.tabModels.setAttribute("aria-selected", !isRubric ? "true" : "false");
+    dom.tabModels.classList.toggle("is-active", isModels);
+    dom.tabModels.setAttribute("aria-selected", isModels ? "true" : "false");
+    dom.tabFrontiers.classList.toggle("is-active", isFrontiers);
+    dom.tabFrontiers.setAttribute("aria-selected", isFrontiers ? "true" : "false");
     dom.tabRubric.classList.toggle("is-active", isRubric);
     dom.tabRubric.setAttribute("aria-selected", isRubric ? "true" : "false");
+
+    if (isFrontiers) {
+      renderFrontiers();
+    }
   }
 
   function syncControlsFromState() {
@@ -1336,7 +2074,14 @@
 
     if (params.get("view") === "rubric" || hash.startsWith("#rubric")) {
       state.view = "rubric";
+    } else if (params.get("view") === "frontiers" || hash.startsWith("#frontiers")) {
+      state.view = "frontiers";
     }
+    if (params.get("cat")) state.frontierCat = params.get("cat");
+    if (params.get("fvendor")) state.frontierVendor = params.get("fvendor");
+    if (params.get("factive") === "1") state.frontierActiveOnly = true;
+    if (params.get("fpaid") === "1") state.frontierPaidOnly = true;
+    if (params.get("fci") === "1") state.frontierShowCi = true;
     if (params.get("q")) state.search = params.get("q");
     if (params.get("vendor")) state.vendor = params.get("vendor");
     if (params.get("axis") && AXIS_META.has(params.get("axis"))) {
@@ -1371,20 +2116,32 @@
 
   function syncUrlState() {
     const params = new URLSearchParams();
-    if (state.view === "rubric") params.set("view", "rubric");
-    if (state.search.trim()) params.set("q", state.search.trim());
-    if (state.vendor) params.set("vendor", state.vendor);
-    if (state.axis) {
-      params.set("axis", state.axis);
-      if (state.minTier !== "any") params.set("tier", state.minTier);
-    }
-    if (state.cost) params.set("cost", state.cost);
-    if (state.confidence) params.set("confidence", state.confidence);
-    if (state.scope !== "all") params.set("scope", state.scope);
-    if (state.preset !== "core") params.set("cols", state.preset);
-    if (state.sortKey !== "frontier" || state.sortDir !== "desc") {
-      params.set("sort", state.sortKey);
-      params.set("dir", state.sortDir);
+    if (state.view === "rubric") {
+      params.set("view", "rubric");
+    } else if (state.view === "frontiers") {
+      params.set("view", "frontiers");
+      if (state.frontierCat && state.frontierCat !== "software_eng") {
+        params.set("cat", state.frontierCat);
+      }
+      if (state.frontierVendor) params.set("fvendor", state.frontierVendor);
+      if (state.frontierActiveOnly) params.set("factive", "1");
+      if (state.frontierPaidOnly) params.set("fpaid", "1");
+      if (state.frontierShowCi) params.set("fci", "1");
+    } else {
+      if (state.search.trim()) params.set("q", state.search.trim());
+      if (state.vendor) params.set("vendor", state.vendor);
+      if (state.axis) {
+        params.set("axis", state.axis);
+        if (state.minTier !== "any") params.set("tier", state.minTier);
+      }
+      if (state.cost) params.set("cost", state.cost);
+      if (state.confidence) params.set("confidence", state.confidence);
+      if (state.scope !== "all") params.set("scope", state.scope);
+      if (state.preset !== "core") params.set("cols", state.preset);
+      if (state.sortKey !== "frontier" || state.sortDir !== "desc") {
+        params.set("sort", state.sortKey);
+        params.set("dir", state.sortDir);
+      }
     }
 
     const qs = params.toString();
@@ -1393,7 +2150,9 @@
         ? `#model=${encodeURIComponent(state.expandedId)}`
         : state.view === "rubric"
           ? "#rubric"
-          : "";
+          : state.view === "frontiers"
+            ? "#frontiers"
+            : "";
     const nextUrl = `${window.location.pathname}${qs ? "?" + qs : ""}${hash}`;
     window.history.replaceState(null, "", nextUrl);
   }
@@ -1417,9 +2176,39 @@
       applyView("models");
       syncUrlState();
     });
+    dom.tabFrontiers.addEventListener("click", () => {
+      applyView("frontiers");
+      syncUrlState();
+    });
     dom.tabRubric.addEventListener("click", () => {
       applyView("rubric");
       syncUrlState();
+    });
+
+    dom.frontierCatSelect.addEventListener("change", (ev) => {
+      state.frontierCat = ev.target.value;
+      syncUrlState();
+      renderFrontiers();
+    });
+    dom.frontierVendor.addEventListener("change", (ev) => {
+      state.frontierVendor = ev.target.value;
+      syncUrlState();
+      renderFrontiers();
+    });
+    dom.frontierActiveOnly.addEventListener("change", (ev) => {
+      state.frontierActiveOnly = Boolean(ev.target.checked);
+      syncUrlState();
+      renderFrontiers();
+    });
+    dom.frontierPaidOnly.addEventListener("change", (ev) => {
+      state.frontierPaidOnly = Boolean(ev.target.checked);
+      syncUrlState();
+      renderFrontiers();
+    });
+    dom.frontierShowCi.addEventListener("change", (ev) => {
+      state.frontierShowCi = Boolean(ev.target.checked);
+      syncUrlState();
+      renderFrontiers();
     });
 
     for (const link of document.querySelectorAll("[data-nav-view]")) {
@@ -1564,6 +2353,22 @@
       syncControlsFromState();
       renderModels();
       renderRubric();
+
+      // Load derived Pareto frontier dataset in parallel/follow-up without blocking Models view
+      try {
+        const fResp = await fetch("./frontier.json", { cache: "no-cache" });
+        if (!fResp.ok) {
+          throw new Error(`HTTP ${fResp.status} while loading frontier.json`);
+        }
+        frontierData = await fResp.json();
+        populateFrontierControls();
+        if (state.view === "frontiers") {
+          renderFrontiers();
+        }
+      } catch (fErr) {
+        dom.frontierError.hidden = false;
+        dom.frontierError.textContent = `Could not load ./frontier.json (${fErr.message}).`;
+      }
 
       // Handle hash anchor inside rubric after render
       const hash = window.location.hash;

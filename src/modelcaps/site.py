@@ -2,15 +2,24 @@
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
+import math
 import re
 from pathlib import Path
 from typing import Any
 
 import yaml
 
-from modelcaps.schema import CapabilitiesDocument, load_taxonomy
+from modelcaps.ranker.tiers import assign_irt_tier
+from modelcaps.schema import (
+    LAYER_A_DOMAINS,
+    LAYER_B_EXECUTION,
+    CalibrationState,
+    CapabilitiesDocument,
+    load_taxonomy,
+)
 
 _WEB_DIR = Path(__file__).resolve().parent / "web"
 _DEFAULT_RUBRIC_DIR = Path(__file__).resolve().parents[2] / "rubric"
@@ -339,6 +348,141 @@ def build_rubric_payload(rubric_dir: Path) -> dict[str, Any]:
     }
 
 
+def _compute_pareto_ids(points: list[dict[str, Any]]) -> list[str]:
+    """Return canonical IDs on the strict cost-vs-capability Pareto frontier (low price, high c)."""
+    ordered = sorted(points, key=lambda p: (p["price"], -p["c"], p["id"]))
+    frontier: list[str] = []
+    best_c = -math.inf
+    for pt in ordered:
+        if pt["c"] > best_c:
+            frontier.append(pt["id"])
+            best_c = pt["c"]
+    return frontier
+
+
+def build_frontier_payload(
+    cal_state: CalibrationState,
+    doc: CapabilitiesDocument,
+    rubric_dir: Path,
+) -> dict[str, Any]:
+    """Build derived-only cost-vs-capability Pareto frontier data for all calibrated scopes."""
+    taxonomy = load_taxonomy(_resolve_rubric_file(rubric_dir, "taxonomy.yaml"))
+    domain_scopes = taxonomy.get("domains") or {}
+    exec_scopes = taxonomy.get("execution") or {}
+
+    ordered_keys: list[tuple[str, str, str, str, str]] = [
+        (
+            "global",
+            "Overall frontier",
+            "Overall",
+            "Pooled capability across all independent benchmark suites.",
+            "overall",
+        ),
+        *(
+            (
+                k,
+                _AXIS_LABELS.get(k, (_humanize_slug(k), _humanize_slug(k)))[0],
+                _AXIS_LABELS.get(k, (_humanize_slug(k), _humanize_slug(k)))[1],
+                str(domain_scopes.get(k) or ""),
+                "domains",
+            )
+            for k in LAYER_A_DOMAINS
+            if k != "fast_grunt"
+        ),
+        *(
+            (
+                k,
+                _AXIS_LABELS.get(k, (_humanize_slug(k), _humanize_slug(k)))[0],
+                _AXIS_LABELS.get(k, (_humanize_slug(k), _humanize_slug(k)))[1],
+                str(exec_scopes.get(k) or ""),
+                "execution",
+            )
+            for k in LAYER_B_EXECUTION
+        ),
+    ]
+
+    categories: list[dict[str, Any]] = []
+    for scope_key, label, short_label, scope_desc, layer in ordered_keys:
+        sc = cal_state.scopes.get(scope_key)
+        if sc is None or sc.status != "calibrated" or not sc.cutoffs:
+            continue
+
+        points: list[dict[str, Any]] = []
+        unpriced_count = 0
+        for cid in sorted(sc.graded_efforts.keys()):
+            entry = doc.models.get(cid)
+            if entry is None:
+                continue
+            eff = sc.graded_efforts[cid]
+            est = sc.estimates.get(f"{cid}|{eff}")
+            if not isinstance(est, dict):
+                continue
+            c_raw = est.get("c_hat")
+            se_raw = est.get("se")
+            if not isinstance(c_raw, (int, float)) or not math.isfinite(c_raw):
+                continue
+            if not isinstance(se_raw, (int, float)) or not math.isfinite(se_raw):
+                continue
+
+            op = cal_state.operational.get(cid) or {}
+            price_raw = op.get("blended_price")
+            if not isinstance(price_raw, (int, float)) or not math.isfinite(price_raw) or price_raw < 0:
+                unpriced_count += 1
+                continue
+
+            if scope_key == "global":
+                tier, is_prov = assign_irt_tier(
+                    float(c_raw), float(se_raw), int(est.get("n_unsaturated", 0)), sc
+                )
+            else:
+                tier_lookup = entry.domains.get(scope_key) or entry.execution.get(scope_key)
+                if tier_lookup is None:
+                    continue
+                tier = tier_lookup
+                is_prov = scope_key in entry.provisional_domains
+
+            vendor = cid.split("/", 1)[0] if "/" in cid else "unknown"
+            points.append(
+                {
+                    "id": cid,
+                    "name": entry.name,
+                    "vendor": vendor,
+                    "price": round(float(price_raw), 4),
+                    "c": round(float(c_raw), 2),
+                    "se": round(float(se_raw), 2),
+                    "tier": tier,
+                    "provisional": bool(is_prov),
+                    "active": bool(op.get("active", False)),
+                    "effort": eff,
+                }
+            )
+
+        if not points:
+            continue
+
+        pareto_ids = _compute_pareto_ids(points)
+        categories.append(
+            {
+                "key": scope_key,
+                "label": label,
+                "short_label": short_label,
+                "scope": scope_desc,
+                "layer": layer,
+                "cutoffs": {k: round(float(v), 2) for k, v in sorted(sc.cutoffs.items())},
+                "unpriced_count": unpriced_count,
+                "pareto_ids": pareto_ids,
+                "points": points,
+            }
+        )
+
+    return {
+        "schema_version": 1,
+        "generated_at": doc.generated_at,
+        "taxonomy_version": doc.taxonomy_version,
+        "categories": categories,
+    }
+
+
 def _safe_json_for_script(obj: Any) -> str:
     """Serialize JSON safely for inline <script type="application/json"> tags."""
     raw = json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
@@ -351,8 +495,14 @@ def _safe_json_for_script(obj: Any) -> str:
     )
 
 
-def compile_site(rubric_dir: Path, doc: CapabilitiesDocument, out_dir: Path) -> list[Path]:
-    """Generate deterministic static HTML, CSS, and JS files into out_dir."""
+def compile_site(
+    rubric_dir: Path,
+    doc: CapabilitiesDocument,
+    out_dir: Path,
+    *,
+    cal_state: CalibrationState | None = None,
+) -> list[Path]:
+    """Generate deterministic static HTML, CSS, JS, and optional derived frontier.json into out_dir."""
     out_dir.mkdir(parents=True, exist_ok=True)
 
     rubric_payload = build_rubric_payload(rubric_dir)
@@ -375,6 +525,11 @@ def compile_site(rubric_dir: Path, doc: CapabilitiesDocument, out_dir: Path) -> 
         "benchmarked_count": benchmarked_count,
     }
 
+    css_text = (_WEB_DIR / "styles.css").read_text(encoding="utf-8")
+    js_text = (_WEB_DIR / "app.js").read_text(encoding="utf-8")
+    css_hash = hashlib.sha256(css_text.encode("utf-8")).hexdigest()[:8]
+    js_hash = hashlib.sha256(js_text.encode("utf-8")).hexdigest()[:8]
+
     template = (_WEB_DIR / "index.html.tmpl").read_text(encoding="utf-8")
     rendered_html = (
         template.replace("__MODEL_COUNT__", html.escape(str(len(doc.models))))
@@ -382,6 +537,8 @@ def compile_site(rubric_dir: Path, doc: CapabilitiesDocument, out_dir: Path) -> 
         .replace("__BENCHMARKED_COUNT__", html.escape(str(benchmarked_count)))
         .replace("__TAXONOMY_VERSION__", html.escape(doc.taxonomy_version))
         .replace("__GENERATED_AT__", html.escape(doc.generated_at))
+        .replace("__CSS_VERSION__", css_hash)
+        .replace("__JS_VERSION__", js_hash)
         .replace("__SITE_META_JSON__", _safe_json_for_script(site_meta))
         .replace("__RUBRIC_DATA_JSON__", _safe_json_for_script(rubric_payload))
     )
@@ -391,6 +548,16 @@ def compile_site(rubric_dir: Path, doc: CapabilitiesDocument, out_dir: Path) -> 
     js_path = out_dir / "app.js"
 
     index_path.write_text(rendered_html, encoding="utf-8")
-    css_path.write_text((_WEB_DIR / "styles.css").read_text(encoding="utf-8"), encoding="utf-8")
-    js_path.write_text((_WEB_DIR / "app.js").read_text(encoding="utf-8"), encoding="utf-8")
-    return [index_path, css_path, js_path]
+    css_path.write_text(css_text, encoding="utf-8")
+    js_path.write_text(js_text, encoding="utf-8")
+
+    written = [index_path, css_path, js_path]
+    if cal_state is not None:
+        frontier_path = out_dir / "frontier.json"
+        frontier_payload = build_frontier_payload(cal_state, doc, rubric_dir)
+        frontier_path.write_text(
+            json.dumps(frontier_payload, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+        written.append(frontier_path)
+    return written

@@ -10,7 +10,7 @@ Published JSON artifact: `https://primeradiant.com/model-capabilities/capabiliti
 1. **Phase 1 (`fetch` / `normalize`):** Fetches upstream catalogs and benchmarks (`models.dev`, Epoch AI, OpenRouter DesignArena / Artificial Analysis, Aider Polyglot, Terminal-Bench) plus local Chrome captures into gitignored `sources/`, resolving canonical model IDs (`models.dev` + `rubric/aliases.yaml`) and 6-part virtual item keys.
 2. **Phase 2 (`rank`):** Fits per-scope standardized Z-space Bayesian Beta-IRT models with Expected Fisher Information covariance on the rolling 6-month (180-day) active cohort, preferring independent third-party benchmark suites over vendor self-reports, dropping single-model and retired items automatically, and applying tight-frontier S cutoffs (`max(P90, robust_top - 4.0)`). Computes `fast_grunt` frozen empirical CDFs and saves `data/calibration_state.json.gz`.
 3. **Phase 3 (`skills/synthesize-card`, `skills/validate-card`):** Authors per-model behavioral traits, effort guidance, and strictly unbenchmarked domain tiers in `cards/<vendor>/<model>/card.json` and `provenance.json` (keeping `evidence.json` local and gitignored), audited by a different vendor family into `validation.json`.
-4. **Phase 4 (`compile` / `validate`):** Deterministically compiles `dist/capabilities.json` and the static explorer/rubric site (`dist/index.html`, `dist/styles.css`, `dist/app.js`) offline from `data/calibration_state.json.gz`, `rubric/`, `cards/`, and `overrides/`, enforcing schema invariants, cross-family attestation, prose hygiene, and base-ref drift limits.
+4. **Phase 4 (`compile` / `validate`):** Deterministically compiles `dist/capabilities.json`, derived cost-vs-capability frontier data (`dist/frontier.json`), and the static explorer/frontier/rubric site (`dist/index.html`, `dist/styles.css`, `dist/app.js`) offline from `data/calibration_state.json.gz`, `rubric/`, `cards/`, and `overrides/`, enforcing schema invariants, cross-family attestation, prose hygiene, and base-ref drift limits.
 
 ## Usage
 
@@ -47,5 +47,5 @@ uv run modelcaps validate --baseline <(git show origin/main:dist/capabilities.js
 
 ## Public vs. Local Files
 
-- Checked in: `rubric/`, `src/`, `skills/`, `data/calibration_state.json.gz`, `cards/**/card.json`, `cards/**/provenance.json`, `cards/**/validation.json`, `overrides/`, `dist/capabilities.json`, `dist/index.html`, `dist/styles.css`, `dist/app.js`.
+- Checked in: `rubric/`, `src/`, `skills/`, `data/calibration_state.json.gz`, `cards/**/card.json`, `cards/**/provenance.json`, `cards/**/validation.json`, `overrides/`, `dist/capabilities.json`, `dist/frontier.json`, `dist/index.html`, `dist/styles.css`, `dist/app.js`.
 - Gitignored (never committed): `sources/` (raw fetched tables and Chrome captures) and `cards/**/evidence.json` (verbatim authoring excerpts).

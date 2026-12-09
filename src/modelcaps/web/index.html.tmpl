@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=__CSS_VERSION__">
 </head>
 <body>
   <header class="site-header" id="site-header">
@@ -25,6 +25,9 @@
         <div class="segmented-control view-switcher" role="tablist" aria-label="View selector">
           <button type="button" role="tab" id="tab-models" class="seg-option is-active" aria-selected="true" aria-controls="view-models" data-view="models">
             Models <span class="seg-count" id="nav-model-count">__MODEL_COUNT__</span>
+          </button>
+          <button type="button" role="tab" id="tab-frontiers" class="seg-option" aria-selected="false" aria-controls="view-frontiers" data-view="frontiers">
+            Frontiers
           </button>
           <button type="button" role="tab" id="tab-rubric" class="seg-option" aria-selected="false" aria-controls="view-rubric" data-view="rubric">
             Rubric
@@ -177,6 +180,104 @@
       </div>
     </section>
 
+    <section id="view-frontiers" class="view-panel" role="tabpanel" aria-labelledby="tab-frontiers" hidden>
+      <div class="controls-dock frontier-controls" aria-label="Pareto frontier controls">
+        <div class="controls-row frontier-cat-row">
+          <div class="segmented-control frontier-cat-tabs" role="tablist" aria-label="Capability category" id="frontier-cat-tabs"></div>
+          <div class="select-field frontier-cat-select-wrap">
+            <label for="frontier-cat-select">Category</label>
+            <select id="frontier-cat-select"></select>
+          </div>
+        </div>
+
+        <div class="controls-row controls-secondary frontier-opt-row">
+          <div class="controls-group">
+            <div class="select-field">
+              <label for="frontier-vendor">Highlight vendor</label>
+              <select id="frontier-vendor">
+                <option value="">All vendors</option>
+              </select>
+            </div>
+
+            <label class="check-field">
+              <input type="checkbox" id="frontier-active-only">
+              <span>6-month cohort only</span>
+            </label>
+
+            <label class="check-field">
+              <input type="checkbox" id="frontier-paid-only">
+              <span>Paid API only</span>
+            </label>
+
+            <label class="check-field">
+              <input type="checkbox" id="frontier-show-ci">
+              <span>Show 90% CI</span>
+            </label>
+          </div>
+
+          <div class="controls-group controls-right">
+            <span class="frontier-status-text" id="frontier-status"></span>
+          </div>
+        </div>
+      </div>
+
+      <div id="frontier-error" class="error-banner" hidden></div>
+
+      <div class="frontier-stage" id="frontier-stage">
+        <div class="frontier-chart-panel">
+          <div class="frontier-chart-head">
+            <div>
+              <h2 class="frontier-title" id="frontier-title">Pareto frontier</h2>
+              <p class="frontier-scope" id="frontier-scope"></p>
+            </div>
+            <div class="frontier-legend" aria-label="Chart legend">
+              <span class="frontier-legend-item"><span class="legend-line"></span> Pareto frontier</span>
+              <span class="frontier-legend-item"><span class="legend-dot dot-S"></span> S</span>
+              <span class="frontier-legend-item"><span class="legend-dot dot-A"></span> A</span>
+              <span class="frontier-legend-item"><span class="legend-dot dot-B"></span> B</span>
+              <span class="frontier-legend-item"><span class="legend-dot dot-C"></span> C</span>
+            </div>
+          </div>
+
+          <div class="frontier-plot-wrap" id="frontier-plot-wrap">
+            <svg id="frontier-svg" class="frontier-svg" viewBox="0 0 820 460" role="img" aria-label="Cost versus capability Pareto frontier chart"></svg>
+            <div id="frontier-tooltip" class="frontier-tooltip" role="tooltip" hidden></div>
+          </div>
+
+          <p class="frontier-footnote" id="frontier-footnote"></p>
+        </div>
+
+        <aside class="frontier-ladder-panel" aria-label="Pareto optimal models">
+          <div class="ladder-head">
+            <h3 class="ladder-title">Pareto optimal ladder</h3>
+            <span class="ladder-count" id="ladder-count"></span>
+          </div>
+          <div class="ladder-table-wrap">
+            <table class="ladder-table">
+              <thead>
+                <tr>
+                  <th scope="col">Model</th>
+                  <th scope="col" class="num">$/1M</th>
+                  <th scope="col" class="num">Index</th>
+                  <th scope="col" class="center">Tier</th>
+                </tr>
+              </thead>
+              <tbody id="frontier-ladder-body"></tbody>
+            </table>
+          </div>
+          <p class="ladder-note" id="ladder-note"></p>
+        </aside>
+      </div>
+
+      <div class="multiples-section">
+        <div class="multiples-head">
+          <h2 class="multiples-title">All calibrated categories</h2>
+          <p class="multiples-hint">Select any chart to inspect its full frontier and cost-performance ladder.</p>
+        </div>
+        <div class="multiples-grid" id="frontier-multiples"></div>
+      </div>
+    </section>
+
     <section id="view-rubric" class="view-panel" role="tabpanel" aria-labelledby="tab-rubric" hidden>
       <div class="rubric-layout">
         <aside class="rubric-toc" aria-label="Rubric sections">
@@ -209,6 +310,8 @@
       </div>
       <div class="footer-right">
         <a href="./capabilities.json" target="_blank" rel="noopener">Raw JSON</a>
+        <a href="./frontier.json" target="_blank" rel="noopener">Frontier JSON</a>
+        <a href="#frontiers" data-nav-view="frontiers">Pareto frontiers</a>
         <a href="#rubric" data-nav-view="rubric">Scoring rubric</a>
         <a href="https://github.com/prime-radiant-inc/model-capabilities" target="_blank" rel="noopener">Repository</a>
       </div>
@@ -217,6 +320,6 @@
 
   <script id="site-meta" type="application/json">__SITE_META_JSON__</script>
   <script id="rubric-data" type="application/json">__RUBRIC_DATA_JSON__</script>
-  <script src="./app.js" defer></script>
+  <script src="./app.js?v=__JS_VERSION__" defer></script>
 </body>
 </html>

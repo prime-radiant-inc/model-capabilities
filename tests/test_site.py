@@ -7,12 +7,13 @@ import re
 from pathlib import Path
 
 from modelcaps.cli import cmd_compile
-from modelcaps.schema import CapabilitiesDocument, load_taxonomy
-from modelcaps.site import build_rubric_payload, compile_site
+from modelcaps.schema import CapabilitiesDocument, load_calibration_state, load_taxonomy
+from modelcaps.site import build_frontier_payload, build_rubric_payload, compile_site
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 RUBRIC_DIR = REPO_ROOT / "rubric"
 DIST_CAPABILITIES = REPO_ROOT / "dist" / "capabilities.json"
+CAL_STATE_PATH = REPO_ROOT / "data" / "calibration_state.json.gz"
 
 BANNED_COPY_RE = re.compile(
     r"(?:—|\bhonest(?:ly)?\b|\bcrisp\b|\bseamless(?:ly)?\b|\beffortless(?:ly)?\b|\bwhenever you want\b)",
@@ -148,6 +149,78 @@ def test_cmd_compile_generates_capabilities_and_site_assets(tmp_path: Path):
 
     rc = cmd_compile(tmp_path)
     assert rc == 0
-    for name in ("capabilities.json", "index.html", "styles.css", "app.js"):
+    for name in ("capabilities.json", "frontier.json", "index.html", "styles.css", "app.js"):
         artifact = tmp_path / "dist" / name
         assert artifact.exists() and artifact.stat().st_size > 0, f"missing compiled {name}"
+
+
+def test_build_frontier_payload_computes_non_dominated_pareto_curves():
+    doc = CapabilitiesDocument.model_validate_json(DIST_CAPABILITIES.read_text(encoding="utf-8"))
+    cal_state = load_calibration_state(CAL_STATE_PATH)
+
+    payload = build_frontier_payload(cal_state, doc, RUBRIC_DIR)
+    assert payload["taxonomy_version"] == doc.taxonomy_version
+    assert payload["generated_at"] == doc.generated_at
+
+    keys = [c["key"] for c in payload["categories"]]
+    assert keys[0] == "global"
+    assert "software_eng" in keys
+    assert "terminal_ops" in keys
+    assert "architecture" in keys
+    assert "ui_visual" in keys
+
+    for cat in payload["categories"]:
+        pts = cat["points"]
+        assert len(pts) >= 5, f"category {cat['key']} should have >= 5 plotted points"
+        by_id = {p["id"]: p for p in pts}
+        pareto_ids = cat["pareto_ids"]
+        assert len(pareto_ids) >= 2, f"category {cat['key']} should have >= 2 Pareto points"
+
+        # Verify strict Pareto monotonicity (non-decreasing price, strictly increasing c)
+        # and verify NO plotted point dominates any Pareto frontier point.
+        prev_price = -1.0
+        prev_c = -1e9
+        for pid in pareto_ids:
+            pt = by_id[pid]
+            assert pt["price"] >= prev_price
+            assert pt["c"] > prev_c
+            prev_price = pt["price"]
+            prev_c = pt["c"]
+            for other in pts:
+                dominates = (
+                    (other["price"] <= pt["price"] and other["c"] > pt["c"])
+                    or (other["price"] < pt["price"] and other["c"] >= pt["c"])
+                )
+                assert not dominates, f"{other['id']} dominates Pareto point {pid} in {cat['key']}"
+
+        # Verify derived-only fields (no raw benchmark scores leak into frontier.json)
+        for pt in pts:
+            assert set(pt.keys()) <= {
+                "id",
+                "name",
+                "vendor",
+                "price",
+                "c",
+                "se",
+                "tier",
+                "provisional",
+                "active",
+                "effort",
+            }
+
+
+def test_compile_site_with_cal_state_writes_deterministic_frontier_json(tmp_path: Path):
+    doc = CapabilitiesDocument.model_validate_json(DIST_CAPABILITIES.read_text(encoding="utf-8"))
+    cal_state = load_calibration_state(CAL_STATE_PATH)
+
+    out_a = tmp_path / "a"
+    out_b = tmp_path / "b"
+    files_a = compile_site(RUBRIC_DIR, doc, out_a, cal_state=cal_state)
+    files_b = compile_site(RUBRIC_DIR, doc, out_b, cal_state=cal_state)
+
+    assert [p.name for p in files_a] == ["index.html", "styles.css", "app.js", "frontier.json"]
+    for pa, pb in zip(files_a, files_b, strict=True):
+        assert pa.read_bytes() == pb.read_bytes()
+
+    frontier = json.loads((out_a / "frontier.json").read_text(encoding="utf-8"))
+    assert any(c["key"] == "software_eng" for c in frontier["categories"])
