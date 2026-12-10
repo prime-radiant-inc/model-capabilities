@@ -4,7 +4,7 @@
     "anthropic/claude-opus-4-5-20251101": "anthropic/claude-opus-4-5",
     "deepseek/deepseek-v4.1-flash-20261017": "deepseek/deepseek-v4.1-flash-1017"
   },
-  "generated_at": "2026-12-09T21:59:05Z",
+  "generated_at": "2026-12-10T06:55:21Z",
   "models": {
     "aion-labs/aion-2.0": {
       "confidence": "provisional",
@@ -514,8 +514,7 @@
         "fast_grunt",
         "multilingual",
         "office_deliverables",
-        "perf_opt",
-        "regulated_domains"
+        "perf_opt"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -1033,7 +1032,7 @@
     "alibaba/qwen3-vl-plus": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "A"
+        "fast_grunt": "B"
       },
       "execution": {},
       "graded_effort": "default",
@@ -1697,7 +1696,7 @@
       "domains": {
         "architecture": "B",
         "cybersecurity": "C",
-        "fast_grunt": "C",
+        "fast_grunt": "B",
         "office_deliverables": "B",
         "regulated_domains": "B",
         "research_synthesis": "B"
@@ -1977,7 +1976,7 @@
         "ui_visual": "C"
       },
       "execution": {
-        "orchestration": "C"
+        "orchestration": "B"
       },
       "graded_effort": "default",
       "name": "Qwen4 35B-A3B",
@@ -2525,7 +2524,7 @@
         "research_synthesis": "A",
         "science_math": "A",
         "software_eng": "A",
-        "terminal_ops": "A",
+        "terminal_ops": "B",
         "ui_visual": "B",
         "writing_creative": "S"
       },
@@ -2542,7 +2541,6 @@
         "long_horizon",
         "multilingual",
         "office_deliverables",
-        "regulated_domains",
         "vision_docs",
         "writing_creative"
       ],
@@ -2707,7 +2705,7 @@
       },
       "execution": {
         "long_horizon": "B",
-        "orchestration": "B",
+        "orchestration": "C",
         "tool_use": "C",
         "vision_docs": "B"
       },
@@ -2954,7 +2952,7 @@
         "fast_grunt": "C",
         "multilingual": "A",
         "office_deliverables": "A",
-        "perf_opt": "B",
+        "perf_opt": "C",
         "regulated_domains": "S",
         "research_synthesis": "B",
         "science_math": "C",
@@ -2966,7 +2964,7 @@
       "execution": {
         "long_horizon": "C",
         "orchestration": "C",
-        "tool_use": "B",
+        "tool_use": "C",
         "vision_docs": "A"
       },
       "graded_effort": "high",
@@ -3166,7 +3164,7 @@
       "execution": {
         "long_horizon": "B",
         "orchestration": "A",
-        "tool_use": "S",
+        "tool_use": "A",
         "vision_docs": "A"
       },
       "graded_effort": "high",
@@ -3257,7 +3255,7 @@
       "domains": {
         "architecture": "C",
         "fast_grunt": "C",
-        "multilingual": "C",
+        "multilingual": "B",
         "office_deliverables": "B",
         "regulated_domains": "B",
         "research_synthesis": "C",
@@ -3399,7 +3397,7 @@
       },
       "execution": {
         "long_horizon": "B",
-        "orchestration": "B",
+        "orchestration": "C",
         "tool_use": "C",
         "vision_docs": "B"
       },
@@ -3445,7 +3443,7 @@
       "execution": {
         "long_horizon": "A",
         "orchestration": "S",
-        "tool_use": "S",
+        "tool_use": "A",
         "vision_docs": "B"
       },
       "graded_effort": "xhigh",
@@ -4255,8 +4253,7 @@
         "office_deliverables",
         "regulated_domains",
         "science_math",
-        "software_eng",
-        "writing_creative"
+        "software_eng"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -4390,7 +4387,7 @@
     "deepseek/deepseek-chat": {
       "confidence": "established",
       "domains": {
-        "fast_grunt": "C",
+        "fast_grunt": "B",
         "science_math": "C",
         "software_eng": "C",
         "ui_visual": "C"
@@ -5115,7 +5112,7 @@
       "domains": {
         "architecture": "B",
         "cybersecurity": "S",
-        "fast_grunt": "B",
+        "fast_grunt": "S",
         "office_deliverables": "B",
         "perf_opt": "B",
         "regulated_domains": "B",
@@ -5129,7 +5126,7 @@
       "execution": {
         "long_horizon": "A",
         "orchestration": "B",
-        "tool_use": "C"
+        "tool_use": "S"
       },
       "graded_effort": "max",
       "name": "DeepSeek V4.1 Flash 1017",
@@ -5603,7 +5600,7 @@
         "writing_creative": "B"
       },
       "execution": {
-        "tool_use": "B",
+        "tool_use": "C",
         "vision_docs": "C"
       },
       "graded_effort": "minimal",
@@ -5780,7 +5777,7 @@
     "google/gemini-3.1-flash-lite-image": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "A"
+        "fast_grunt": "B"
       },
       "execution": {},
       "graded_effort": "default",
@@ -5883,7 +5880,7 @@
         "fast_grunt": "C",
         "multilingual": "A",
         "office_deliverables": "B",
-        "perf_opt": "B",
+        "perf_opt": "C",
         "regulated_domains": "A",
         "research_synthesis": "A",
         "science_math": "B",
@@ -5896,7 +5893,7 @@
       "execution": {
         "long_horizon": "C",
         "orchestration": "C",
-        "tool_use": "B",
+        "tool_use": "C",
         "vision_docs": "B"
       },
       "graded_effort": "high",
@@ -5959,7 +5956,7 @@
         "science_math": "B",
         "software_eng": "C",
         "ui_visual": "C",
-        "writing_creative": "B"
+        "writing_creative": "A"
       },
       "execution": {
         "long_horizon": "C",
@@ -6057,7 +6054,7 @@
         "multilingual": "A",
         "office_deliverables": "B",
         "perf_opt": "C",
-        "regulated_domains": "A",
+        "regulated_domains": "B",
         "research_synthesis": "A",
         "science_math": "B",
         "software_eng": "C",
@@ -6188,7 +6185,7 @@
       "confidence": "established",
       "domains": {
         "architecture": "S",
-        "fast_grunt": "C",
+        "fast_grunt": "B",
         "multilingual": "S",
         "office_deliverables": "S",
         "perf_opt": "A",
@@ -6343,7 +6340,7 @@
         "research_synthesis": "S",
         "science_math": "S",
         "software_eng": "S",
-        "terminal_ops": "A",
+        "terminal_ops": "S",
         "ui_visual": "S",
         "writing_creative": "S"
       },
@@ -6586,7 +6583,7 @@
       "updated_at": "2024-07-13T00:00:00Z"
     },
     "google/gemma-2-2b-it": {
-      "confidence": "established",
+      "confidence": "provisional",
       "domains": {
         "architecture": "C",
         "multilingual": "C",
@@ -7941,7 +7938,7 @@
         "science_math": "B",
         "software_eng": "B",
         "terminal_ops": "B",
-        "ui_visual": "A"
+        "ui_visual": "B"
       },
       "execution": {
         "long_horizon": "B",
@@ -7973,19 +7970,26 @@
       "domains": {
         "fast_grunt": "S",
         "software_eng": "A",
+        "terminal_ops": "B",
         "ui_visual": "B"
       },
-      "execution": {},
+      "execution": {
+        "orchestration": "B",
+        "tool_use": "B"
+      },
       "graded_effort": "max",
       "name": "Muse Ember 1.1",
       "provisional_domains": [
         "fast_grunt",
-        "software_eng",
+        "orchestration",
+        "terminal_ops",
+        "tool_use",
         "ui_visual"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
       "sources_summary": [
+        "terminal-bench",
         "open-evals"
       ],
       "traits": {
@@ -8027,7 +8031,7 @@
       "confidence": "established",
       "domains": {
         "architecture": "B",
-        "fast_grunt": "B",
+        "fast_grunt": "C",
         "multilingual": "A",
         "office_deliverables": "A",
         "regulated_domains": "A",
@@ -8256,12 +8260,12 @@
       "confidence": "established",
       "domains": {
         "software_eng": "A",
-        "terminal_ops": "B",
+        "terminal_ops": "A",
         "ui_visual": "A"
       },
       "execution": {
         "orchestration": "A",
-        "tool_use": "A"
+        "tool_use": "B"
       },
       "graded_effort": "max",
       "name": "Muse Wonder Full",
@@ -8833,7 +8837,7 @@
       },
       "execution": {
         "orchestration": "A",
-        "tool_use": "A"
+        "tool_use": "B"
       },
       "graded_effort": "default",
       "name": "MiniMax-M4",
@@ -9071,7 +9075,7 @@
     "mistral/ministral-14b": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "S"
+        "fast_grunt": "A"
       },
       "execution": {},
       "graded_effort": "default",
@@ -9117,7 +9121,7 @@
     "mistral/ministral-3-14b-instruct-2512": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "S"
+        "fast_grunt": "A"
       },
       "execution": {},
       "graded_effort": "default",
@@ -9429,9 +9433,9 @@
       },
       "effort_notes": "Evaluated primarily at high reasoning effort; lower-effort matched comparison data is unavailable.",
       "execution": {
-        "long_horizon": "B",
+        "long_horizon": "C",
         "orchestration": "B",
-        "tool_use": "B",
+        "tool_use": "A",
         "vision_docs": "C"
       },
       "graded_effort": "high",
@@ -9542,7 +9546,7 @@
     "mistral/mistral-medium-3": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "C"
+        "fast_grunt": "B"
       },
       "execution": {},
       "graded_effort": "default",
@@ -10370,7 +10374,7 @@
         "multilingual": "A",
         "office_deliverables": "C",
         "perf_opt": "B",
-        "regulated_domains": "B",
+        "regulated_domains": "C",
         "research_synthesis": "B",
         "science_math": "B",
         "software_eng": "A",
@@ -10425,11 +10429,11 @@
         "software_eng": "A",
         "terminal_ops": "A",
         "ui_visual": "A",
-        "writing_creative": "A"
+        "writing_creative": "B"
       },
       "effort_notes": "Configured for max always-on reasoning in OpenRouter; keeps terminal agent token usage relatively lean compared to peers.",
       "execution": {
-        "long_horizon": "A",
+        "long_horizon": "B",
         "orchestration": "B",
         "tool_use": "B"
       },
@@ -10440,7 +10444,6 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
-        "orchestration",
         "research_synthesis",
         "terminal_ops",
         "tool_use"
@@ -12135,7 +12138,8 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
-        "orchestration"
+        "orchestration",
+        "terminal_ops"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -12444,7 +12448,7 @@
       "domains": {
         "architecture": "S",
         "fast_grunt": "B",
-        "multilingual": "A",
+        "multilingual": "B",
         "office_deliverables": "A",
         "perf_opt": "S",
         "regulated_domains": "A",
@@ -12453,7 +12457,7 @@
         "software_eng": "A",
         "terminal_ops": "A",
         "ui_visual": "A",
-        "writing_creative": "A"
+        "writing_creative": "B"
       },
       "effort_notes": "Medium hits a strong cost/quality balance; stepping up to high yields meaningful gains on harder coding, whereas xhigh/max add little.",
       "execution": {
@@ -12572,7 +12576,7 @@
         "software_eng": "S",
         "terminal_ops": "S",
         "ui_visual": "S",
-        "writing_creative": "B"
+        "writing_creative": "A"
       },
       "effort_notes": "Medium captures nearly all of high/xhigh quality at much lower token spend; step up to high for architecture and tough shell tasks.",
       "execution": {
@@ -12654,7 +12658,7 @@
       "execution": {
         "long_horizon": "A",
         "orchestration": "A",
-        "tool_use": "A",
+        "tool_use": "B",
         "vision_docs": "S"
       },
       "graded_effort": "max",
@@ -13058,7 +13062,7 @@
     "openai/o4-mini": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "C"
+        "fast_grunt": "B"
       },
       "execution": {},
       "graded_effort": "high",
@@ -13947,7 +13951,7 @@
       "domains": {
         "architecture": "A",
         "cybersecurity": "A",
-        "fast_grunt": "A",
+        "fast_grunt": "B",
         "office_deliverables": "A",
         "regulated_domains": "A",
         "research_synthesis": "A",
@@ -13982,7 +13986,7 @@
         "regulated_domains": "C",
         "science_math": "B",
         "software_eng": "B",
-        "ui_visual": "B",
+        "ui_visual": "C",
         "writing_creative": "C"
       },
       "execution": {
@@ -14031,7 +14035,7 @@
     "subquadratic/subq-savant-1.4": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "S"
+        "fast_grunt": "A"
       },
       "execution": {},
       "graded_effort": "default",
@@ -14309,7 +14313,7 @@
         "multilingual": "B",
         "office_deliverables": "C",
         "regulated_domains": "B",
-        "science_math": "B",
+        "science_math": "C",
         "software_eng": "C",
         "ui_visual": "C",
         "writing_creative": "B"
@@ -14370,7 +14374,7 @@
       "domains": {
         "architecture": "B",
         "cybersecurity": "S",
-        "fast_grunt": "A",
+        "fast_grunt": "B",
         "office_deliverables": "B",
         "regulated_domains": "B",
         "research_synthesis": "B",
@@ -14387,7 +14391,9 @@
       "provisional_domains": [
         "cybersecurity",
         "fast_grunt",
+        "orchestration",
         "research_synthesis",
+        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -14577,20 +14583,21 @@
       "confidence": "established",
       "domains": {
         "architecture": "C",
-        "fast_grunt": "A",
+        "fast_grunt": "B",
         "multilingual": "C",
         "office_deliverables": "C",
         "regulated_domains": "C",
         "research_synthesis": "C",
         "science_math": "C",
         "software_eng": "C",
+        "terminal_ops": "C",
         "ui_visual": "C",
         "writing_creative": "C"
       },
       "execution": {
         "long_horizon": "C",
         "orchestration": "C",
-        "tool_use": "B",
+        "tool_use": "C",
         "vision_docs": "C"
       },
       "graded_effort": "xhigh",
@@ -14600,6 +14607,7 @@
         "long_horizon",
         "multilingual",
         "orchestration",
+        "terminal_ops",
         "tool_use",
         "ui_visual"
       ],
@@ -14619,7 +14627,7 @@
       "confidence": "established",
       "domains": {
         "architecture": "B",
-        "fast_grunt": "B",
+        "fast_grunt": "S",
         "multilingual": "C",
         "office_deliverables": "B",
         "regulated_domains": "B",
@@ -14633,7 +14641,7 @@
       "execution": {
         "long_horizon": "C",
         "orchestration": "C",
-        "tool_use": "C",
+        "tool_use": "S",
         "vision_docs": "C"
       },
       "graded_effort": "xhigh",
@@ -14722,7 +14730,7 @@
     "trendyol/asure-12b": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "S"
+        "fast_grunt": "A"
       },
       "execution": {},
       "graded_effort": "default",
@@ -14982,7 +14990,7 @@
     "vivgrid/viv-fast": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "S"
+        "fast_grunt": "A"
       },
       "execution": {},
       "graded_effort": "default",
@@ -15045,7 +15053,7 @@
     "writer/palmyra-x5": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "C"
+        "fast_grunt": "B"
       },
       "execution": {},
       "graded_effort": "default",
@@ -15567,7 +15575,7 @@
         "science_math": "C",
         "software_eng": "C",
         "ui_visual": "C",
-        "writing_creative": "C"
+        "writing_creative": "B"
       },
       "execution": {},
       "graded_effort": "default",
@@ -16119,7 +16127,7 @@
       "domains": {
         "architecture": "C",
         "fast_grunt": "C",
-        "multilingual": "C",
+        "multilingual": "B",
         "office_deliverables": "C",
         "perf_opt": "C",
         "regulated_domains": "B",
@@ -16224,7 +16232,7 @@
       "confidence": "established",
       "domains": {
         "architecture": "C",
-        "fast_grunt": "B",
+        "fast_grunt": "C",
         "multilingual": "B",
         "office_deliverables": "C",
         "perf_opt": "C",
@@ -16404,19 +16412,19 @@
       "confidence": "established",
       "domains": {
         "architecture": "A",
-        "fast_grunt": "B",
+        "fast_grunt": "C",
         "office_deliverables": "A",
         "regulated_domains": "A",
         "research_synthesis": "B",
         "science_math": "C",
         "software_eng": "A",
-        "terminal_ops": "A",
+        "terminal_ops": "B",
         "ui_visual": "A"
       },
       "effort_notes": "Defaults to max reasoning on Frontier evals, cutting agent token burn in half compared to GLM-5.3; try high first to trim spend.",
       "execution": {
         "orchestration": "B",
-        "tool_use": "B"
+        "tool_use": "C"
       },
       "graded_effort": "max",
       "name": "GLM-5.4",
@@ -16472,7 +16480,7 @@
       "updated_at": "2026-04-01T00:00:00Z"
     }
   },
-  "models_dev_etag": "W/\"b361b92d766403a51337cd5586654bf1\"",
+  "models_dev_etag": "W/\"d06ab3b204b62d59a434bb3b32c2d105\"",
   "schema_version": 1,
   "taxonomy_version": "2026-12"
 }
