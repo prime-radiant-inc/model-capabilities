@@ -1,6 +1,6 @@
 # Model Capabilities
 
-> Daily calibrated LLM capability ratings, cost-vs-capability Pareto ladders, and routing guides across 14 task domains and 6 agentic execution axes (`taxonomy_version: 2026-12`, `587` models, updated `2026-12-11`).
+> Daily calibrated LLM capability ratings, cost-vs-capability Pareto ladders, and routing guides across 14 task domains and 6 agentic execution axes (`taxonomy_version: 2026-12`, `588` models, updated `2026-12-12`).
 
 Published by Prime Radiant from independent public benchmark suites (Epoch AI, LMArena CC-BY 4.0, OpenRouter DesignArena and capability indices, Terminal-Bench, Sierra tau2-bench, OSWorld-V2) and models.dev pricing/metadata.
 
