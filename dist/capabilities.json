@@ -4,7 +4,7 @@
     "anthropic/claude-opus-4-5-20251101": "anthropic/claude-opus-4-5",
     "deepseek/deepseek-v4.1-flash-20261017": "deepseek/deepseek-v4.1-flash-1017"
   },
-  "generated_at": "2026-12-12T06:38:05Z",
+  "generated_at": "2026-12-13T06:54:03Z",
   "models": {
     "aion-labs/aion-2.0": {
       "confidence": "provisional",
@@ -867,7 +867,7 @@
       "confidence": "established",
       "domains": {
         "architecture": "C",
-        "fast_grunt": "C",
+        "fast_grunt": "B",
         "multilingual": "C",
         "office_deliverables": "C",
         "regulated_domains": "C",
@@ -1583,7 +1583,6 @@
         "architecture",
         "fast_grunt",
         "multilingual",
-        "office_deliverables",
         "perf_opt",
         "research_synthesis"
       ],
@@ -1631,7 +1630,6 @@
         "research_synthesis": "B",
         "science_math": "C",
         "software_eng": "C",
-        "terminal_ops": "C",
         "ui_visual": "C"
       },
       "execution": {},
@@ -1640,8 +1638,7 @@
       "provisional_domains": [
         "fast_grunt",
         "office_deliverables",
-        "perf_opt",
-        "terminal_ops"
+        "perf_opt"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -1696,7 +1693,7 @@
       "domains": {
         "architecture": "B",
         "cybersecurity": "C",
-        "fast_grunt": "C",
+        "fast_grunt": "B",
         "office_deliverables": "B",
         "regulated_domains": "B",
         "research_synthesis": "B"
@@ -1731,7 +1728,7 @@
         "regulated_domains": "C",
         "research_synthesis": "C",
         "science_math": "C",
-        "software_eng": "C",
+        "software_eng": "B",
         "ui_visual": "B",
         "writing_creative": "C"
       },
@@ -1834,7 +1831,7 @@
       "execution": {
         "long_horizon": "B",
         "orchestration": "B",
-        "tool_use": "A",
+        "tool_use": "B",
         "vision_docs": "A"
       },
       "graded_effort": "xhigh",
@@ -1876,7 +1873,6 @@
         "research_synthesis": "B",
         "science_math": "B",
         "software_eng": "B",
-        "terminal_ops": "B",
         "ui_visual": "A"
       },
       "execution": {},
@@ -1885,7 +1881,6 @@
       "provisional_domains": [
         "fast_grunt",
         "perf_opt",
-        "terminal_ops",
         "ui_visual"
       ],
       "qualitative_domains": [],
@@ -1893,7 +1888,6 @@
       "sources_summary": [
         "epoch-ai",
         "intelligence-ai",
-        "terminal-bench",
         "open-evals"
       ],
       "traits": {
@@ -1977,7 +1971,7 @@
         "ui_visual": "C"
       },
       "execution": {
-        "orchestration": "B"
+        "orchestration": "C"
       },
       "graded_effort": "xhigh",
       "name": "Qwen4 35B-A3B",
@@ -2009,7 +2003,7 @@
         "research_synthesis": "A",
         "science_math": "B",
         "software_eng": "A",
-        "terminal_ops": "B",
+        "terminal_ops": "C",
         "ui_visual": "A"
       },
       "effort_notes": "High serves as the default practical ceiling; step up to xhigh only when extra reasoning tokens justify gains on hard coding or math.",
@@ -2037,9 +2031,9 @@
       "sources_summary": [
         "epoch-ai",
         "intelligence-ai",
-        "terminal-bench",
         "open-evals",
         "models-dev",
+        "terminal-bench",
         "qualitative-synthesis"
       ],
       "summary": "Multimodal Qwen flagship scoring top marks in coding, terminal ops, math, and long-horizon orchestration, though token-heavy in agent loops.",
@@ -2527,7 +2521,7 @@
         "research_synthesis": "A",
         "science_math": "A",
         "software_eng": "A",
-        "terminal_ops": "B",
+        "terminal_ops": "A",
         "ui_visual": "B",
         "writing_creative": "S"
       },
@@ -2544,6 +2538,7 @@
         "long_horizon",
         "multilingual",
         "office_deliverables",
+        "terminal_ops",
         "vision_docs",
         "writing_creative"
       ],
@@ -2552,8 +2547,7 @@
       "sources_summary": [
         "models-dev",
         "epoch-ai",
-        "open-evals",
-        "terminal-bench"
+        "open-evals"
       ],
       "traits": {
         "cost_tier": "$$$$"
@@ -2580,7 +2574,7 @@
       "effort_notes": "Medium stays close to high with minimal quality loss, whereas low drops sharply; xhigh/max add only tiny marginal gains.",
       "execution": {
         "long_horizon": "A",
-        "orchestration": "S",
+        "orchestration": "A",
         "tool_use": "A",
         "vision_docs": "A"
       },
@@ -2591,6 +2585,7 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
+        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -2604,7 +2599,6 @@
         "epoch-ai",
         "open-evals",
         "intelligence-ai",
-        "terminal-bench",
         "qualitative-synthesis"
       ],
       "summary": "Premium Anthropic reasoning model hitting top marks in software engineering, math, visual polish, and office deliverables across 1M context.",
@@ -2642,6 +2636,7 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
+        "terminal_ops",
         "tool_use",
         "writing_creative"
       ],
@@ -2651,8 +2646,7 @@
         "models-dev",
         "epoch-ai",
         "open-evals",
-        "intelligence-ai",
-        "terminal-bench"
+        "intelligence-ai"
       ],
       "traits": {
         "cost_tier": "$$$$"
@@ -2708,7 +2702,7 @@
       },
       "execution": {
         "long_horizon": "B",
-        "orchestration": "B",
+        "orchestration": "C",
         "vision_docs": "B"
       },
       "graded_effort": "high",
@@ -2718,6 +2712,7 @@
         "long_horizon",
         "multilingual",
         "orchestration",
+        "terminal_ops",
         "vision_docs"
       ],
       "qualitative_domains": [],
@@ -2726,8 +2721,7 @@
         "models-dev",
         "epoch-ai",
         "open-evals",
-        "intelligence-ai",
-        "terminal-bench"
+        "intelligence-ai"
       ],
       "traits": {
         "cost_tier": "$"
@@ -2953,7 +2947,7 @@
         "fast_grunt": "C",
         "multilingual": "A",
         "office_deliverables": "A",
-        "perf_opt": "B",
+        "perf_opt": "C",
         "regulated_domains": "S",
         "research_synthesis": "B",
         "science_math": "C",
@@ -3056,7 +3050,6 @@
         "research_synthesis": "B",
         "science_math": "B",
         "software_eng": "B",
-        "terminal_ops": "B",
         "ui_visual": "C",
         "writing_creative": "A"
       },
@@ -3076,7 +3069,6 @@
         "long_horizon",
         "multilingual",
         "orchestration",
-        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -3089,7 +3081,6 @@
         "models-dev",
         "epoch-ai",
         "open-evals",
-        "terminal-bench",
         "qualitative-synthesis"
       ],
       "summary": "Anthropic flagship tuned for complex architecture, deep research synthesis, and shell diagnostics across a 1M multimodal context.",
@@ -3111,7 +3102,7 @@
         "research_synthesis": "A",
         "science_math": "A",
         "software_eng": "A",
-        "terminal_ops": "A",
+        "terminal_ops": "B",
         "ui_visual": "A",
         "writing_creative": "A"
       },
@@ -3128,7 +3119,8 @@
         "computer_use",
         "fast_grunt",
         "long_horizon",
-        "multilingual"
+        "multilingual",
+        "terminal_ops"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -3136,8 +3128,7 @@
         "models-dev",
         "epoch-ai",
         "open-evals",
-        "intelligence-ai",
-        "terminal-bench"
+        "intelligence-ai"
       ],
       "traits": {
         "cost_tier": "$$$"
@@ -3157,8 +3148,8 @@
         "research_synthesis": "A",
         "science_math": "S",
         "software_eng": "S",
-        "terminal_ops": "S",
-        "ui_visual": "S",
+        "terminal_ops": "A",
+        "ui_visual": "A",
         "writing_creative": "S"
       },
       "execution": {
@@ -3174,6 +3165,7 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
+        "terminal_ops",
         "tool_use",
         "writing_creative"
       ],
@@ -3183,8 +3175,7 @@
         "models-dev",
         "epoch-ai",
         "open-evals",
-        "intelligence-ai",
-        "terminal-bench"
+        "intelligence-ai"
       ],
       "traits": {
         "cost_tier": "$$$"
@@ -3255,7 +3246,7 @@
       "domains": {
         "architecture": "C",
         "fast_grunt": "C",
-        "multilingual": "C",
+        "multilingual": "B",
         "office_deliverables": "B",
         "regulated_domains": "B",
         "research_synthesis": "C",
@@ -3391,13 +3382,13 @@
         "research_synthesis": "C",
         "science_math": "C",
         "software_eng": "B",
-        "terminal_ops": "C",
+        "terminal_ops": "S",
         "ui_visual": "C",
         "writing_creative": "B"
       },
       "execution": {
         "long_horizon": "B",
-        "orchestration": "C",
+        "orchestration": "B",
         "tool_use": "C",
         "vision_docs": "B"
       },
@@ -3409,6 +3400,7 @@
         "long_horizon",
         "multilingual",
         "orchestration",
+        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -3416,8 +3408,7 @@
       "sources_summary": [
         "models-dev",
         "epoch-ai",
-        "open-evals",
-        "terminal-bench"
+        "open-evals"
       ],
       "traits": {
         "cost_tier": "$$$"
@@ -3437,12 +3428,12 @@
         "science_math": "A",
         "software_eng": "A",
         "terminal_ops": "S",
-        "ui_visual": "S",
+        "ui_visual": "A",
         "writing_creative": "B"
       },
       "execution": {
         "long_horizon": "A",
-        "orchestration": "S",
+        "orchestration": "A",
         "tool_use": "A",
         "vision_docs": "B"
       },
@@ -3452,6 +3443,7 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
+        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -3460,8 +3452,7 @@
         "models-dev",
         "epoch-ai",
         "open-evals",
-        "intelligence-ai",
-        "terminal-bench"
+        "intelligence-ai"
       ],
       "traits": {
         "cost_tier": "$$$"
@@ -3813,7 +3804,7 @@
     "bytedance-seed/seed-2.1-lite": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "A"
+        "fast_grunt": "S"
       },
       "execution": {},
       "graded_effort": "default",
@@ -3917,7 +3908,7 @@
       "traits": {
         "cost_tier": "$$"
       },
-      "updated_at": "2026-06-23T00:00:00Z"
+      "updated_at": "2026-11-05T00:00:00Z"
     },
     "bytedance-seed/seed-oss-36b-instruct": {
       "confidence": "provisional",
@@ -4661,8 +4652,7 @@
         "architecture",
         "fast_grunt",
         "multilingual",
-        "office_deliverables",
-        "research_synthesis"
+        "office_deliverables"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -5040,7 +5030,6 @@
         "research_synthesis": "B",
         "science_math": "B",
         "software_eng": "C",
-        "terminal_ops": "C",
         "ui_visual": "B"
       },
       "execution": {
@@ -5053,7 +5042,6 @@
         "fast_grunt",
         "long_horizon",
         "orchestration",
-        "terminal_ops",
         "ui_visual"
       ],
       "qualitative_domains": [],
@@ -5061,8 +5049,7 @@
       "sources_summary": [
         "models-dev",
         "epoch-ai",
-        "intelligence-ai",
-        "terminal-bench"
+        "intelligence-ai"
       ],
       "traits": {
         "cost_tier": "$$"
@@ -5120,13 +5107,12 @@
         "research_synthesis": "B",
         "science_math": "B",
         "software_eng": "B",
-        "terminal_ops": "B",
         "ui_visual": "B"
       },
       "effort_notes": "Never turn reasoning off (none collapses catastrophically); high provides solid accuracy with max adding modest gains on hard tasks.",
       "execution": {
         "long_horizon": "A",
-        "orchestration": "B",
+        "orchestration": "A",
         "tool_use": "S"
       },
       "graded_effort": "max",
@@ -5136,7 +5122,6 @@
         "fast_grunt",
         "long_horizon",
         "orchestration",
-        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -5148,8 +5133,8 @@
         "epoch-ai",
         "open-evals",
         "intelligence-ai",
-        "terminal-bench",
         "models-dev",
+        "terminal-bench",
         "qualitative-synthesis"
       ],
       "summary": "Open-weight budget multimodal DeepSeek model pairing strong architecture and office marks with heavy reasoning-token volume.",
@@ -5183,22 +5168,18 @@
     "fireworks/ember-1": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "C",
-        "software_eng": "B",
-        "terminal_ops": "B"
+        "fast_grunt": "C"
       },
       "execution": {},
-      "graded_effort": "none",
+      "graded_effort": "default",
       "name": "Ember-1",
       "provisional_domains": [
-        "fast_grunt",
-        "software_eng",
-        "terminal_ops"
+        "fast_grunt"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
       "sources_summary": [
-        "terminal-bench"
+        "models-dev"
       ],
       "traits": {
         "cost_tier": "$$$"
@@ -5881,12 +5862,11 @@
         "fast_grunt": "C",
         "multilingual": "A",
         "office_deliverables": "B",
-        "perf_opt": "B",
+        "perf_opt": "C",
         "regulated_domains": "A",
         "research_synthesis": "A",
         "science_math": "B",
         "software_eng": "C",
-        "terminal_ops": "C",
         "ui_visual": "C",
         "writing_creative": "A"
       },
@@ -5904,7 +5884,6 @@
         "long_horizon",
         "multilingual",
         "orchestration",
-        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -5914,7 +5893,6 @@
         "epoch-ai",
         "open-evals",
         "intelligence-ai",
-        "terminal-bench",
         "qualitative-synthesis"
       ],
       "summary": "The benchmark grades favor shell tasks over office deliverables. Agent choice matters when reading the terminal results: Epoch reports higher accuracy with TongAgents than with Gemini CLI.",
@@ -6053,7 +6031,7 @@
         "architecture": "B",
         "fast_grunt": "B",
         "multilingual": "A",
-        "office_deliverables": "B",
+        "office_deliverables": "C",
         "perf_opt": "C",
         "regulated_domains": "B",
         "research_synthesis": "A",
@@ -6124,8 +6102,7 @@
       "sources_summary": [
         "models-dev",
         "epoch-ai",
-        "open-evals",
-        "terminal-bench"
+        "open-evals"
       ],
       "traits": {
         "cost_tier": "$$"
@@ -6145,7 +6122,7 @@
         "research_synthesis": "A",
         "science_math": "A",
         "software_eng": "B",
-        "terminal_ops": "C",
+        "terminal_ops": "A",
         "ui_visual": "B",
         "writing_creative": "A"
       },
@@ -6153,7 +6130,7 @@
       "execution": {
         "long_horizon": "B",
         "orchestration": "B",
-        "tool_use": "C",
+        "tool_use": "B",
         "vision_docs": "A"
       },
       "graded_effort": "high",
@@ -6164,6 +6141,7 @@
         "long_horizon",
         "multilingual",
         "orchestration",
+        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -6173,7 +6151,6 @@
         "epoch-ai",
         "open-evals",
         "intelligence-ai",
-        "terminal-bench",
         "qualitative-synthesis"
       ],
       "summary": "Flash earned stronger benchmark grades for software engineering and interface design than for office deliverables. It accepts a million tokens of context and can return up to 65,536 tokens of text.",
@@ -6186,15 +6163,14 @@
       "confidence": "established",
       "domains": {
         "architecture": "A",
-        "fast_grunt": "C",
+        "fast_grunt": "B",
         "multilingual": "S",
-        "office_deliverables": "S",
+        "office_deliverables": "A",
         "perf_opt": "A",
         "regulated_domains": "S",
         "research_synthesis": "S",
         "science_math": "A",
         "software_eng": "A",
-        "terminal_ops": "A",
         "ui_visual": "A",
         "writing_creative": "S"
       },
@@ -6211,7 +6187,6 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
-        "terminal_ops",
         "tool_use",
         "vision_docs",
         "writing_creative"
@@ -6222,7 +6197,6 @@
         "epoch-ai",
         "open-evals",
         "intelligence-ai",
-        "terminal-bench",
         "models-dev",
         "qualitative-synthesis"
       ],
@@ -6243,16 +6217,15 @@
         "regulated_domains": "S",
         "research_synthesis": "S",
         "science_math": "S",
-        "software_eng": "S",
-        "terminal_ops": "S",
-        "ui_visual": "S",
+        "software_eng": "A",
+        "ui_visual": "A",
         "writing_creative": "S"
       },
       "effort_notes": "Medium beat both low and high on ARC-AGI-1 and ARC-AGI-2. The terminal benchmark used high without a matched medium run.",
       "execution": {
         "long_horizon": "S",
         "orchestration": "S",
-        "tool_use": "S",
+        "tool_use": "A",
         "vision_docs": "S"
       },
       "graded_effort": "high",
@@ -6261,7 +6234,6 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
-        "terminal_ops",
         "tool_use",
         "vision_docs",
         "writing_creative"
@@ -6293,14 +6265,13 @@
         "research_synthesis": "A",
         "science_math": "A",
         "software_eng": "A",
-        "terminal_ops": "A",
         "ui_visual": "A",
         "writing_creative": "A"
       },
       "effort_notes": "On ARC-AGI-2, moving from low to medium gave the largest gain. High and xhigh each added less; high and xhigh tied on ARC-AGI-1.",
       "execution": {
         "long_horizon": "A",
-        "orchestration": "S",
+        "orchestration": "A",
         "tool_use": "A"
       },
       "graded_effort": "high",
@@ -6310,7 +6281,6 @@
         "long_horizon",
         "multilingual",
         "perf_opt",
-        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -6320,7 +6290,6 @@
         "epoch-ai",
         "open-evals",
         "intelligence-ai",
-        "terminal-bench",
         "qualitative-synthesis"
       ],
       "summary": "Hydrogen targets everyday coding and agent workflows. At the listed base rates, its input and output tokens each cost half as much as Neon's.",
@@ -6341,8 +6310,7 @@
         "research_synthesis": "S",
         "science_math": "S",
         "software_eng": "S",
-        "terminal_ops": "A",
-        "ui_visual": "S",
+        "ui_visual": "A",
         "writing_creative": "S"
       },
       "effort_notes": "Low and medium tied on both ARC-AGI puzzle sets; high scored lower on both. These comparisons cover puzzles only.",
@@ -6357,7 +6325,6 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
-        "terminal_ops",
         "tool_use",
         "writing_creative"
       ],
@@ -6367,8 +6334,8 @@
         "epoch-ai",
         "open-evals",
         "intelligence-ai",
-        "terminal-bench",
         "models-dev",
+        "terminal-bench",
         "qualitative-synthesis"
       ],
       "summary": "Neon targets repository and terminal work and accepts a million tokens of context. With Antigravity CLI at xhigh effort, it solved most tasks on Terminal-Bench 4.1.",
@@ -6737,7 +6704,6 @@
         "architecture",
         "multilingual",
         "office_deliverables",
-        "regulated_domains",
         "science_math",
         "software_eng"
       ],
@@ -7831,8 +7797,7 @@
       "name": "Llama 4 Maverick 17B Instruct",
       "provisional_domains": [
         "fast_grunt",
-        "software_eng",
-        "ui_visual"
+        "software_eng"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -7978,7 +7943,8 @@
       "provisional_domains": [
         "fast_grunt",
         "long_horizon",
-        "orchestration"
+        "orchestration",
+        "terminal_ops"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -7986,8 +7952,7 @@
         "models-dev",
         "epoch-ai",
         "open-evals",
-        "intelligence-ai",
-        "terminal-bench"
+        "intelligence-ai"
       ],
       "traits": {
         "cost_tier": "$"
@@ -7997,11 +7962,11 @@
     "meta/muse-ember-1.1": {
       "confidence": "established",
       "domains": {
-        "fast_grunt": "S",
+        "fast_grunt": "A",
         "research_synthesis": "C",
         "science_math": "B",
         "software_eng": "A",
-        "terminal_ops": "B",
+        "terminal_ops": "C",
         "ui_visual": "B"
       },
       "execution": {
@@ -8014,6 +7979,7 @@
         "fast_grunt",
         "orchestration",
         "research_synthesis",
+        "software_eng",
         "terminal_ops",
         "tool_use",
         "ui_visual"
@@ -8022,7 +7988,6 @@
       "recommended_efforts": {},
       "sources_summary": [
         "epoch-ai",
-        "terminal-bench",
         "open-evals"
       ],
       "traits": {
@@ -8133,7 +8098,6 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
-        "office_deliverables",
         "orchestration",
         "perf_opt",
         "tool_use"
@@ -8220,7 +8184,7 @@
         "regulated_domains": "B",
         "research_synthesis": "B",
         "software_eng": "B",
-        "ui_visual": "B"
+        "ui_visual": "C"
       },
       "execution": {},
       "graded_effort": "max",
@@ -8253,7 +8217,7 @@
         "research_synthesis": "A",
         "science_math": "A",
         "software_eng": "A",
-        "terminal_ops": "A",
+        "terminal_ops": "C",
         "ui_visual": "A",
         "writing_creative": "A"
       },
@@ -8281,8 +8245,7 @@
         "models-dev",
         "epoch-ai",
         "open-evals",
-        "intelligence-ai",
-        "terminal-bench"
+        "intelligence-ai"
       ],
       "traits": {
         "cost_tier": "$$$"
@@ -8293,7 +8256,7 @@
       "confidence": "established",
       "domains": {
         "software_eng": "A",
-        "terminal_ops": "A",
+        "terminal_ops": "B",
         "ui_visual": "A"
       },
       "execution": {
@@ -8780,7 +8743,6 @@
         "research_synthesis": "C",
         "science_math": "C",
         "software_eng": "C",
-        "terminal_ops": "C",
         "ui_visual": "C",
         "writing_creative": "C"
       },
@@ -8800,8 +8762,7 @@
         "long_horizon",
         "multilingual",
         "orchestration",
-        "perf_opt",
-        "terminal_ops"
+        "perf_opt"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {
@@ -9060,7 +9021,7 @@
       "traits": {
         "cost_tier": "$$"
       },
-      "updated_at": "2025-03-20T00:00:00Z"
+      "updated_at": "2026-04-28T00:00:00Z"
     },
     "mistral/magistral-small-2506": {
       "confidence": "provisional",
@@ -9460,15 +9421,14 @@
         "research_synthesis": "C",
         "science_math": "C",
         "software_eng": "B",
-        "terminal_ops": "B",
         "ui_visual": "B",
         "writing_creative": "C"
       },
       "effort_notes": "Evaluated primarily at high reasoning effort; lower-effort matched comparison data is unavailable.",
       "execution": {
-        "long_horizon": "B",
+        "long_horizon": "C",
         "orchestration": "B",
-        "tool_use": "A",
+        "tool_use": "B",
         "vision_docs": "C"
       },
       "graded_effort": "high",
@@ -9480,7 +9440,6 @@
         "multilingual",
         "orchestration",
         "perf_opt",
-        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -9491,8 +9450,8 @@
         "epoch-ai",
         "open-evals",
         "intelligence-ai",
-        "terminal-bench",
         "models-dev",
+        "terminal-bench",
         "qualitative-synthesis"
       ],
       "summary": "Open-weight Mistral 1M multimodal MoE offering solid visual UI work and cheap throughput, while trailing frontier peers in research and office tasks.",
@@ -9521,7 +9480,7 @@
       "traits": {
         "cost_tier": "$$"
       },
-      "updated_at": "2025-12-02T00:00:00Z"
+      "updated_at": "2026-10-05T00:00:00Z"
     },
     "mistral/mistral-medium-2505": {
       "confidence": "provisional",
@@ -9579,7 +9538,7 @@
     "mistral/mistral-medium-3": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "B"
+        "fast_grunt": "C"
       },
       "execution": {},
       "graded_effort": "default",
@@ -9675,27 +9634,6 @@
         "cost_tier": "$"
       },
       "updated_at": "2024-07-18T00:00:00Z"
-    },
-    "mistral/mistral-saba": {
-      "confidence": "provisional",
-      "domains": {
-        "fast_grunt": "A"
-      },
-      "execution": {},
-      "graded_effort": "default",
-      "name": "Saba",
-      "provisional_domains": [
-        "fast_grunt"
-      ],
-      "qualitative_domains": [],
-      "recommended_efforts": {},
-      "sources_summary": [
-        "models-dev"
-      ],
-      "traits": {
-        "cost_tier": "$"
-      },
-      "updated_at": "2025-02-17T00:00:00Z"
     },
     "mistral/mistral-small-24b-instruct-2501": {
       "confidence": "established",
@@ -9860,8 +9798,7 @@
       "name": "Mistral Small 3.2 24B",
       "provisional_domains": [
         "fast_grunt",
-        "software_eng",
-        "ui_visual"
+        "software_eng"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -9894,27 +9831,6 @@
         "cost_tier": "$"
       },
       "updated_at": "2026-03-16T00:00:00Z"
-    },
-    "mistral/mixtral-8x22b-instruct": {
-      "confidence": "provisional",
-      "domains": {
-        "fast_grunt": "C"
-      },
-      "execution": {},
-      "graded_effort": "default",
-      "name": "Mixtral 8x22B Instruct",
-      "provisional_domains": [
-        "fast_grunt"
-      ],
-      "qualitative_domains": [],
-      "recommended_efforts": {},
-      "sources_summary": [
-        "models-dev"
-      ],
-      "traits": {
-        "cost_tier": "$$"
-      },
-      "updated_at": "2024-04-17T00:00:00Z"
     },
     "mistral/mixtral-8x7b-instruct-v0.1": {
       "confidence": "established",
@@ -10100,27 +10016,6 @@
         "cost_tier": "$"
       },
       "updated_at": "2026-08-13T00:00:00Z"
-    },
-    "moondream/moondream3.1-9b-a2b": {
-      "confidence": "provisional",
-      "domains": {
-        "fast_grunt": "B"
-      },
-      "execution": {},
-      "graded_effort": "default",
-      "name": "Moondream 3.1",
-      "provisional_domains": [
-        "fast_grunt"
-      ],
-      "qualitative_domains": [],
-      "recommended_efforts": {},
-      "sources_summary": [
-        "models-dev"
-      ],
-      "traits": {
-        "cost_tier": "$$"
-      },
-      "updated_at": "2026-07-07T00:00:00Z"
     },
     "moonshotai/kimi-k2": {
       "confidence": "provisional",
@@ -10401,7 +10296,7 @@
     "moonshotai/kimi-k3": {
       "confidence": "established",
       "domains": {
-        "architecture": "B",
+        "architecture": "C",
         "cybersecurity": "B",
         "fast_grunt": "C",
         "multilingual": "A",
@@ -10411,14 +10306,13 @@
         "research_synthesis": "B",
         "science_math": "B",
         "software_eng": "A",
-        "terminal_ops": "B",
         "ui_visual": "A",
         "writing_creative": "A"
       },
       "execution": {
         "long_horizon": "C",
         "orchestration": "C",
-        "tool_use": "B",
+        "tool_use": "C",
         "vision_docs": "B"
       },
       "graded_effort": "max",
@@ -10429,7 +10323,6 @@
         "long_horizon",
         "multilingual",
         "orchestration",
-        "terminal_ops",
         "tool_use",
         "vision_docs"
       ],
@@ -10439,8 +10332,7 @@
         "models-dev",
         "epoch-ai",
         "open-evals",
-        "intelligence-ai",
-        "terminal-bench"
+        "intelligence-ai"
       ],
       "traits": {
         "cost_tier": "$$$"
@@ -10460,13 +10352,13 @@
         "research_synthesis": "A",
         "science_math": "A",
         "software_eng": "A",
-        "terminal_ops": "A",
+        "terminal_ops": "B",
         "ui_visual": "A",
         "writing_creative": "A"
       },
       "effort_notes": "Configured for max always-on reasoning in OpenRouter; keeps terminal agent token usage relatively lean compared to peers.",
       "execution": {
-        "long_horizon": "A",
+        "long_horizon": "B",
         "orchestration": "B",
         "tool_use": "B"
       },
@@ -10490,8 +10382,8 @@
         "epoch-ai",
         "open-evals",
         "intelligence-ai",
-        "terminal-bench",
         "models-dev",
+        "terminal-bench",
         "qualitative-synthesis"
       ],
       "summary": "Open-weight Moonshot model with 1M text/image/video context, top-tier coding and UI polish, and strong CLI execution.",
@@ -10929,7 +10821,6 @@
       "name": "Nemotron 3.5 Lightning 30B A3B",
       "provisional_domains": [
         "fast_grunt",
-        "office_deliverables",
         "research_synthesis",
         "software_eng"
       ],
@@ -11191,8 +11082,7 @@
       "provisional_domains": [
         "fast_grunt",
         "research_synthesis",
-        "software_eng",
-        "ui_visual"
+        "software_eng"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -11664,7 +11554,7 @@
         "writing_creative": "C"
       },
       "execution": {
-        "tool_use": "B",
+        "tool_use": "C",
         "vision_docs": "C"
       },
       "graded_effort": "high",
@@ -11899,7 +11789,6 @@
         "regulated_domains": "C",
         "science_math": "C",
         "software_eng": "C",
-        "terminal_ops": "C",
         "ui_visual": "C",
         "writing_creative": "C"
       },
@@ -11914,7 +11803,6 @@
         "multilingual",
         "office_deliverables",
         "science_math",
-        "terminal_ops",
         "ui_visual"
       ],
       "qualitative_domains": [],
@@ -11922,7 +11810,6 @@
       "sources_summary": [
         "models-dev",
         "intelligence-ai",
-        "terminal-bench",
         "open-evals"
       ],
       "traits": {
@@ -12017,7 +11904,6 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
-        "office_deliverables",
         "orchestration",
         "tool_use"
       ],
@@ -12135,7 +12021,6 @@
         "research_synthesis": "C",
         "science_math": "C",
         "software_eng": "C",
-        "terminal_ops": "C",
         "ui_visual": "C",
         "writing_creative": "C"
       },
@@ -12150,8 +12035,7 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
-        "orchestration",
-        "terminal_ops"
+        "orchestration"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -12159,7 +12043,6 @@
         "models-dev",
         "epoch-ai",
         "intelligence-ai",
-        "terminal-bench",
         "open-evals"
       ],
       "traits": {
@@ -12178,8 +12061,8 @@
         "regulated_domains": "A",
         "research_synthesis": "A",
         "science_math": "A",
-        "software_eng": "A",
-        "terminal_ops": "B",
+        "software_eng": "B",
+        "terminal_ops": "A",
         "ui_visual": "B",
         "writing_creative": "A"
       },
@@ -12198,6 +12081,7 @@
         "multilingual",
         "office_deliverables",
         "orchestration",
+        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -12210,8 +12094,8 @@
       "sources_summary": [
         "models-dev",
         "epoch-ai",
-        "terminal-bench",
         "open-evals",
+        "terminal-bench",
         "qualitative-synthesis"
       ],
       "summary": "Capable mid-2026 OpenAI generalist scoring strongly in architecture, terminal operations, and research across a 1.05M multimodal context.",
@@ -12233,7 +12117,6 @@
         "research_synthesis": "B",
         "science_math": "A",
         "software_eng": "C",
-        "terminal_ops": "B",
         "ui_visual": "C",
         "writing_creative": "B"
       },
@@ -12250,7 +12133,6 @@
         "long_horizon",
         "multilingual",
         "orchestration",
-        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -12259,7 +12141,6 @@
         "models-dev",
         "epoch-ai",
         "intelligence-ai",
-        "terminal-bench",
         "open-evals"
       ],
       "traits": {
@@ -12280,8 +12161,8 @@
         "research_synthesis": "S",
         "science_math": "S",
         "software_eng": "A",
-        "terminal_ops": "A",
-        "ui_visual": "S",
+        "terminal_ops": "B",
+        "ui_visual": "A",
         "writing_creative": "B"
       },
       "effort_notes": "Medium delivers nearly identical quality to high/xhigh/max across matched evals; low drops noticeably and none degrades sharply.",
@@ -12298,6 +12179,7 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
+        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -12309,8 +12191,8 @@
         "models-dev",
         "epoch-ai",
         "intelligence-ai",
-        "terminal-bench",
         "open-evals",
+        "terminal-bench",
         "qualitative-synthesis"
       ],
       "summary": "Heavyweight OpenAI planner combining top-tier architecture, math, research synthesis, and tool use with lean terminal token usage.",
@@ -12375,7 +12257,7 @@
         "research_synthesis": "B",
         "science_math": "B",
         "software_eng": "B",
-        "terminal_ops": "C",
+        "terminal_ops": "B",
         "ui_visual": "B",
         "writing_creative": "C"
       },
@@ -12393,6 +12275,7 @@
         "long_horizon",
         "multilingual",
         "orchestration",
+        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -12401,13 +12284,33 @@
         "models-dev",
         "epoch-ai",
         "intelligence-ai",
-        "terminal-bench",
         "open-evals"
       ],
       "traits": {
         "cost_tier": "$"
       },
       "updated_at": "2026-09-22T00:00:00Z"
+    },
+    "openai/gpt-6-luna-healthcare": {
+      "confidence": "provisional",
+      "domains": {
+        "fast_grunt": "A"
+      },
+      "execution": {},
+      "graded_effort": "default",
+      "name": "GPT-6 Luna Healthcare",
+      "provisional_domains": [
+        "fast_grunt"
+      ],
+      "qualitative_domains": [],
+      "recommended_efforts": {},
+      "sources_summary": [
+        "models-dev"
+      ],
+      "traits": {
+        "cost_tier": "$"
+      },
+      "updated_at": "2026-12-11T00:00:00Z"
     },
     "openai/gpt-6-sol": {
       "confidence": "established",
@@ -12439,6 +12342,7 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
+        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -12447,7 +12351,6 @@
         "models-dev",
         "epoch-ai",
         "intelligence-ai",
-        "terminal-bench",
         "open-evals"
       ],
       "traits": {
@@ -12460,16 +12363,16 @@
       "domains": {
         "architecture": "S",
         "fast_grunt": "B",
-        "multilingual": "A",
+        "multilingual": "B",
         "office_deliverables": "A",
         "perf_opt": "S",
         "regulated_domains": "A",
         "research_synthesis": "S",
         "science_math": "S",
         "software_eng": "A",
-        "terminal_ops": "A",
+        "terminal_ops": "B",
         "ui_visual": "A",
-        "writing_creative": "A"
+        "writing_creative": "B"
       },
       "effort_notes": "Medium hits a strong cost/quality balance; stepping up to high yields meaningful gains on harder coding, whereas xhigh/max add little.",
       "execution": {
@@ -12497,8 +12400,8 @@
         "epoch-ai",
         "open-evals",
         "intelligence-ai",
-        "terminal-bench",
         "models-dev",
+        "terminal-bench",
         "qualitative-synthesis"
       ],
       "summary": "Cost-efficient OpenAI workhorse excelling at math, visual UI polish, and terminal execution while preserving compact token output.",
@@ -12541,7 +12444,7 @@
         "research_synthesis": "A",
         "science_math": "A",
         "software_eng": "A",
-        "terminal_ops": "A",
+        "terminal_ops": "S",
         "ui_visual": "A",
         "writing_creative": "B"
       },
@@ -12557,6 +12460,7 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
+        "terminal_ops",
         "tool_use",
         "ui_visual"
       ],
@@ -12565,13 +12469,33 @@
       "sources_summary": [
         "epoch-ai",
         "intelligence-ai",
-        "terminal-bench",
         "open-evals"
       ],
       "traits": {
         "cost_tier": "$$"
       },
       "updated_at": "2026-10-26T00:00:00Z"
+    },
+    "openai/gpt-6.1-terra-healthcare": {
+      "confidence": "provisional",
+      "domains": {
+        "fast_grunt": "B"
+      },
+      "execution": {},
+      "graded_effort": "default",
+      "name": "GPT-6.1 Terra Healthcare",
+      "provisional_domains": [
+        "fast_grunt"
+      ],
+      "qualitative_domains": [],
+      "recommended_efforts": {},
+      "sources_summary": [
+        "models-dev"
+      ],
+      "traits": {
+        "cost_tier": "$$"
+      },
+      "updated_at": "2026-12-11T00:00:00Z"
     },
     "openai/gpt-6.2-astra": {
       "confidence": "established",
@@ -12586,8 +12510,8 @@
         "research_synthesis": "S",
         "science_math": "S",
         "software_eng": "A",
-        "terminal_ops": "S",
-        "ui_visual": "S",
+        "terminal_ops": "A",
+        "ui_visual": "A",
         "writing_creative": "B"
       },
       "effort_notes": "Medium captures nearly all of high/xhigh quality at much lower token spend; step up to high for architecture and tough shell tasks.",
@@ -12604,6 +12528,7 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
+        "terminal_ops",
         "tool_use",
         "ui_visual",
         "vision_docs"
@@ -12617,9 +12542,9 @@
       "sources_summary": [
         "epoch-ai",
         "intelligence-ai",
-        "terminal-bench",
         "open-evals",
         "models-dev",
+        "terminal-bench",
         "qualitative-synthesis"
       ],
       "summary": "Flagship late-2026 reasoning model pairing top-tier planning, math, and CLI execution with compact token output across a 1.05M context.",
@@ -12663,8 +12588,8 @@
         "research_synthesis": "A",
         "science_math": "A",
         "software_eng": "A",
-        "terminal_ops": "A",
-        "ui_visual": "S",
+        "terminal_ops": "C",
+        "ui_visual": "A",
         "writing_creative": "B"
       },
       "execution": {
@@ -12691,7 +12616,6 @@
       "sources_summary": [
         "epoch-ai",
         "intelligence-ai",
-        "terminal-bench",
         "open-evals"
       ],
       "traits": {
@@ -12729,21 +12653,49 @@
         "regulated_domains": "S",
         "research_synthesis": "S",
         "software_eng": "S",
-        "terminal_ops": "S"
+        "terminal_ops": "B",
+        "ui_visual": "S"
       },
-      "execution": {},
+      "execution": {
+        "orchestration": "S",
+        "tool_use": "S"
+      },
       "graded_effort": "max",
       "name": "GPT-6.3 Astra",
       "provisional_domains": [
         "fast_grunt",
         "research_synthesis",
-        "terminal_ops"
+        "software_eng",
+        "terminal_ops",
+        "tool_use",
+        "ui_visual"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
       "sources_summary": [
-        "intelligence-ai",
-        "terminal-bench"
+        "open-evals",
+        "intelligence-ai"
+      ],
+      "traits": {
+        "cost_tier": "$$$$"
+      },
+      "updated_at": "2026-12-11T00:00:00Z"
+    },
+    "openai/gpt-6.3-astra-healthcare": {
+      "confidence": "provisional",
+      "domains": {
+        "fast_grunt": "C"
+      },
+      "execution": {},
+      "graded_effort": "default",
+      "name": "GPT-6.3 Astra Healthcare",
+      "provisional_domains": [
+        "fast_grunt"
+      ],
+      "qualitative_domains": [],
+      "recommended_efforts": {},
+      "sources_summary": [
+        "models-dev"
       ],
       "traits": {
         "cost_tier": "$$$$"
@@ -12895,6 +12847,7 @@
         "fast_grunt",
         "multilingual",
         "office_deliverables",
+        "software_eng",
         "ui_visual",
         "writing_creative"
       ],
@@ -13814,27 +13767,6 @@
       },
       "updated_at": "2024-08-13T00:00:00Z"
     },
-    "sao10k/l3.1-euryale-70b": {
-      "confidence": "provisional",
-      "domains": {
-        "fast_grunt": "B"
-      },
-      "execution": {},
-      "graded_effort": "default",
-      "name": "Llama 3.1 Euryale 70B v2.2",
-      "provisional_domains": [
-        "fast_grunt"
-      ],
-      "qualitative_domains": [],
-      "recommended_efforts": {},
-      "sources_summary": [
-        "models-dev"
-      ],
-      "traits": {
-        "cost_tier": "$$"
-      },
-      "updated_at": "2024-08-28T00:00:00Z"
-    },
     "sao10k/l3.3-euryale-70b": {
       "confidence": "provisional",
       "domains": {
@@ -13989,7 +13921,7 @@
       "domains": {
         "architecture": "A",
         "cybersecurity": "A",
-        "fast_grunt": "B",
+        "fast_grunt": "A",
         "office_deliverables": "A",
         "regulated_domains": "A",
         "research_synthesis": "A",
@@ -14422,10 +14354,10 @@
         "ui_visual": "C"
       },
       "execution": {
-        "orchestration": "A",
+        "orchestration": "B",
         "tool_use": "B"
       },
-      "graded_effort": "max",
+      "graded_effort": "default",
       "name": "Hy4",
       "provisional_domains": [
         "cybersecurity",
@@ -14439,8 +14371,7 @@
       "recommended_efforts": {},
       "sources_summary": [
         "open-evals",
-        "intelligence-ai",
-        "terminal-bench"
+        "intelligence-ai"
       ],
       "traits": {
         "cost_tier": "$$"
@@ -14456,23 +14387,20 @@
         "regulated_domains": "C",
         "research_synthesis": "C",
         "software_eng": "C",
-        "terminal_ops": "C",
         "ui_visual": "C"
       },
       "execution": {},
-      "graded_effort": "none",
+      "graded_effort": "default",
       "name": "Hy4 flash",
       "provisional_domains": [
         "fast_grunt",
-        "research_synthesis",
-        "terminal_ops"
+        "research_synthesis"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
       "sources_summary": [
         "open-evals",
-        "intelligence-ai",
-        "terminal-bench"
+        "intelligence-ai"
       ],
       "traits": {
         "cost_tier": "$"
@@ -14480,30 +14408,28 @@
       "updated_at": "2026-11-16T00:00:00Z"
     },
     "tencent/hy4-preview": {
-      "confidence": "established",
+      "confidence": "provisional",
       "domains": {
         "fast_grunt": "B",
         "office_deliverables": "C",
         "science_math": "B",
         "software_eng": "B",
-        "terminal_ops": "B",
         "ui_visual": "B"
       },
       "execution": {},
-      "graded_effort": "max",
+      "graded_effort": "default",
       "name": "Hy4 preview",
       "provisional_domains": [
         "fast_grunt",
         "office_deliverables",
         "science_math",
-        "terminal_ops",
+        "software_eng",
         "ui_visual"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
       "sources_summary": [
         "epoch-ai",
-        "terminal-bench",
         "open-evals"
       ],
       "traits": {
@@ -14586,7 +14512,6 @@
         "research_synthesis": "C",
         "science_math": "C",
         "software_eng": "C",
-        "terminal_ops": "C",
         "ui_visual": "C",
         "writing_creative": "C"
       },
@@ -14602,7 +14527,6 @@
         "long_horizon",
         "multilingual",
         "orchestration",
-        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -14610,8 +14534,7 @@
       "sources_summary": [
         "epoch-ai",
         "open-evals",
-        "intelligence-ai",
-        "terminal-bench"
+        "intelligence-ai"
       ],
       "traits": {
         "cost_tier": "$$"
@@ -14629,7 +14552,6 @@
         "research_synthesis": "C",
         "science_math": "C",
         "software_eng": "C",
-        "terminal_ops": "C",
         "ui_visual": "C",
         "writing_creative": "C"
       },
@@ -14646,7 +14568,6 @@
         "long_horizon",
         "multilingual",
         "orchestration",
-        "terminal_ops",
         "tool_use",
         "ui_visual"
       ],
@@ -14739,7 +14660,6 @@
         "research_synthesis": "C",
         "science_math": "C",
         "software_eng": "C",
-        "terminal_ops": "C",
         "ui_visual": "C",
         "writing_creative": "C"
       },
@@ -14750,15 +14670,13 @@
       "name": "Inkling Small",
       "provisional_domains": [
         "fast_grunt",
-        "multilingual",
-        "terminal_ops"
+        "multilingual"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
       "sources_summary": [
         "epoch-ai",
         "intelligence-ai",
-        "terminal-bench",
         "open-evals"
       ],
       "traits": {
@@ -15050,7 +14968,7 @@
     "vivgrid/viv-fast": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "A"
+        "fast_grunt": "S"
       },
       "execution": {},
       "graded_effort": "default",
@@ -15361,7 +15279,7 @@
       "confidence": "established",
       "domains": {
         "architecture": "C",
-        "fast_grunt": "B",
+        "fast_grunt": "C",
         "multilingual": "B",
         "office_deliverables": "B",
         "perf_opt": "C",
@@ -15369,7 +15287,6 @@
         "research_synthesis": "B",
         "science_math": "C",
         "software_eng": "B",
-        "terminal_ops": "C",
         "ui_visual": "C",
         "writing_creative": "B"
       },
@@ -15386,7 +15303,6 @@
         "long_horizon",
         "multilingual",
         "orchestration",
-        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -15394,8 +15310,7 @@
       "sources_summary": [
         "models-dev",
         "epoch-ai",
-        "open-evals",
-        "terminal-bench"
+        "open-evals"
       ],
       "traits": {
         "cost_tier": "$$"
@@ -15414,7 +15329,7 @@
         "research_synthesis": "B",
         "science_math": "B",
         "software_eng": "B",
-        "terminal_ops": "B",
+        "terminal_ops": "A",
         "ui_visual": "B",
         "writing_creative": "B"
       },
@@ -15432,6 +15347,7 @@
         "long_horizon",
         "multilingual",
         "orchestration",
+        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -15486,6 +15402,7 @@
         "long_horizon",
         "multilingual",
         "orchestration",
+        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -15741,21 +15658,19 @@
         "research_synthesis": "C",
         "science_math": "C",
         "software_eng": "B",
-        "terminal_ops": "C",
         "ui_visual": "B",
         "writing_creative": "C"
       },
       "execution": {
         "vision_docs": "C"
       },
-      "graded_effort": "none",
+      "graded_effort": "default",
       "name": "MiMo-V2.6-Flash",
       "provisional_domains": [
         "fast_grunt",
         "multilingual",
         "perf_opt",
         "research_synthesis",
-        "terminal_ops",
         "ui_visual"
       ],
       "qualitative_domains": [],
@@ -15764,7 +15679,6 @@
         "models-dev",
         "epoch-ai",
         "intelligence-ai",
-        "terminal-bench",
         "open-evals"
       ],
       "traits": {
@@ -15798,7 +15712,7 @@
       "domains": {
         "architecture": "B",
         "cybersecurity": "A",
-        "fast_grunt": "B",
+        "fast_grunt": "A",
         "multilingual": "B",
         "office_deliverables": "B",
         "perf_opt": "C",
@@ -15806,17 +15720,16 @@
         "research_synthesis": "B",
         "science_math": "A",
         "software_eng": "B",
-        "terminal_ops": "B",
         "ui_visual": "B",
         "writing_creative": "B"
       },
       "execution": {
         "long_horizon": "B",
-        "orchestration": "C",
-        "tool_use": "C",
+        "orchestration": "B",
+        "tool_use": "A",
         "vision_docs": "C"
       },
-      "graded_effort": "none",
+      "graded_effort": "default",
       "name": "MiMo-V2.6-Pro",
       "provisional_domains": [
         "cybersecurity",
@@ -15826,7 +15739,6 @@
         "orchestration",
         "perf_opt",
         "research_synthesis",
-        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -15835,8 +15747,7 @@
         "models-dev",
         "epoch-ai",
         "open-evals",
-        "intelligence-ai",
-        "terminal-bench"
+        "intelligence-ai"
       ],
       "traits": {
         "cost_tier": "$$"
@@ -16187,7 +16098,7 @@
       "domains": {
         "architecture": "C",
         "fast_grunt": "C",
-        "multilingual": "C",
+        "multilingual": "B",
         "office_deliverables": "C",
         "perf_opt": "C",
         "regulated_domains": "B",
@@ -16343,7 +16254,6 @@
         "research_synthesis": "B",
         "science_math": "B",
         "software_eng": "B",
-        "terminal_ops": "B",
         "ui_visual": "B",
         "writing_creative": "B"
       },
@@ -16360,7 +16270,6 @@
         "long_horizon",
         "multilingual",
         "orchestration",
-        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -16369,8 +16278,7 @@
         "models-dev",
         "epoch-ai",
         "open-evals",
-        "intelligence-ai",
-        "terminal-bench"
+        "intelligence-ai"
       ],
       "traits": {
         "cost_tier": "$$"
@@ -16390,7 +16298,6 @@
         "research_synthesis": "B",
         "science_math": "B",
         "software_eng": "B",
-        "terminal_ops": "B",
         "ui_visual": "B",
         "writing_creative": "B"
       },
@@ -16409,7 +16316,6 @@
         "multilingual",
         "orchestration",
         "research_synthesis",
-        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -16418,8 +16324,7 @@
         "models-dev",
         "epoch-ai",
         "open-evals",
-        "intelligence-ai",
-        "terminal-bench"
+        "intelligence-ai"
       ],
       "traits": {
         "cost_tier": "$"
@@ -16472,25 +16377,25 @@
       "confidence": "established",
       "domains": {
         "architecture": "A",
-        "fast_grunt": "B",
+        "fast_grunt": "C",
         "office_deliverables": "A",
         "regulated_domains": "A",
         "research_synthesis": "B",
         "science_math": "C",
         "software_eng": "A",
-        "terminal_ops": "B",
-        "ui_visual": "A"
+        "ui_visual": "B"
       },
       "effort_notes": "Defaults to max reasoning on Frontier evals, cutting agent token burn in half compared to GLM-5.3; try high first to trim spend.",
       "execution": {
-        "orchestration": "A"
+        "orchestration": "C",
+        "tool_use": "C"
       },
       "graded_effort": "max",
       "name": "GLM-5.4",
       "provisional_domains": [
         "fast_grunt",
         "orchestration",
-        "terminal_ops"
+        "tool_use"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {
@@ -16501,8 +16406,8 @@
         "epoch-ai",
         "open-evals",
         "intelligence-ai",
-        "terminal-bench",
         "models-dev",
+        "terminal-bench",
         "qualitative-synthesis"
       ],
       "summary": "Zhipu multimodal flagship scoring top marks in coding, UI design, and office deliverables across a 1M text/image/video/PDF context.",
@@ -16538,7 +16443,7 @@
       "updated_at": "2026-04-02T00:00:00Z"
     }
   },
-  "models_dev_etag": "W/\"eeac93bd43431cab81e30ddd87916335\"",
+  "models_dev_etag": "W/\"337e91785e90091b9301b0e5cafde39a\"",
   "schema_version": 1,
   "taxonomy_version": "2026-12"
 }
