@@ -41,7 +41,9 @@ jobs:
         run: uv sync --frozen || uv sync
 
       - name: Save baseline capabilities artifact
-        run: cp dist/capabilities.json /tmp/baseline-capabilities.json
+        run: |
+          cp dist/capabilities.json /tmp/baseline-capabilities.json
+          cp dist/frontier.json /tmp/baseline-frontier.json
 
       - name: Fetch upstream catalogs and benchmark feeds
         run: uv run modelcaps fetch
@@ -75,6 +77,9 @@ jobs:
           old = json.loads(Path("/tmp/baseline-capabilities.json").read_text(encoding="utf-8"))
           new = json.loads(Path("dist/capabilities.json").read_text(encoding="utf-8"))
 
+          old_fr = json.loads(Path("/tmp/baseline-frontier.json").read_text(encoding="utf-8"))
+          new_fr = json.loads(Path("dist/frontier.json").read_text(encoding="utf-8"))
+
           def strip_volatile(doc):
               return {
                   "schema_version": doc.get("schema_version"),
@@ -83,7 +88,14 @@ jobs:
                   "models": doc.get("models"),
               }
 
-          changed = strip_volatile(old) != strip_volatile(new)
+          def strip_frontier(fr):
+              return {
+                  "schema_version": fr.get("schema_version"),
+                  "taxonomy_version": fr.get("taxonomy_version"),
+                  "categories": fr.get("categories"),
+              }
+
+          changed = strip_volatile(old) != strip_volatile(new) or strip_frontier(old_fr) != strip_frontier(new_fr)
           print("true" if changed else "false")
           PY
           CHANGED="$(cat /tmp/change_flag.txt)"
@@ -96,7 +108,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/calibration_state.json.gz dist/capabilities.json dist/capabilities.md dist/llms.txt dist/agents.md dist/frontier.json dist/explorer.json dist/index.html dist/styles.css dist/app.js
+          git add data/calibration_state.json.gz data/updates_history.json.gz dist/capabilities.json dist/capabilities.md dist/llms.txt dist/agents.md dist/frontier.json dist/explorer.json dist/updates.json dist/index.html dist/styles.css dist/app.js
           if git diff --cached --quiet; then
             echo "No staged changes to commit."
             exit 0

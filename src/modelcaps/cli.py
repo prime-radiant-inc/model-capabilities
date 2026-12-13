@@ -12,6 +12,12 @@ from pathlib import Path
 from typing import Any
 
 from modelcaps.compiler import compile_capabilities
+from modelcaps.history import (
+    backfill_history_from_git,
+    load_updates_history,
+    resolve_updates_history_path,
+    save_updates_history,
+)
 from modelcaps.site import compile_site
 from modelcaps.entity import (
     EntityResolver,
@@ -651,12 +657,34 @@ def cmd_compile(root: Path) -> int:
         out_path=out_path,
         models_dev_etag=md_etag,
     )
-    site_paths = compile_site(root / "rubric", doc, root / "dist", cal_state=cal_state)
+    hist_in_path = resolve_updates_history_path(root)
+    updates_history = load_updates_history(hist_in_path) if hist_in_path is not None else None
+    hist_out_path = root / "data" / "updates_history.json.gz"
+
+    site_paths = compile_site(
+        root / "rubric",
+        doc,
+        root / "dist",
+        cal_state=cal_state,
+        updates_history=updates_history,
+        updates_history_out=hist_out_path,
+    )
     size_bytes = out_path.stat().st_size
     print(
         f"compiled {len(doc.models)} models and {len(doc.aliases)} aliases "
         f"({size_bytes} bytes) -> {out_path.relative_to(root)} "
         f"(+{len(site_paths)} web assets)"
+    )
+    return 0
+
+
+def cmd_backfill_history(root: Path, commits: list[str]) -> int:
+    history = backfill_history_from_git(root, commits)
+    out_path = root / "data" / "updates_history.json.gz"
+    save_updates_history(history, out_path)
+    print(
+        f"backfilled {len(history.get('days') or [])} daily updates "
+        f"(tracking since {history.get('tracking_since')}) -> {out_path.relative_to(root)}"
     )
     return 0
 
@@ -686,6 +714,9 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("compile", help="Compile dist/capabilities.json offline")
 
+    bf_p = sub.add_parser("backfill-history", help="Rebuild data/updates_history.json.gz from git commits")
+    bf_p.add_argument("commits", nargs="+", help="Chronological commit SHAs containing dist/ artifacts")
+
     val_p = sub.add_parser("validate", help="Validate dist/capabilities.json, cards, overrides, and drift")
     val_p.add_argument("--baseline", type=str, default=None, help="Path to baseline capabilities.json")
     val_p.add_argument("--accept-drift", action="store_true", help="Allow >10%% established drift")
@@ -700,6 +731,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_rank(root, recalibrate=bool(args.recalibrate))
     if args.command == "compile":
         return cmd_compile(root)
+    if args.command == "backfill-history":
+        return cmd_backfill_history(root, commits=list(args.commits))
     if args.command == "validate":
         return cmd_validate(root, baseline=args.baseline, accept_drift=bool(args.accept_drift))
     return 2

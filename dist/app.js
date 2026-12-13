@@ -150,6 +150,11 @@
     frontierDateFrom: "",
     frontierDateTo: "",
     frontierShowCi: false,
+    updatesFilter: "all",
+    updatesDay: "",
+    updatesCat: "",
+    updatesVendor: "",
+    updatesSearch: "",
   };
 
   let allModels = [];
@@ -158,15 +163,19 @@
   let rawDoc = null;
   let explorerData = null;
   let frontierData = null;
+  let updatesData = null;
   let providerNamesMap = {};
   let allMonths = [];
+  const updatesChartTabByDay = new Map();
 
   const dom = {
     tabModels: document.getElementById("tab-models"),
     tabFrontiers: document.getElementById("tab-frontiers"),
+    tabUpdates: document.getElementById("tab-updates"),
     tabRubric: document.getElementById("tab-rubric"),
     viewModels: document.getElementById("view-models"),
     viewFrontiers: document.getElementById("view-frontiers"),
+    viewUpdates: document.getElementById("view-updates"),
     viewRubric: document.getElementById("view-rubric"),
     navModelCount: document.getElementById("nav-model-count"),
     filterSearch: document.getElementById("filter-search"),
@@ -231,6 +240,17 @@
     frontierLadderBody: document.getElementById("frontier-ladder-body"),
     ladderNote: document.getElementById("ladder-note"),
     frontierMultiples: document.getElementById("frontier-multiples"),
+    updatesFilterControl: document.getElementById("updates-filter-control"),
+    updatesSearch: document.getElementById("updates-search"),
+    updatesDay: document.getElementById("updates-day"),
+    updatesCategory: document.getElementById("updates-category"),
+    updatesVendor: document.getElementById("updates-vendor"),
+    updatesReset: document.getElementById("updates-reset"),
+    updatesStatus: document.getElementById("updates-status"),
+    updatesError: document.getElementById("updates-error"),
+    updatesEmpty: document.getElementById("updates-empty"),
+    updatesEmptyReset: document.getElementById("updates-empty-reset"),
+    updatesTimeline: document.getElementById("updates-timeline"),
   };
 
   function el(tag, attrs, children) {
@@ -2409,25 +2429,1072 @@
     dom.frontierMultiples.replaceChildren(...cards);
   }
 
+  function openCategoryInFrontiers(catKey) {
+    state.frontierCat = catKey;
+    state.frontierVendor = "";
+    state.frontierProvider = "";
+    state.frontierWeights = "";
+    state.frontierDateFrom = "";
+    state.frontierDateTo = "";
+    applyView("frontiers");
+    syncUrlState();
+    window.scrollTo(0, 0);
+  }
+
+  function formatDayHeading(isoDate) {
+    if (!isoDate || isoDate.length < 10) return isoDate || "";
+    const parts = isoDate.slice(0, 10).split("-").map(Number);
+    if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return isoDate;
+    return `${MONTH_NAMES[parts[1] - 1]} ${parts[2]}, ${parts[0]}`;
+  }
+
+  function formatOpenWeightsNote(item) {
+    if (!item || !item.open_weights) return "";
+    const parts = ["Open weights"];
+    if (typeof item.params_b === "number") {
+      parts.push(item.params_b >= 1000 ? `${(item.params_b / 1000).toFixed(1)}T` : `${item.params_b}B`);
+    }
+    if (item.local_tier && LOCAL_TIER_LABELS[item.local_tier]) {
+      parts.push(LOCAL_TIER_LABELS[item.local_tier]);
+    }
+    return parts.join(" · ");
+  }
+
+  function activeUpdatesFiltersExist() {
+    return Boolean(
+      state.updatesFilter !== "all" ||
+        state.updatesDay ||
+        state.updatesCat ||
+        state.updatesVendor ||
+        state.updatesSearch.trim()
+    );
+  }
+
+  function populateUpdatesControls() {
+    if (!updatesData || !Array.isArray(updatesData.days)) return;
+    const days = updatesData.days;
+
+    dom.updatesDay.replaceChildren(el("option", { value: "", text: `All days (${days.length})` }));
+    for (const d of days) {
+      dom.updatesDay.appendChild(
+        el("option", { value: d.date, text: `${formatDayHeading(d.date)} (${d.date})` })
+      );
+    }
+    dom.updatesDay.value = state.updatesDay;
+
+    const catMap = new Map();
+    const vendorCounts = new Map();
+    const bumpVendor = (v) => {
+      if (!v) return;
+      vendorCounts.set(v, (vendorCounts.get(v) || 0) + 1);
+    };
+
+    for (const d of days) {
+      for (const pc of d.pareto_changes || []) {
+        catMap.set(pc.key, pc.label);
+        for (const row of [...(pc.entered || []), ...(pc.exited || [])]) bumpVendor(row.vendor);
+      }
+      for (const sc of d.spotlight_charts || []) {
+        catMap.set(sc.key, sc.label);
+      }
+      for (const m of d.added_models || []) bumpVendor(m.vendor);
+      for (const m of d.removed_models || []) bumpVendor(m.vendor);
+      for (const g of d.gained_axes || []) bumpVendor(g.vendor);
+      for (const sp of (d.tier_changes && d.tier_changes.s_promotions) || []) {
+        catMap.set(sp.axis, sp.axis_label || sp.axis);
+        bumpVendor(sp.vendor);
+      }
+      for (const pr of d.price_changes || []) bumpVendor(pr.vendor);
+    }
+
+    dom.updatesCategory.replaceChildren(el("option", { value: "", text: "All categories" }));
+    const catOrder = ["global", ...RUBRIC.domains.map((x) => x.key), ...RUBRIC.execution.map((x) => x.key)];
+    const sortedCats = Array.from(catMap.entries()).sort((a, b) => {
+      const ia = catOrder.indexOf(a[0]);
+      const ib = catOrder.indexOf(b[0]);
+      if (ia !== -1 || ib !== -1) return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+      return a[1].localeCompare(b[1]);
+    });
+    for (const [k, label] of sortedCats) {
+      dom.updatesCategory.appendChild(el("option", { value: k, text: label }));
+    }
+    dom.updatesCategory.value = state.updatesCat;
+
+    dom.updatesVendor.replaceChildren(el("option", { value: "", text: "All labs" }));
+    const sortedVendors = Array.from(vendorCounts.entries()).sort(
+      (a, b) => b[1] - a[1] || a[0].localeCompare(b[0])
+    );
+    for (const [v, cnt] of sortedVendors) {
+      dom.updatesVendor.appendChild(el("option", { value: v, text: `${v} (${cnt})` }));
+    }
+    dom.updatesVendor.value = state.updatesVendor;
+  }
+
+  function resetUpdatesFilters() {
+    state.updatesFilter = "all";
+    state.updatesDay = "";
+    state.updatesCat = "";
+    state.updatesVendor = "";
+    state.updatesSearch = "";
+    syncUrlState();
+    renderUpdates();
+  }
+
+  function renderUpdateChartSvg(chartSpec, chartId) {
+    const W = 720;
+    const H = 286;
+    const bounds = { left: 54, right: W - 32, top: 20, bottom: H - 44 };
+    const curve = chartSpec.frontier_curve || [];
+    const addedBelow = chartSpec.added_below || [];
+    const allPts = [...curve, ...addedBelow];
+
+    // Focus Y-axis on the active B/A/S frontier + highlighted models so deep C-tier outliers
+    // (e.g. 1B tiny models at index ~47) do not compress the active frontier into a thin strip.
+    const highlighted = allPts.filter((p) => p.is_new_model || p.is_entered);
+    const bCut = chartSpec.cutoffs && typeof chartSpec.cutoffs.B === "number" ? chartSpec.cutoffs.B : 132;
+    const minHighlightC = highlighted.length ? Math.min(...highlighted.map((p) => p.c)) : bCut;
+    const focusFloor = Math.min(minHighlightC - 8, bCut - 8);
+    const focusPts = allPts.filter((p) => p.c >= focusFloor);
+    const scalePts = focusPts.length >= 2 ? focusPts : allPts;
+
+    const scales = buildPlotScales(scalePts, chartSpec.cutoffs, bounds);
+    const nodes = [];
+    const clipId = `upd-clip-${String(chartId || chartSpec.key).replace(/[^a-zA-Z0-9_-]/g, "_")}`;
+
+    nodes.push(
+      svgEl(
+        "defs",
+        null,
+        svgEl(
+          "clipPath",
+          { id: clipId },
+          svgEl("rect", {
+            x: bounds.left,
+            y: bounds.top,
+            width: bounds.right - bounds.left,
+            height: bounds.bottom - bounds.top,
+          })
+        )
+      )
+    );
+
+    // 1. S-tier ceiling shade
+    if (chartSpec.cutoffs && typeof chartSpec.cutoffs.S === "number") {
+      const yS = Math.max(bounds.top, Math.min(bounds.bottom, scales.yOf(chartSpec.cutoffs.S)));
+      if (yS > bounds.top) {
+        nodes.push(
+          svgEl("rect", {
+            x: bounds.left,
+            y: bounds.top,
+            width: bounds.right - bounds.left,
+            height: yS - bounds.top,
+            fill: "#E3ECFF",
+            "fill-opacity": "0.35",
+          })
+        );
+      }
+    }
+
+    // 2. Price ticks & gridlines
+    for (const tick of [0.05, 0.1, 0.25, 0.5, 1, 2, 4, 8, 16, 32]) {
+      const lx = Math.log10(tick);
+      if (lx < scales.logPaidMin - 0.02 || lx > scales.logMax + 0.02) continue;
+      const x = scales.xOf(tick);
+      nodes.push(svgEl("line", { x1: x, y1: bounds.top, x2: x, y2: bounds.bottom, class: "svg-grid-line" }));
+      nodes.push(
+        svgEl("text", {
+          x,
+          y: bounds.bottom + 17,
+          "text-anchor": "middle",
+          class: "svg-tick-text",
+          text: formatPrice(tick),
+        })
+      );
+    }
+
+    // 3. Capability gridlines (clean spacious step)
+    const ySpan = scales.yMax - scales.yMin;
+    const yStep = ySpan > 90 ? 25 : ySpan > 50 ? 20 : ySpan > 30 ? 10 : 5;
+    for (let v = scales.yMin; v <= scales.yMax; v += yStep) {
+      const y = scales.yOf(v);
+      nodes.push(svgEl("line", { x1: bounds.left, y1: y, x2: bounds.right, y2: y, class: "svg-grid-line" }));
+      nodes.push(
+        svgEl("text", {
+          x: bounds.left - 8,
+          y: y + 4,
+          "text-anchor": "end",
+          class: "svg-tick-text",
+          text: String(v),
+        })
+      );
+    }
+
+    // 4. Tier cutoffs (S, A, B)
+    for (const tierKey of ["S", "A", "B"]) {
+      const val = chartSpec.cutoffs && chartSpec.cutoffs[tierKey];
+      if (typeof val !== "number") continue;
+      const y = scales.yOf(val);
+      if (y < bounds.top + 4 || y > bounds.bottom - 4) continue;
+      nodes.push(
+        svgEl("line", {
+          x1: bounds.left,
+          y1: y,
+          x2: bounds.right,
+          y2: y,
+          class: tierKey === "S" ? "svg-cutoff-line is-s" : "svg-cutoff-line",
+        })
+      );
+      nodes.push(
+        svgEl("text", {
+          x: bounds.right + 6,
+          y: y + 4,
+          class: tierKey === "S" ? "svg-cutoff-label is-s" : "svg-cutoff-label",
+          text: tierKey,
+        })
+      );
+    }
+
+    // 5. Axes
+    nodes.push(svgEl("line", { x1: bounds.left, y1: bounds.bottom, x2: bounds.right, y2: bounds.bottom, class: "svg-axis-line" }));
+    nodes.push(svgEl("line", { x1: bounds.left, y1: bounds.top, x2: bounds.left, y2: bounds.bottom, class: "svg-axis-line" }));
+    nodes.push(
+      svgEl("text", {
+        x: (bounds.left + bounds.right) / 2,
+        y: H - 6,
+        "text-anchor": "middle",
+        class: "svg-axis-title",
+        text: "Blended API price ($/1M tokens, log scale)",
+      })
+    );
+
+    // 6. Clipped Pareto frontier envelope, polyline, and gap connectors
+    const clippedNodes = [];
+    if (curve.length >= 2) {
+      const polyPts = curve.map((p) => `${scales.xOf(p.price).toFixed(1)},${scales.yOf(p.c).toFixed(1)}`);
+      const firstX = scales.xOf(curve[0].price).toFixed(1);
+      const lastX = scales.xOf(curve[curve.length - 1].price).toFixed(1);
+      clippedNodes.push(
+        svgEl("path", {
+          d: `M ${firstX},${bounds.bottom} L ${polyPts.join(" L ")} L ${lastX},${bounds.bottom} Z`,
+          class: "svg-frontier-area",
+        })
+      );
+      clippedNodes.push(svgEl("polyline", { points: polyPts.join(" "), class: "svg-frontier-line" }));
+    }
+
+    for (const pt of addedBelow) {
+      const domCandidates = curve.filter((fp) => fp.price <= pt.price + 1e-9);
+      const domPt = domCandidates.length
+        ? domCandidates.reduce((best, cur) => (cur.c > best.c ? cur : best), domCandidates[0])
+        : null;
+      if (domPt && domPt.c > pt.c) {
+        const x = scales.xOf(pt.price);
+        clippedNodes.push(
+          svgEl("line", {
+            x1: x,
+            y1: scales.yOf(pt.c),
+            x2: x,
+            y2: scales.yOf(domPt.c),
+            class: "svg-gap-line",
+          })
+        );
+      }
+    }
+    nodes.push(svgEl("g", { "clip-path": `url(#${clipId})` }, clippedNodes));
+
+    // 7. Visible points: existing frontier first, then entered frontier, then newly added on top
+    const visiblePts = allPts.filter((p) => {
+      const x = scales.xOf(p.price);
+      const y = scales.yOf(p.c);
+      return x >= bounds.left - 2 && x <= bounds.right + 2 && y >= bounds.top - 2 && y <= bounds.bottom + 2;
+    });
+    const drawPts = visiblePts.slice().sort((a, b) => {
+      const ra = a.is_new_model ? 2 : a.is_entered ? 1 : 0;
+      const rb = b.is_new_model ? 2 : b.is_entered ? 1 : 0;
+      return ra - rb;
+    });
+
+    for (const pt of drawPts) {
+      const cx = scales.xOf(pt.price);
+      const cy = scales.yOf(pt.c);
+      const isNew = Boolean(pt.is_new_model);
+      const isEntered = Boolean(pt.is_entered);
+      const fill = isNew ? "#C2410C" : isEntered ? "#1B4FD8" : "#64748B";
+      const r = isNew ? 6.0 : isEntered ? 5.5 : 3.8;
+
+      if (isNew || isEntered) {
+        nodes.push(
+          svgEl("circle", {
+            cx,
+            cy,
+            r: r + 3.0,
+            fill: "none",
+            stroke: fill,
+            "stroke-width": "1.5",
+            "stroke-opacity": "0.45",
+            "pointer-events": "none",
+          })
+        );
+      }
+
+      const dot = svgEl("circle", {
+        cx,
+        cy,
+        r,
+        fill,
+        opacity: isNew || isEntered ? "1" : "0.78",
+        stroke: "#FFFFFF",
+        "stroke-width": isNew || isEntered ? "1.75" : "1.1",
+        class: "svg-point",
+        tabindex: "0",
+        role: "button",
+        "aria-label": `${pt.name}, ${formatPrice(pt.price)} per million, capability ${pt.c.toFixed(1)}, tier ${pt.tier}`,
+      });
+      dot.addEventListener("click", () => openModelInExplorer(pt.id));
+      dot.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          openModelInExplorer(pt.id);
+        }
+      });
+      nodes.push(dot);
+    }
+
+    // 8. Collision-free labels over visible points (newly added + newly entered + peak + budget anchor)
+    const visibleCurve = curve.filter((p) => visiblePts.some((vp) => vp.id === p.id));
+    const labelTargets = [];
+    const seenLabel = new Set();
+    const pushTarget = (pt) => {
+      if (!pt || seenLabel.has(pt.id)) return;
+      seenLabel.add(pt.id);
+      labelTargets.push(pt);
+    };
+    for (const pt of addedBelow) {
+      if (visiblePts.some((vp) => vp.id === pt.id)) pushTarget(pt);
+    }
+    for (const pt of visibleCurve) {
+      if (pt.is_new_model || pt.is_entered) pushTarget(pt);
+    }
+    if (visibleCurve.length > 0) {
+      pushTarget(visibleCurve[visibleCurve.length - 1]);
+      pushTarget(visibleCurve[0]);
+      if (visibleCurve.length >= 4) pushTarget(visibleCurve[Math.floor(visibleCurve.length / 2)]);
+    }
+
+    const placements = placeFrontierLabels(labelTargets, scales, bounds);
+    for (const pl of placements) {
+      const isHighlight = Boolean(pl.pt.is_new_model || pl.pt.is_entered);
+      if (pl.needsLeader) {
+        nodes.push(
+          svgEl("line", {
+            x1: pl.px,
+            y1: pl.py,
+            x2: pl.tx,
+            y2: pl.ty - 3,
+            class: "svg-label-leader",
+            opacity: "0.7",
+          })
+        );
+      }
+      nodes.push(
+        svgEl("text", {
+          x: pl.tx,
+          y: pl.ty,
+          "text-anchor": pl.anchor,
+          class: pl.pt.is_new_model
+            ? "svg-point-label is-new"
+            : isHighlight
+              ? "svg-point-label is-entered"
+              : "svg-point-label is-muted",
+          text: pl.label,
+        })
+      );
+    }
+
+    return svgEl(
+      "svg",
+      {
+        class: "update-chart-svg",
+        viewBox: `0 0 ${W} ${H}`,
+        role: "img",
+        "aria-label": `${chartSpec.label} Pareto frontier placement chart`,
+      },
+      nodes
+    );
+  }
+
+  function makeModelLinkBtn(cid, name) {
+    return el("button", {
+      type: "button",
+      class: "inline-model-btn",
+      text: name || cid,
+      title: `Inspect ${cid} in Models`,
+      onClick: () => openModelInExplorer(cid),
+    });
+  }
+
+  function makeCategoryLinkBtn(catKey, label) {
+    return el("button", {
+      type: "button",
+      class: "inline-cat-btn",
+      text: label,
+      title: `Open ${label} Pareto frontier`,
+      onClick: () => openCategoryInFrontiers(catKey),
+    });
+  }
+
+  function formatAddedPlacementNode(m) {
+    const pos = m.global_position || { status: "unbenchmarked" };
+    const pCats = m.pareto_categories || [];
+    const nodes = [];
+
+    if (pCats.length > 0) {
+      nodes.push(el("strong", { class: "placement-strong", text: "On frontier: " }));
+      pCats.forEach((pc, idx) => {
+        if (idx > 0) nodes.push(", ");
+        nodes.push(makeCategoryLinkBtn(pc.key, pc.short_label || pc.label));
+        const rankNote =
+          pc.band === "peak"
+            ? ` (peak #${pc.frontier_rank}/${pc.frontier_total})`
+            : ` (#${pc.frontier_rank}/${pc.frontier_total}, ${pc.band})`;
+        nodes.push(el("span", { class: "placement-meta", text: rankNote }));
+      });
+      if (pos.status === "below_frontier" && typeof pos.gap_to_frontier === "number") {
+        nodes.push(
+          el("div", {
+            class: "placement-sub",
+            text: `Overall: ${pos.gap_to_frontier.toFixed(1)} pts below frontier (#${pos.rank}/${pos.total_plotted})`,
+          })
+        );
+      }
+      return el("div", { class: "placement-cell" }, nodes);
+    }
+
+    if (pos.status === "below_frontier") {
+      const dom = pos.dominated_by;
+      const gapText =
+        typeof pos.gap_to_frontier === "number" ? `${pos.gap_to_frontier.toFixed(1)} pts below ` : "Below ";
+      nodes.push(gapText);
+      nodes.push(makeCategoryLinkBtn("global", "Overall frontier"));
+      if (dom) {
+        nodes.push(
+          el("span", {
+            class: "placement-meta",
+            text: ` vs ${dom.name} (${formatPrice(dom.price)}, ${dom.c.toFixed(1)})`,
+          })
+        );
+      }
+      nodes.push(
+        el("div", {
+          class: "placement-sub",
+          text: `Rank #${pos.rank} of ${pos.total_plotted} paid API models`,
+        })
+      );
+      return el("div", { class: "placement-cell" }, nodes);
+    }
+
+    if (pos.status === "unpriced") {
+      return el("div", { class: "placement-cell" }, [
+        el("span", { class: "placement-muted", text: "Unpriced / local weights (excluded from cost frontier)" }),
+      ]);
+    }
+
+    return el("div", { class: "placement-cell" }, [
+      el("span", { class: "placement-muted", text: "Catalog entry, awaiting independent benchmarks" }),
+    ]);
+  }
+
+  function renderUpdates() {
+    for (const btn of dom.updatesFilterControl.querySelectorAll("[data-ufilter]")) {
+      const active = btn.getAttribute("data-ufilter") === state.updatesFilter;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+    dom.updatesSearch.value = state.updatesSearch;
+    dom.updatesDay.value = state.updatesDay;
+    dom.updatesCategory.value = state.updatesCat;
+    dom.updatesVendor.value = state.updatesVendor;
+    dom.updatesReset.hidden = !activeUpdatesFiltersExist();
+
+    if (!updatesData || !Array.isArray(updatesData.days)) {
+      return;
+    }
+
+    const tokens = state.updatesSearch
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
+    const matchText = (parts) => {
+      if (!tokens.length) return true;
+      const hay = parts.filter(Boolean).join(" ").toLowerCase();
+      return tokens.every((t) => hay.includes(t));
+    };
+    const matchVendor = (v) => !state.updatesVendor || v === state.updatesVendor;
+    const f = state.updatesFilter;
+    const showAdded = f === "all" || f === "added";
+    const showPareto = f === "all" || f === "pareto";
+    const showTiers = f === "all" || f === "tiers";
+
+    const dayNodes = [];
+    for (const day of updatesData.days) {
+      if (state.updatesDay && day.date !== state.updatesDay) continue;
+
+      const added = showAdded
+        ? (day.added_models || []).filter((m) => {
+            if (!matchVendor(m.vendor)) return false;
+            if (state.updatesCat) {
+              const inP = (m.pareto_categories || []).some((c) => c.key === state.updatesCat);
+              const inAxes = Boolean((m.rated_axes || {})[state.updatesCat]);
+              const isGlobal = state.updatesCat === "global" && m.global_position && m.global_position.status !== "unbenchmarked";
+              if (!inP && !inAxes && !isGlobal) return false;
+            }
+            return matchText([m.id, m.name, m.vendor]);
+          })
+        : [];
+
+      const paretoChanges = showPareto
+        ? (day.pareto_changes || [])
+            .filter((pc) => !state.updatesCat || pc.key === state.updatesCat)
+            .map((pc) => ({
+              ...pc,
+              entered: (pc.entered || []).filter(
+                (r) => matchVendor(r.vendor) && matchText([r.id, r.name, r.vendor, pc.label, pc.key])
+              ),
+              exited: (pc.exited || []).filter(
+                (r) => matchVendor(r.vendor) && matchText([r.id, r.name, r.vendor, pc.label, pc.key])
+              ),
+            }))
+            .filter((pc) => pc.entered.length > 0 || pc.exited.length > 0)
+        : [];
+
+      const gainedAxes = (f === "all" || f === "added" || f === "tiers")
+        ? (day.gained_axes || []).filter((g) => {
+            if (!matchVendor(g.vendor)) return false;
+            if (state.updatesCat && !((g.new_axes || {})[state.updatesCat])) return false;
+            return matchText([g.id, g.name, g.vendor, ...Object.keys(g.new_axes || {})]);
+          })
+        : [];
+
+      const sPromos = showTiers
+        ? ((day.tier_changes && day.tier_changes.s_promotions) || []).filter((sp) => {
+            if (!matchVendor(sp.vendor)) return false;
+            if (state.updatesCat && sp.axis !== state.updatesCat) return false;
+            return matchText([sp.id, sp.name, sp.vendor, sp.axis, sp.axis_label]);
+          })
+        : [];
+
+      const priceChanges = showTiers
+        ? (day.price_changes || []).filter((pr) => {
+            if (!matchVendor(pr.vendor)) return false;
+            if (state.updatesCat && state.updatesCat !== "global") return false;
+            return matchText([pr.id, pr.name, pr.vendor]);
+          })
+        : [];
+
+      const removed = showAdded
+        ? (day.removed_models || []).filter((rm) => {
+            if (!matchVendor(rm.vendor)) return false;
+            if (state.updatesCat) return false;
+            return matchText([rm.id, rm.name, rm.vendor]);
+          })
+        : [];
+
+      const hasAnyContent =
+        added.length > 0 ||
+        paretoChanges.length > 0 ||
+        gainedAxes.length > 0 ||
+        sPromos.length > 0 ||
+        priceChanges.length > 0 ||
+        removed.length > 0;
+      if (!hasAnyContent) continue;
+
+      // Build available inline Pareto charts for this day (added spotlights first, then Pareto mover charts)
+      const chartSpecsByKey = new Map();
+      if (showAdded) {
+        for (const sc of day.spotlight_charts || []) {
+          if (state.updatesCat && sc.key !== state.updatesCat) continue;
+          chartSpecsByKey.set(sc.key, sc);
+        }
+      }
+      if (showPareto) {
+        for (const pc of paretoChanges) {
+          if (pc.entered.length > 0 && !chartSpecsByKey.has(pc.key) && (pc.frontier_curve || []).length >= 2) {
+            chartSpecsByKey.set(pc.key, {
+              key: pc.key,
+              label: pc.label,
+              short_label: pc.short_label,
+              cutoffs: pc.cutoffs,
+              frontier_curve: pc.frontier_curve,
+              added_below: pc.added_below || [],
+            });
+          }
+        }
+      }
+      const chartSpecs = Array.from(chartSpecsByKey.values());
+
+      const sum = day.summary || {};
+      const statBits = [];
+      if (sum.added_count > 0) statBits.push(`+${sum.added_count} added`);
+      if (sum.removed_count > 0) statBits.push(`-${sum.removed_count} removed`);
+      if (sum.pareto_categories_changed > 0) {
+        statBits.push(
+          `${sum.pareto_entrants_count} Pareto entrant${sum.pareto_entrants_count === 1 ? "" : "s"} across ${sum.pareto_categories_changed} ${sum.pareto_categories_changed === 1 ? "category" : "categories"}`
+        );
+      }
+      if (sum.s_promotions_count > 0) {
+        statBits.push(`${sum.s_promotions_count} S-tier promotion${sum.s_promotions_count === 1 ? "" : "s"}`);
+      }
+      if (sum.price_changes_count > 0) {
+        statBits.push(`${sum.price_changes_count} price change${sum.price_changes_count === 1 ? "" : "s"}`);
+      }
+
+      const dayArticle = el("article", { class: "update-day", id: `update-${day.date}` });
+
+      // Day header
+      dayArticle.appendChild(
+        el("header", { class: "update-day-head" }, [
+          el("div", { class: "update-day-title-row" }, [
+            el("h2", { class: "update-day-title", text: formatDayHeading(day.date) }),
+            el("span", {
+              class: "update-day-meta",
+              text: `${day.date} vs ${day.prev_date} · ${sum.model_count || 0} models`,
+            }),
+          ]),
+          statBits.length > 0
+            ? el("p", { class: "update-day-summary", text: statBits.join(" · ") })
+            : null,
+        ])
+      );
+
+      // Interactive per-day Pareto placement chart
+      if (chartSpecs.length > 0 && !state.updatesVendor && !tokens.length) {
+        let activeKey = updatesChartTabByDay.get(day.date);
+        if (!activeKey || !chartSpecsByKey.has(activeKey)) {
+          // Prefer a category with a newly added on-frontier model, else global, else first
+          const addedOnFrontier = chartSpecs.find((s) =>
+            (s.frontier_curve || []).some((p) => p.is_new_model)
+          );
+          activeKey = (addedOnFrontier || chartSpecs[0]).key;
+          updatesChartTabByDay.set(day.date, activeKey);
+        }
+        const activeChart = chartSpecsByKey.get(activeKey) || chartSpecs[0];
+
+        const chartTabs =
+          chartSpecs.length > 1
+            ? el(
+                "div",
+                { class: "segmented-control update-chart-tabs", role: "tablist", "aria-label": `Pareto charts for ${day.date}` },
+                chartSpecs.map((spec) =>
+                  el("button", {
+                    type: "button",
+                    role: "tab",
+                    class: spec.key === activeChart.key ? "seg-option is-active" : "seg-option",
+                    "aria-selected": spec.key === activeChart.key ? "true" : "false",
+                    text: spec.short_label,
+                    onClick: () => {
+                      updatesChartTabByDay.set(day.date, spec.key);
+                      renderUpdates();
+                    },
+                  })
+                )
+              )
+            : null;
+
+        const chartTitle =
+          activeChart.key === "global"
+            ? "Where models landed on the overall frontier"
+            : `Where models landed: ${activeChart.label} frontier`;
+
+        const curvePts = activeChart.frontier_curve || [];
+        const ladderSnapshot = [];
+        const seenSnap = new Set();
+        // Show the active S/A/B frontier points + any newly added below-frontier point, highest first
+        const topFrontier = curvePts
+          .filter((p) => p.tier !== "C" || p.is_new_model || p.is_entered)
+          .slice(-6)
+          .reverse();
+        for (const p of [...(activeChart.added_below || []), ...topFrontier]) {
+          if (seenSnap.has(p.id)) continue;
+          seenSnap.add(p.id);
+          const idx = curvePts.findIndex((cp) => cp.id === p.id);
+          const role = p.is_new_model
+            ? idx >= 0
+              ? idx === curvePts.length - 1
+                ? "New · peak"
+                : `New · #${idx + 1}/${curvePts.length}`
+              : "New · below"
+            : p.is_entered
+              ? idx === curvePts.length - 1
+                ? "Entered · peak"
+                : `Entered · #${idx + 1}/${curvePts.length}`
+              : idx === curvePts.length - 1
+                ? "Peak"
+                : `#${idx + 1}/${curvePts.length}`;
+          ladderSnapshot.push({ pt: p, role });
+        }
+
+        const snapshotBody = el(
+          "tbody",
+          null,
+          ladderSnapshot.map(({ pt, role }) =>
+            el(
+              "tr",
+              {
+                class: pt.is_new_model
+                  ? "snapshot-row is-new"
+                  : pt.is_entered
+                    ? "snapshot-row is-entered"
+                    : "snapshot-row",
+              },
+              [
+                el("td", null, [
+                  makeModelLinkBtn(pt.id, pt.name),
+                  el("div", { class: "snapshot-role", text: role }),
+                ]),
+                el("td", { class: "num", text: formatPrice(pt.price) }),
+                el("td", { class: "num", text: pt.c.toFixed(1) }),
+                el(
+                  "td",
+                  { class: "center" },
+                  el("span", { class: `tier-cell tier-${pt.tier}`, text: pt.tier })
+                ),
+              ]
+            )
+          )
+        );
+
+        dayArticle.appendChild(
+          el("div", { class: "update-section update-chart-block" }, [
+            el("div", { class: "update-chart-head" }, [
+              el("h3", { class: "update-subhead", text: chartTitle }),
+              el("div", { class: "update-chart-controls" }, [
+                chartTabs,
+                el("button", {
+                  type: "button",
+                  class: "text-action",
+                  text: "Open full chart",
+                  onClick: () => openCategoryInFrontiers(activeChart.key),
+                }),
+              ]),
+            ]),
+            el("div", { class: "update-chart-stage" }, [
+              el("div", { class: "update-chart-wrap" }, renderUpdateChartSvg(activeChart, `${day.date}-${activeChart.key}`)),
+              el("div", { class: "update-snapshot-wrap" }, [
+                el("table", { class: "ladder-table update-snapshot-table" }, [
+                  el(
+                    "thead",
+                    null,
+                    el("tr", null, [
+                      el("th", { scope: "col", text: "Frontier snapshot" }),
+                      el("th", { scope: "col", class: "num", text: "$/1M" }),
+                      el("th", { scope: "col", class: "num", text: "Index" }),
+                      el("th", { scope: "col", class: "center", text: "Tier" }),
+                    ])
+                  ),
+                  snapshotBody,
+                ]),
+              ]),
+            ]),
+          ])
+        );
+      }
+
+      // Section A: Newly added models
+      if (added.length > 0) {
+        const tbody = el(
+          "tbody",
+          null,
+          added.map((m) => {
+            const gPos = m.global_position || {};
+            const hasGlobal = gPos.status === "on_frontier" || gPos.status === "below_frontier";
+            const owNote = formatOpenWeightsNote(m);
+            return el("tr", null, [
+              el("td", { class: "update-model-col" }, [
+                el("div", null, makeModelLinkBtn(m.id, m.name)),
+                el("div", { class: "update-model-id", text: m.id }),
+                owNote ? el("div", { class: "update-model-note", text: owNote }) : null,
+              ]),
+              el("td", { class: "eval-num", text: formatPrice(m.price) }),
+              el(
+                "td",
+                { class: "eval-num" },
+                hasGlobal
+                  ? el("span", { class: "axis-item-right" }, [
+                      el("span", {
+                        class: `tier-cell tier-${gPos.tier}`,
+                        text: `${gPos.tier}${gPos.provisional ? "*" : ""}`,
+                      }),
+                      el("span", { text: gPos.c.toFixed(1) }),
+                    ])
+                  : el("span", { class: "muted-dash", text: "-" })
+              ),
+              el("td", null, formatAddedPlacementNode(m)),
+            ]);
+          })
+        );
+
+        dayArticle.appendChild(
+          el("div", { class: "update-section" }, [
+            el("h3", {
+              class: "update-subhead",
+              text: `Models added (${added.length})`,
+            }),
+            el(
+              "div",
+              { class: "update-table-wrap" },
+              el("table", { class: "update-table" }, [
+                el(
+                  "thead",
+                  null,
+                  el("tr", null, [
+                    el("th", { scope: "col", text: "Model" }),
+                    el("th", { scope: "col", text: "$/1M" }),
+                    el("th", { scope: "col", text: "Overall" }),
+                    el("th", { scope: "col", text: "Pareto frontier placement" }),
+                  ])
+                ),
+                tbody,
+              ])
+            ),
+          ])
+        );
+      }
+
+      // Section B: Pareto frontier moves
+      if (paretoChanges.length > 0) {
+        const pBody = el(
+          "tbody",
+          null,
+          paretoChanges.map((pc) => {
+            const enteredCell =
+              pc.entered.length > 0
+                ? el(
+                    "ul",
+                    { class: "pareto-move-list" },
+                    pc.entered.map((r) => {
+                      const deltaBit =
+                        r.is_new_model
+                          ? "new model"
+                          : typeof r.prev_c === "number" && Math.abs(r.c - r.prev_c) >= 0.1
+                            ? `${r.c - r.prev_c > 0 ? "+" : ""}${(r.c - r.prev_c).toFixed(1)} pts`
+                            : "newly rated";
+                      const posBit =
+                        r.band === "peak"
+                          ? `peak #${r.frontier_rank}/${r.frontier_total}`
+                          : `#${r.frontier_rank}/${r.frontier_total}`;
+                      return el("li", null, [
+                        el("span", { class: "move-sign is-in", text: "+" }),
+                        makeModelLinkBtn(r.id, r.name),
+                        el("span", {
+                          class: "move-meta",
+                          text: ` (${formatPrice(r.price)}, ${r.tier} ${r.c.toFixed(1)}, ${posBit}, ${deltaBit})`,
+                        }),
+                      ]);
+                    })
+                  )
+                : el("span", { class: "muted-dash", text: "-" });
+
+            const exitedCell =
+              pc.exited.length > 0
+                ? el(
+                    "ul",
+                    { class: "pareto-move-list" },
+                    pc.exited.map((r) => {
+                      const reason = r.removed
+                        ? "removed from catalog"
+                        : r.dominated_by
+                          ? `displaced by ${r.dominated_by.name}`
+                          : "below frontier";
+                      return el("li", null, [
+                        el("span", { class: "move-sign is-out", text: "-" }),
+                        r.removed
+                          ? el("span", { class: "removed-name", text: r.name })
+                          : makeModelLinkBtn(r.id, r.name),
+                        el("span", { class: "move-meta", text: ` (${reason})` }),
+                      ]);
+                    })
+                  )
+                : el("span", { class: "muted-dash", text: "-" });
+
+            return el("tr", null, [
+              el("td", { class: "pareto-cat-col" }, makeCategoryLinkBtn(pc.key, pc.label)),
+              el("td", null, enteredCell),
+              el("td", null, exitedCell),
+            ]);
+          })
+        );
+
+        dayArticle.appendChild(
+          el("div", { class: "update-section" }, [
+            el("h3", {
+              class: "update-subhead",
+              text: `Pareto frontier shifts (${paretoChanges.length} ${paretoChanges.length === 1 ? "category" : "categories"})`,
+            }),
+            el(
+              "div",
+              { class: "update-table-wrap" },
+              el("table", { class: "update-table" }, [
+                el(
+                  "thead",
+                  null,
+                  el("tr", null, [
+                    el("th", { scope: "col", text: "Category" }),
+                    el("th", { scope: "col", text: "Entered frontier" }),
+                    el("th", { scope: "col", text: "Displaced from frontier" }),
+                  ])
+                ),
+                pBody,
+              ])
+            ),
+          ])
+        );
+      }
+
+      // Section C: Compact secondary digest (new benchmark coverage, S-tier promotions, price moves, removals)
+      const secondaryBlocks = [];
+
+      if (gainedAxes.length > 0) {
+        secondaryBlocks.push(
+          el("div", { class: "update-digest-col" }, [
+            el("h3", { class: "update-subhead", text: `New benchmark ratings (${gainedAxes.length})` }),
+            el(
+              "ul",
+              { class: "update-compact-list" },
+              gainedAxes.map((g) => {
+                const axisText = Object.entries(g.new_axes || {})
+                  .map(([k, t]) => `${AXIS_META.get(k)?.short_label || k} ${t}`)
+                  .join(", ");
+                const pNote =
+                  g.pareto_entered && g.pareto_entered.length > 0
+                    ? ` -> Pareto: ${g.pareto_entered.map((k) => AXIS_META.get(k)?.short_label || (k === "global" ? "Overall" : k)).join(", ")}`
+                    : "";
+                return el("li", null, [
+                  makeModelLinkBtn(g.id, g.name),
+                  el("span", { class: "move-meta", text: `: ${axisText}${pNote}` }),
+                ]);
+              })
+            ),
+          ])
+        );
+      }
+
+      if (sPromos.length > 0) {
+        secondaryBlocks.push(
+          el("div", { class: "update-digest-col" }, [
+            el("h3", { class: "update-subhead", text: `S-tier promotions (${sPromos.length})` }),
+            el(
+              "ul",
+              { class: "update-compact-list" },
+              sPromos.map((sp) => {
+                const trans = sp.old_tier ? `${sp.old_tier} -> S` : "new S";
+                return el("li", null, [
+                  makeModelLinkBtn(sp.id, sp.name),
+                  el("span", { class: "move-meta", text: ` on ${sp.axis_label} (` }),
+                  el("code", { text: trans }),
+                  el("span", { class: "move-meta", text: ")" }),
+                ]);
+              })
+            ),
+          ])
+        );
+      }
+
+      if (priceChanges.length > 0) {
+        secondaryBlocks.push(
+          el("div", { class: "update-digest-col" }, [
+            el("h3", { class: "update-subhead", text: `API price shifts >= 5% (${priceChanges.length})` }),
+            el(
+              "ul",
+              { class: "update-compact-list" },
+              priceChanges.map((pr) => {
+                const sign = pr.pct_change > 0 ? "+" : "";
+                return el("li", null, [
+                  makeModelLinkBtn(pr.id, pr.name),
+                  el("span", {
+                    class: "move-meta",
+                    text: `: ${formatPrice(pr.old_price)} -> ${formatPrice(pr.new_price)} (${sign}${pr.pct_change.toFixed(1)}%)`,
+                  }),
+                ]);
+              })
+            ),
+          ])
+        );
+      }
+
+      if (removed.length > 0) {
+        secondaryBlocks.push(
+          el("div", { class: "update-digest-col" }, [
+            el("h3", { class: "update-subhead", text: `Removed from catalog (${removed.length})` }),
+            el(
+              "ul",
+              { class: "update-compact-list" },
+              removed.map((rm) =>
+                el("li", null, [
+                  el("span", { class: "removed-name", text: rm.name }),
+                  el("span", { class: "move-meta", text: ` (${rm.id})` }),
+                ])
+              )
+            ),
+          ])
+        );
+      }
+
+      if (secondaryBlocks.length > 0) {
+        dayArticle.appendChild(
+          el("div", { class: "update-section update-digest-grid" }, secondaryBlocks)
+        );
+      }
+
+      dayNodes.push(dayArticle);
+    }
+
+    const totalDays = updatesData.days.length;
+    const sinceText = updatesData.tracking_since ? ` (tracking since ${updatesData.tracking_since})` : "";
+    if (totalDays === 0) {
+      dom.updatesStatus.textContent = `Tracking started ${updatesData.tracking_since || "today"}; daily diffs will appear after the next refresh.`;
+    } else if (dayNodes.length === totalDays) {
+      dom.updatesStatus.textContent = `Showing ${dayNodes.length} daily ${dayNodes.length === 1 ? "refresh" : "refreshes"}${sinceText}`;
+    } else {
+      dom.updatesStatus.textContent = `Showing ${dayNodes.length} of ${totalDays} matching days${sinceText}`;
+    }
+
+    dom.updatesEmpty.hidden = dayNodes.length > 0;
+    dom.updatesTimeline.replaceChildren(...dayNodes);
+  }
+
   function applyView(viewName) {
-    state.view = viewName === "rubric" ? "rubric" : viewName === "frontiers" ? "frontiers" : "models";
+    state.view =
+      viewName === "rubric"
+        ? "rubric"
+        : viewName === "frontiers"
+          ? "frontiers"
+          : viewName === "updates"
+            ? "updates"
+            : "models";
     const isModels = state.view === "models";
     const isFrontiers = state.view === "frontiers";
+    const isUpdates = state.view === "updates";
     const isRubric = state.view === "rubric";
 
     dom.viewModels.hidden = !isModels;
     dom.viewFrontiers.hidden = !isFrontiers;
+    dom.viewUpdates.hidden = !isUpdates;
     dom.viewRubric.hidden = !isRubric;
 
     dom.tabModels.classList.toggle("is-active", isModels);
     dom.tabModels.setAttribute("aria-selected", isModels ? "true" : "false");
     dom.tabFrontiers.classList.toggle("is-active", isFrontiers);
     dom.tabFrontiers.setAttribute("aria-selected", isFrontiers ? "true" : "false");
+    dom.tabUpdates.classList.toggle("is-active", isUpdates);
+    dom.tabUpdates.setAttribute("aria-selected", isUpdates ? "true" : "false");
     dom.tabRubric.classList.toggle("is-active", isRubric);
     dom.tabRubric.setAttribute("aria-selected", isRubric ? "true" : "false");
 
     if (isFrontiers) {
       renderFrontiers();
+    } else if (isUpdates) {
+      renderUpdates();
     }
   }
 
@@ -2476,7 +3543,16 @@
       state.view = "rubric";
     } else if (params.get("view") === "frontiers" || hash.startsWith("#frontiers")) {
       state.view = "frontiers";
+    } else if (params.get("view") === "updates" || hash.startsWith("#updates") || hash.startsWith("#update-")) {
+      state.view = "updates";
     }
+    if (["all", "added", "pareto", "tiers"].includes(params.get("uf") || "")) {
+      state.updatesFilter = params.get("uf");
+    }
+    if (params.get("uday")) state.updatesDay = params.get("uday");
+    if (params.get("ucat")) state.updatesCat = params.get("ucat");
+    if (params.get("uvendor")) state.updatesVendor = params.get("uvendor");
+    if (params.get("uq")) state.updatesSearch = params.get("uq");
     if (params.get("cat")) state.frontierCat = params.get("cat");
     if (params.get("fvendor")) state.frontierVendor = params.get("fvendor");
     if (params.get("fprovider")) state.frontierProvider = params.get("fprovider");
@@ -2532,6 +3608,13 @@
 
     if (state.view === "rubric") {
       params.set("view", "rubric");
+    } else if (state.view === "updates") {
+      params.set("view", "updates");
+      if (state.updatesFilter && state.updatesFilter !== "all") params.set("uf", state.updatesFilter);
+      if (state.updatesDay) params.set("uday", state.updatesDay);
+      if (state.updatesCat) params.set("ucat", state.updatesCat);
+      if (state.updatesVendor) params.set("uvendor", state.updatesVendor);
+      if (state.updatesSearch.trim()) params.set("uq", state.updatesSearch.trim());
     } else if (state.view === "frontiers") {
       params.set("view", "frontiers");
       if (state.frontierCat && state.frontierCat !== "software_eng") {
@@ -2572,7 +3655,9 @@
           ? "#rubric"
           : state.view === "frontiers"
             ? "#frontiers"
-            : "";
+            : state.view === "updates"
+              ? "#updates"
+              : "";
     const nextUrl = `${window.location.pathname}${qs ? "?" + qs : ""}${hash}`;
     window.history.replaceState(null, "", nextUrl);
   }
@@ -2604,10 +3689,45 @@
       applyView("frontiers");
       syncUrlState();
     });
+    dom.tabUpdates.addEventListener("click", () => {
+      applyView("updates");
+      syncUrlState();
+    });
     dom.tabRubric.addEventListener("click", () => {
       applyView("rubric");
       syncUrlState();
     });
+
+    dom.updatesFilterControl.addEventListener("click", (ev) => {
+      const btn = ev.target.closest("[data-ufilter]");
+      if (!btn) return;
+      state.updatesFilter = btn.getAttribute("data-ufilter") || "all";
+      syncUrlState();
+      renderUpdates();
+    });
+    dom.updatesSearch.addEventListener("input", (ev) => {
+      state.updatesSearch = ev.target.value;
+      syncUrlState();
+      renderUpdates();
+    });
+    dom.updatesDay.addEventListener("change", (ev) => {
+      state.updatesDay = ev.target.value;
+      syncUrlState();
+      renderUpdates();
+      window.scrollTo(0, 0);
+    });
+    dom.updatesCategory.addEventListener("change", (ev) => {
+      state.updatesCat = ev.target.value;
+      syncUrlState();
+      renderUpdates();
+    });
+    dom.updatesVendor.addEventListener("change", (ev) => {
+      state.updatesVendor = ev.target.value;
+      syncUrlState();
+      renderUpdates();
+    });
+    dom.updatesReset.addEventListener("click", resetUpdatesFilters);
+    dom.updatesEmptyReset.addEventListener("click", resetUpdatesFilters);
 
     dom.frontierCatSelect.addEventListener("change", (ev) => {
       state.frontierCat = ev.target.value;
@@ -2811,15 +3931,17 @@
     document.addEventListener("keydown", (ev) => {
       if (
         ev.key === "/" &&
-        state.view === "models" &&
-        document.activeElement !== dom.filterSearch &&
+        (state.view === "models" || state.view === "updates") &&
         !(document.activeElement && ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName))
       ) {
         ev.preventDefault();
-        dom.filterSearch.focus();
+        if (state.view === "updates") dom.updatesSearch.focus();
+        else dom.filterSearch.focus();
       } else if (ev.key === "Escape") {
         if (document.activeElement === dom.filterSearch) {
           dom.filterSearch.blur();
+        } else if (document.activeElement === dom.updatesSearch) {
+          dom.updatesSearch.blur();
         } else if (state.expandedId) {
           state.expandedId = null;
           syncUrlState();
@@ -2836,10 +3958,11 @@
     renderRubric();
 
     try {
-      const [capRes, expRes, frRes] = await Promise.allSettled([
+      const [capRes, expRes, frRes, updRes] = await Promise.allSettled([
         fetch("./capabilities.json", { cache: "no-cache" }),
         fetch("./explorer.json", { cache: "no-cache" }),
         fetch("./frontier.json", { cache: "no-cache" }),
+        fetch("./updates.json", { cache: "no-cache" }),
       ]);
 
       if (capRes.status !== "fulfilled" || !capRes.value.ok) {
@@ -2857,6 +3980,12 @@
         dom.frontierError.hidden = false;
         dom.frontierError.textContent = "Could not load ./frontier.json.";
       }
+      if (updRes.status === "fulfilled" && updRes.value.ok) {
+        updatesData = await updRes.value.json();
+      } else {
+        dom.updatesError.hidden = false;
+        dom.updatesError.textContent = "Could not load ./updates.json.";
+      }
 
       allModels = normalizeModels(rawDoc, explorerData);
       allMonths = buildMonthTimeline(allModels.map((m) => m.releaseDate));
@@ -2871,11 +4000,14 @@
 
       populateSelectOptions();
       populateFrontierControls();
+      populateUpdatesControls();
       syncControlsFromState();
       renderModels();
       renderRubric();
       if (state.view === "frontiers") {
         renderFrontiers();
+      } else if (state.view === "updates") {
+        renderUpdates();
       }
 
       // Handle hash anchor inside rubric after render

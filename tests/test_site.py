@@ -155,7 +155,7 @@ def test_cmd_compile_generates_capabilities_and_site_assets(tmp_path: Path):
 
     rc = cmd_compile(tmp_path)
     assert rc == 0
-    for name in ("capabilities.json", "capabilities.md", "llms.txt", "agents.md", "frontier.json", "explorer.json", "index.html", "styles.css", "app.js"):
+    for name in ("capabilities.json", "capabilities.md", "llms.txt", "agents.md", "frontier.json", "explorer.json", "updates.json", "index.html", "styles.css", "app.js"):
         artifact = tmp_path / "dist" / name
         assert artifact.exists() and artifact.stat().st_size > 0, f"missing compiled {name}"
 
@@ -240,6 +240,7 @@ def test_compile_site_with_cal_state_writes_deterministic_frontier_and_explorer_
         "frontier.json",
         "explorer.json",
         "capabilities.md",
+        "updates.json",
     ]
     for pa, pb in zip(files_a, files_b, strict=True):
         assert pa.read_bytes() == pb.read_bytes()

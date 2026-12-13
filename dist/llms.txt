@@ -14,8 +14,9 @@ Published by Prime Radiant from independent public benchmark suites (Epoch AI, L
 - [Full Model Catalog (capabilities.json)](https://primeradiant.com/model-capabilities/capabilities.json): Canonical `schema_version: 1` JSON keyed by `models.dev` canonical model IDs for harnesses intersecting locally configured providers.
 - [Pareto Frontier Coordinates (frontier.json)](https://primeradiant.com/model-capabilities/frontier.json): Derived Beta-IRT reporting scores (`140 +/- 10`), standard errors, blended `$/1M` prices, and non-dominated Pareto frontiers per calibrated category.
 - [Explorer Metadata & Eval Standings (explorer.json)](https://primeradiant.com/model-capabilities/explorer.json): Hosting providers, open-weights and 4-bit local-hardware tiers, release dates, scope ranks, and per-eval comparative percentiles.
+- [Daily Updates & Pareto Movers (updates.json)](https://primeradiant.com/model-capabilities/updates.json): Day-to-day catalog additions, exact Pareto frontier placements, frontier entrants and exits, S-tier promotions, and API price changes.
 
 ## Human Explorer & Rubric
 
-- [Interactive Capabilities Explorer & Pareto Charts](https://primeradiant.com/model-capabilities/): Sortable/filterable table, cost-vs-capability Pareto graphs, and full scoring rubric.
+- [Interactive Capabilities Explorer, Pareto Charts & Daily Updates](https://primeradiant.com/model-capabilities/): Sortable/filterable table, cost-vs-capability Pareto graphs, day-to-day updates feed, and full scoring rubric.
 - [Source Repository & Issue Tracker](https://github.com/prime-radiant-inc/model-capabilities): Open an issue if you find ranking errors, broken entity mappings, or missing active benchmarks.

@@ -49,6 +49,31 @@ RecommendedEffortKey = Literal["default"] | LayerAorBKey
 LAYER_A_DOMAINS: tuple[str, ...] = (*get_args(LayerADomainNoFastGrunt), "fast_grunt")
 LAYER_B_EXECUTION: tuple[str, ...] = get_args(LayerBExecution)
 
+AXIS_LABELS: dict[str, tuple[str, str]] = {
+    # key -> (human label, compact table header label)
+    "global": ("Overall frontier", "Overall"),
+    "software_eng": ("Software engineering", "Software"),
+    "terminal_ops": ("Terminal ops", "Terminal"),
+    "code_review": ("Code review", "Review"),
+    "architecture": ("Architecture", "Arch"),
+    "perf_opt": ("Performance optimization", "Perf"),
+    "ui_visual": ("UI and visual", "UI"),
+    "office_deliverables": ("Office deliverables", "Office"),
+    "research_synthesis": ("Research synthesis", "Research"),
+    "science_math": ("Science and math", "Math"),
+    "cybersecurity": ("Cybersecurity", "Security"),
+    "regulated_domains": ("Regulated domains", "Regulated"),
+    "writing_creative": ("Writing and creative", "Writing"),
+    "multilingual": ("Multilingual", "Multiling"),
+    "fast_grunt": ("Fast grunt", "Fast grunt"),
+    "tool_use": ("Tool use", "Tools"),
+    "computer_use": ("Computer use", "GUI"),
+    "vision_docs": ("Vision and docs", "Vision"),
+    "long_context": ("Long context", "Long ctx"),
+    "long_horizon": ("Long horizon", "Horizon"),
+    "orchestration": ("Orchestration", "Orch"),
+}
+
 _MODEL_ID_RE = re.compile(r"^[a-z0-9._-]+/[A-Za-z0-9._:@-]+$")
 _RFC3339_UTC_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")

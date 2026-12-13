@@ -29,6 +29,9 @@
           <button type="button" role="tab" id="tab-frontiers" class="seg-option" aria-selected="false" aria-controls="view-frontiers" data-view="frontiers">
             Frontiers
           </button>
+          <button type="button" role="tab" id="tab-updates" class="seg-option" aria-selected="false" aria-controls="view-updates" data-view="updates">
+            Updates
+          </button>
           <button type="button" role="tab" id="tab-rubric" class="seg-option" aria-selected="false" aria-controls="view-rubric" data-view="rubric">
             Rubric
           </button>
@@ -345,6 +348,78 @@
       </div>
     </section>
 
+    <section id="view-updates" class="view-panel" role="tabpanel" aria-labelledby="tab-updates" hidden>
+      <div class="controls-dock updates-controls" aria-label="Filter daily updates">
+        <div class="controls-row">
+          <div class="segmented-control" role="group" aria-label="Update type" id="updates-filter-control">
+            <button type="button" class="seg-option is-active" data-ufilter="all" aria-pressed="true">All changes</button>
+            <button type="button" class="seg-option" data-ufilter="added" aria-pressed="false">New models</button>
+            <button type="button" class="seg-option" data-ufilter="pareto" aria-pressed="false">Pareto frontier</button>
+            <button type="button" class="seg-option" data-ufilter="tiers" aria-pressed="false">Tiers and prices</button>
+          </div>
+
+          <div class="search-field updates-search-field">
+            <label class="sr-only" for="updates-search">Search updates</label>
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M10.75 10.75L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <input id="updates-search" type="search" placeholder="Search updated models or labs (/)" autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+
+        <div class="controls-row controls-secondary">
+          <div class="controls-group">
+            <div class="select-field">
+              <label for="updates-day">Day</label>
+              <select id="updates-day">
+                <option value="">All days</option>
+              </select>
+            </div>
+
+            <div class="select-field">
+              <label for="updates-category">Category</label>
+              <select id="updates-category">
+                <option value="">All categories</option>
+              </select>
+            </div>
+
+            <div class="select-field">
+              <label for="updates-vendor">Lab</label>
+              <select id="updates-vendor">
+                <option value="">All labs</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="controls-group controls-right">
+            <button type="button" id="updates-reset" class="text-action" hidden>Reset filters</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-strip">
+        <div class="result-summary" id="updates-status" aria-live="polite">Loading daily updates...</div>
+        <div class="legend-strip" aria-label="Updates chart legend">
+          <span class="frontier-legend-item"><span class="legend-dot dot-new"></span> Newly added</span>
+          <span class="frontier-legend-item"><span class="legend-dot dot-S"></span> Entered frontier</span>
+          <span class="frontier-legend-item"><span class="legend-dot dot-existing"></span> Existing frontier</span>
+          <span class="legend-sep" aria-hidden="true"></span>
+          <a href="./updates.json" target="_blank" rel="noopener" class="legend-rubric-link">updates.json</a>
+        </div>
+      </div>
+
+      <div id="updates-error" class="error-banner" hidden></div>
+
+      <div id="updates-empty" class="empty-state" hidden>
+        <p class="empty-title">No daily updates match the current filters.</p>
+        <p class="empty-hint">Clear one or more filters to browse the full day-to-day changelog.</p>
+        <button type="button" id="updates-empty-reset" class="primary-action">Reset update filters</button>
+      </div>
+
+      <div class="updates-timeline" id="updates-timeline"></div>
+    </section>
+
     <section id="view-rubric" class="view-panel" role="tabpanel" aria-labelledby="tab-rubric" hidden>
       <div class="rubric-layout">
         <aside class="rubric-toc" aria-label="Rubric sections">
@@ -381,7 +456,9 @@
         <a href="./capabilities.md" target="_blank" rel="noopener">Agent Markdown</a>
         <a href="./capabilities.json" target="_blank" rel="noopener">Raw JSON</a>
         <a href="./frontier.json" target="_blank" rel="noopener">Frontier JSON</a>
+        <a href="./updates.json" target="_blank" rel="noopener">Updates JSON</a>
         <a href="#frontiers" data-nav-view="frontiers">Pareto frontiers</a>
+        <a href="#updates" data-nav-view="updates">Daily updates</a>
         <a href="#rubric" data-nav-view="rubric">Scoring rubric</a>
         <a href="https://github.com/prime-radiant-inc/model-capabilities" target="_blank" rel="noopener">Repository</a>
       </div>

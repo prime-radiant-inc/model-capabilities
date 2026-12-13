@@ -12,8 +12,15 @@ from typing import Any
 
 import yaml
 
+from modelcaps.history import (
+    build_daily_snapshot,
+    build_updates_payload,
+    record_snapshot,
+    save_updates_history,
+)
 from modelcaps.ranker.tiers import assign_irt_tier
 from modelcaps.schema import (
+    AXIS_LABELS,
     LAYER_A_DOMAINS,
     LAYER_B_EXECUTION,
     CalibrationState,
@@ -34,29 +41,7 @@ def _resolve_rubric_file(rubric_dir: Path, filename: str) -> Path:
         return fallback
     return candidate
 
-_AXIS_LABELS: dict[str, tuple[str, str]] = {
-    # key -> (human label, compact table header label)
-    "software_eng": ("Software engineering", "Software"),
-    "terminal_ops": ("Terminal ops", "Terminal"),
-    "code_review": ("Code review", "Review"),
-    "architecture": ("Architecture", "Arch"),
-    "perf_opt": ("Performance optimization", "Perf"),
-    "ui_visual": ("UI and visual", "UI"),
-    "office_deliverables": ("Office deliverables", "Office"),
-    "research_synthesis": ("Research synthesis", "Research"),
-    "science_math": ("Science and math", "Math"),
-    "cybersecurity": ("Cybersecurity", "Security"),
-    "regulated_domains": ("Regulated domains", "Regulated"),
-    "writing_creative": ("Writing and creative", "Writing"),
-    "multilingual": ("Multilingual", "Multiling"),
-    "fast_grunt": ("Fast grunt", "Fast grunt"),
-    "tool_use": ("Tool use", "Tools"),
-    "computer_use": ("Computer use", "GUI"),
-    "vision_docs": ("Vision and docs", "Vision"),
-    "long_context": ("Long context", "Long ctx"),
-    "long_horizon": ("Long horizon", "Horizon"),
-    "orchestration": ("Orchestration", "Orch"),
-}
+_AXIS_LABELS = AXIS_LABELS
 
 _SOURCE_DESCRIPTIONS: dict[str, str] = {
     "models-dev": "Canonical model catalog, release metadata, context windows, and provider pricing.",
@@ -929,10 +914,11 @@ def build_llms_txt(doc: CapabilitiesDocument) -> str:
             "- [Full Model Catalog (capabilities.json)](https://primeradiant.com/model-capabilities/capabilities.json): Canonical `schema_version: 1` JSON keyed by `models.dev` canonical model IDs for harnesses intersecting locally configured providers.",
             "- [Pareto Frontier Coordinates (frontier.json)](https://primeradiant.com/model-capabilities/frontier.json): Derived Beta-IRT reporting scores (`140 +/- 10`), standard errors, blended `$/1M` prices, and non-dominated Pareto frontiers per calibrated category.",
             "- [Explorer Metadata & Eval Standings (explorer.json)](https://primeradiant.com/model-capabilities/explorer.json): Hosting providers, open-weights and 4-bit local-hardware tiers, release dates, scope ranks, and per-eval comparative percentiles.",
+            "- [Daily Updates & Pareto Movers (updates.json)](https://primeradiant.com/model-capabilities/updates.json): Day-to-day catalog additions, exact Pareto frontier placements, frontier entrants and exits, S-tier promotions, and API price changes.",
             "",
             "## Human Explorer & Rubric",
             "",
-            "- [Interactive Capabilities Explorer & Pareto Charts](https://primeradiant.com/model-capabilities/): Sortable/filterable table, cost-vs-capability Pareto graphs, and full scoring rubric.",
+            "- [Interactive Capabilities Explorer, Pareto Charts & Daily Updates](https://primeradiant.com/model-capabilities/): Sortable/filterable table, cost-vs-capability Pareto graphs, day-to-day updates feed, and full scoring rubric.",
             "- [Source Repository & Issue Tracker](https://github.com/prime-radiant-inc/model-capabilities): Open an issue if you find ranking errors, broken entity mappings, or missing active benchmarks.",
             "",
         ]
@@ -993,6 +979,8 @@ def compile_site(
     out_dir: Path,
     *,
     cal_state: CalibrationState | None = None,
+    updates_history: dict[str, Any] | None = None,
+    updates_history_out: Path | None = None,
 ) -> list[Path]:
     """Generate deterministic static HTML, CSS, JS, and optional derived frontier.json into out_dir."""
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1068,4 +1056,17 @@ def compile_site(
         md_path = out_dir / "capabilities.md"
         md_path.write_text(build_agent_markdown(cal_state, doc, rubric_dir), encoding="utf-8")
         written.append(md_path)
+
+        curr_snap = build_daily_snapshot(doc, frontier_payload, explorer_payload)
+        merged_history, hist_changed = record_snapshot(updates_history, curr_snap)
+        if hist_changed and updates_history_out is not None:
+            save_updates_history(merged_history, updates_history_out)
+
+        updates_path = out_dir / "updates.json"
+        updates_payload = build_updates_payload(merged_history, doc)
+        updates_path.write_text(
+            json.dumps(updates_payload, sort_keys=True, separators=(",", ":")) + "\n",
+            encoding="utf-8",
+        )
+        written.append(updates_path)
     return written
