@@ -4,7 +4,7 @@
     "anthropic/claude-opus-4-5-20251101": "anthropic/claude-opus-4-5",
     "deepseek/deepseek-v4.1-flash-20261017": "deepseek/deepseek-v4.1-flash-1017"
   },
-  "generated_at": "2026-12-13T06:54:03Z",
+  "generated_at": "2026-12-14T06:52:38Z",
   "models": {
     "aion-labs/aion-2.0": {
       "confidence": "provisional",
@@ -6165,7 +6165,7 @@
         "architecture": "A",
         "fast_grunt": "B",
         "multilingual": "S",
-        "office_deliverables": "A",
+        "office_deliverables": "S",
         "perf_opt": "A",
         "regulated_domains": "S",
         "research_synthesis": "S",
@@ -8080,7 +8080,7 @@
         "research_synthesis": "A",
         "science_math": "B",
         "software_eng": "C",
-        "ui_visual": "B",
+        "ui_visual": "C",
         "writing_creative": "B"
       },
       "execution": {
@@ -8098,6 +8098,7 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
+        "office_deliverables",
         "orchestration",
         "perf_opt",
         "tool_use"
@@ -8184,7 +8185,7 @@
         "regulated_domains": "B",
         "research_synthesis": "B",
         "software_eng": "B",
-        "ui_visual": "C"
+        "ui_visual": "B"
       },
       "execution": {},
       "graded_effort": "max",
@@ -10821,6 +10822,7 @@
       "name": "Nemotron 3.5 Lightning 30B A3B",
       "provisional_domains": [
         "fast_grunt",
+        "office_deliverables",
         "research_synthesis",
         "software_eng"
       ],
@@ -11082,7 +11084,8 @@
       "provisional_domains": [
         "fast_grunt",
         "research_synthesis",
-        "software_eng"
+        "software_eng",
+        "ui_visual"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -11904,6 +11907,7 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
+        "office_deliverables",
         "orchestration",
         "tool_use"
       ],
@@ -12504,7 +12508,7 @@
         "cybersecurity": "B",
         "fast_grunt": "C",
         "multilingual": "B",
-        "office_deliverables": "A",
+        "office_deliverables": "S",
         "perf_opt": "S",
         "regulated_domains": "A",
         "research_synthesis": "S",
@@ -12665,10 +12669,8 @@
       "provisional_domains": [
         "fast_grunt",
         "research_synthesis",
-        "software_eng",
         "terminal_ops",
-        "tool_use",
-        "ui_visual"
+        "tool_use"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -12847,7 +12849,6 @@
         "fast_grunt",
         "multilingual",
         "office_deliverables",
-        "software_eng",
         "ui_visual",
         "writing_creative"
       ],
@@ -16145,8 +16146,7 @@
       "name": "GLM-5-Turbo",
       "provisional_domains": [
         "fast_grunt",
-        "office_deliverables",
-        "software_eng"
+        "office_deliverables"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -16443,7 +16443,7 @@
       "updated_at": "2026-04-02T00:00:00Z"
     }
   },
-  "models_dev_etag": "W/\"337e91785e90091b9301b0e5cafde39a\"",
+  "models_dev_etag": "W/\"0996bb1ddc2cef0a0cb350c16c635111\"",
   "schema_version": 1,
   "taxonomy_version": "2026-12"
 }
