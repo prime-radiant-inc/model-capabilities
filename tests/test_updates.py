@@ -16,6 +16,7 @@ from modelcaps.history import (
     record_snapshot,
     save_updates_history,
 )
+from modelcaps.licensing import data_license_payload
 from modelcaps.schema import CapabilitiesDocument, load_calibration_state
 from modelcaps.site import (
     build_explorer_payload,
@@ -385,6 +386,7 @@ def test_build_daily_snapshot_and_compile_site_emit_deterministic_updates_json(t
     assert payload["schema_version"] == 1
     assert payload["tracking_since"] == snap["date"]
     assert payload["taxonomy_version"] == doc.taxonomy_version
+    assert payload["license"] == data_license_payload()
 
     out_a = tmp_path / "a"
     out_b = tmp_path / "b"
@@ -397,6 +399,7 @@ def test_build_daily_snapshot_and_compile_site_emit_deterministic_updates_json(t
 
     updates_doc = json.loads((out_a / "updates.json").read_text(encoding="utf-8"))
     assert updates_doc["schema_version"] == 1
+    assert updates_doc["license"] == data_license_payload()
     assert "prev_snapshot" not in updates_doc
     assert "latest_snapshot" not in updates_doc
 

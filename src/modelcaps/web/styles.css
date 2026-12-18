@@ -2311,6 +2311,13 @@ th[aria-sort="descending"] .sort-indicator {
   background: var(--border-strong);
 }
 
+.footer-license {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
 /* Tablet breakpoint */
 @media (max-width: 1080px) {
   .tier-scale-grid {
