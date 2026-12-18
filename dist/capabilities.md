@@ -201,3 +201,9 @@ Cheap, low-latency triage, extraction, classification, and bulk subtasks (<= $0.
 - **Currently uncalibrated axes (awaiting >= 5 active models on independent suites):** `code_review`, `long_context`
 - **Interactive explorer, Pareto charts, and rubric:** https://primeradiant.com/model-capabilities/
 - **Machine-readable JSON:** `capabilities.json` (all models) and `frontier.json` (cost-vs-capability coordinates).
+
+## License and Attribution
+
+Model Capabilities by Prime Radiant (https://primeradiant.com/model-capabilities/), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes were made: values are aggregated, normalized, calibrated, and summarized.
+
+Prime Radiant claims no ownership of third-party source data and licenses only its original synthesis. See https://primeradiant.com/model-capabilities/LICENSE.txt for scope and upstream notices.
