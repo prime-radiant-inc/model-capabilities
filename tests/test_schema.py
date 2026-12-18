@@ -5,6 +5,7 @@ import pytest
 import yaml
 from pydantic import ValidationError
 
+from modelcaps.licensing import data_license_payload
 from modelcaps.schema import (
     CalibrationState,
     CapabilitiesDocument,
@@ -430,3 +431,24 @@ def test_benchmark_map_preserves_distinct_versions_and_variants():
             assert len(norm) == 1 or set(keys) == {"SWE-Bench Multimodal", "SWE-MM"}, (
                 f"Distinct benchmarks collapsed onto {ident}: {keys}"
             )
+
+
+def test_capabilities_document_accepts_optional_data_license(sample_valid_doc) -> None:
+    old_doc = CapabilitiesDocument.model_validate(sample_valid_doc)
+    assert old_doc.license is None
+
+    licensed = {**sample_valid_doc, "license": data_license_payload()}
+    new_doc = CapabilitiesDocument.model_validate(licensed)
+    assert new_doc.license is not None
+    assert new_doc.license.spdx == "CC-BY-4.0"
+    dumped = new_doc.model_dump(mode="json", exclude_none=True)
+    assert dumped["license"] == data_license_payload()
+
+
+def test_capabilities_document_rejects_unknown_license_field(sample_valid_doc) -> None:
+    bad = {
+        **sample_valid_doc,
+        "license": {**data_license_payload(), "extra": "not-allowed"},
+    }
+    with pytest.raises(ValidationError):
+        CapabilitiesDocument.model_validate(bad)

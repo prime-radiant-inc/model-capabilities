@@ -10,6 +10,7 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
+from modelcaps.licensing import data_license_payload
 from modelcaps.schema import (
     AXIS_LABELS,
     LAYER_A_DOMAINS,
@@ -720,6 +721,7 @@ def build_updates_payload(
         "schema_version": 1,
         "generated_at": doc.generated_at,
         "taxonomy_version": doc.taxonomy_version,
+        "license": data_license_payload(),
         "tracking_since": state.get("tracking_since") or doc.generated_at[:10],
         "days_count": len(days),
         "days": days,

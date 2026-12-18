@@ -18,6 +18,12 @@ from modelcaps.history import (
     record_snapshot,
     save_updates_history,
 )
+from modelcaps.licensing import (
+    ATTRIBUTION,
+    DATA_LICENSE_TEXT,
+    NOTICE,
+    data_license_payload,
+)
 from modelcaps.ranker.tiers import assign_irt_tier
 from modelcaps.schema import (
     AXIS_LABELS,
@@ -475,6 +481,7 @@ def build_frontier_payload(
         "schema_version": 1,
         "generated_at": doc.generated_at,
         "taxonomy_version": doc.taxonomy_version,
+        "license": data_license_payload(),
         "provider_names": dict(sorted(provider_names.items())),
         "categories": categories,
     }
@@ -549,6 +556,7 @@ def build_explorer_payload(
         "schema_version": 1,
         "generated_at": doc.generated_at,
         "taxonomy_version": doc.taxonomy_version,
+        "license": data_license_payload(),
         "provider_names": dict(sorted(provider_names.items())),
         "models": models_out,
     }
@@ -891,7 +899,19 @@ def build_agent_markdown(
         "- **Machine-readable JSON:** `capabilities.json` (all models) and `frontier.json` (cost-vs-capability coordinates)."
     )
     lines.append("")
+    lines.extend(_license_markdown_lines())
     return "\n".join(lines)
+
+
+def _license_markdown_lines() -> list[str]:
+    return [
+        "## License and Attribution",
+        "",
+        ATTRIBUTION,
+        "",
+        NOTICE,
+        "",
+    ]
 
 
 def build_llms_txt(doc: CapabilitiesDocument) -> str:
@@ -922,6 +942,7 @@ def build_llms_txt(doc: CapabilitiesDocument) -> str:
             "- [Source Repository & Issue Tracker](https://github.com/prime-radiant-inc/model-capabilities): Open an issue if you find ranking errors, broken entity mappings, or missing active benchmarks.",
             "",
         ]
+        + _license_markdown_lines()
     )
 
 
@@ -958,6 +979,7 @@ def build_agents_md() -> str:
             "- Whether the upstream source is actively updated (skip abandonware feeds with no recent model evaluations)",
             "",
         ]
+        + _license_markdown_lines()
     )
 
 
@@ -1032,10 +1054,12 @@ def compile_site(
     js_path.write_text(js_text, encoding="utf-8")
     llms_path = out_dir / "llms.txt"
     agents_path = out_dir / "agents.md"
+    license_path = out_dir / "LICENSE.txt"
     llms_path.write_text(build_llms_txt(doc), encoding="utf-8")
     agents_path.write_text(build_agents_md(), encoding="utf-8")
+    license_path.write_text(DATA_LICENSE_TEXT, encoding="utf-8")
 
-    written = [index_path, css_path, js_path, llms_path, agents_path]
+    written = [index_path, css_path, js_path, llms_path, agents_path, license_path]
     if cal_state is not None:
         frontier_path = out_dir / "frontier.json"
         frontier_payload = build_frontier_payload(cal_state, doc, rubric_dir)

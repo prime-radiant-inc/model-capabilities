@@ -11,6 +11,7 @@ from typing import Any
 
 import yaml
 
+from modelcaps.licensing import DATA_LICENSE
 from modelcaps.ranker.operational import base_cost_tier, score_fast_grunt, speed_bucket
 from modelcaps.ranker.tiers import assign_irt_tier, assign_model_confidence
 from modelcaps.schema import (
@@ -412,6 +413,7 @@ def compile_capabilities(
         schema_version=1,
         generated_at=generated_at or cal_state.calibrated_at,
         taxonomy_version=cal_state.taxonomy_version or TAXONOMY_VERSION,
+        license=DATA_LICENSE,
         models_dev_etag=models_dev_etag,
         aliases=clean_aliases,
         models=models,

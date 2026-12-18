@@ -25,3 +25,9 @@ Search [existing open issues](https://github.com/prime-radiant-inc/model-capabil
 - Direct URL to the upstream feed or evidence
 - What `capabilities.md` / `capabilities.json` currently reports versus what you expected
 - Whether the upstream source is actively updated (skip abandonware feeds with no recent model evaluations)
+
+## License and Attribution
+
+Model Capabilities by Prime Radiant (https://primeradiant.com/model-capabilities/), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes were made: values are aggregated, normalized, calibrated, and summarized.
+
+Prime Radiant claims no ownership of third-party source data and licenses only its original synthesis. See https://primeradiant.com/model-capabilities/LICENSE.txt for scope and upstream notices.

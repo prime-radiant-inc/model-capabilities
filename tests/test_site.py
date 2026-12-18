@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 
 from modelcaps.cli import cmd_compile
+from modelcaps.licensing import DATA_LICENSE_TEXT, data_license_payload
 from modelcaps.schema import CapabilitiesDocument, load_calibration_state, load_taxonomy
 from modelcaps.site import (
     build_agent_markdown,
@@ -113,7 +114,14 @@ def test_compile_site_writes_deterministic_assets_and_escapes_script_tags(tmp_pa
     files_a = compile_site(rubric_copy, doc, out_a)
     files_b = compile_site(rubric_copy, doc, out_b)
 
-    assert [p.name for p in files_a] == ["index.html", "styles.css", "app.js", "llms.txt", "agents.md"]
+    assert [p.name for p in files_a] == [
+        "index.html",
+        "styles.css",
+        "app.js",
+        "llms.txt",
+        "agents.md",
+        "LICENSE.txt",
+    ]
     for pa, pb in zip(files_a, files_b, strict=True):
         assert pa.read_bytes() == pb.read_bytes(), f"non-deterministic output for {pa.name}"
 
@@ -139,6 +147,20 @@ def test_compile_site_output_has_clean_copy_and_no_emdashes(tmp_path: Path):
     assert "./styles.css" in html
     assert "./app.js" in html
     assert str(len(doc.models)) in html
+    assert '<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">' in html
+    assert 'href="./LICENSE.txt"' in html
+    assert "claims no ownership of third-party source data" in html
+
+    license_text = (out_dir / "LICENSE.txt").read_text(encoding="utf-8")
+    assert license_text == DATA_LICENSE_TEXT
+    assert "https://creativecommons.org/licenses/by/4.0/" in license_text
+    assert "claims no ownership" in license_text
+
+    for name in ("llms.txt", "agents.md"):
+        text = (out_dir / name).read_text(encoding="utf-8")
+        assert "licensed under CC BY 4.0" in text
+        assert "https://creativecommons.org/licenses/by/4.0/" in text
+        assert "claims no ownership of third-party source data" in text
 
     css = (out_dir / "styles.css").read_text(encoding="utf-8")
     assert "transition: all" not in css
@@ -155,7 +177,7 @@ def test_cmd_compile_generates_capabilities_and_site_assets(tmp_path: Path):
 
     rc = cmd_compile(tmp_path)
     assert rc == 0
-    for name in ("capabilities.json", "capabilities.md", "llms.txt", "agents.md", "frontier.json", "explorer.json", "updates.json", "index.html", "styles.css", "app.js"):
+    for name in ("capabilities.json", "capabilities.md", "llms.txt", "agents.md", "frontier.json", "explorer.json", "updates.json", "index.html", "styles.css", "app.js", "LICENSE.txt"):
         artifact = tmp_path / "dist" / name
         assert artifact.exists() and artifact.stat().st_size > 0, f"missing compiled {name}"
 
@@ -237,6 +259,7 @@ def test_compile_site_with_cal_state_writes_deterministic_frontier_and_explorer_
         "app.js",
         "llms.txt",
         "agents.md",
+        "LICENSE.txt",
         "frontier.json",
         "explorer.json",
         "capabilities.md",
@@ -266,12 +289,16 @@ def test_compile_site_with_cal_state_writes_deterministic_frontier_and_explorer_
     assert "Local computer" in md
     assert "alibaba/qwen4-35b-a3b" in md
     assert "$/1M" in md
+    assert "licensed under CC BY 4.0" in md
+    assert "claims no ownership of third-party source data" in md
 
     frontier = json.loads((out_a / "frontier.json").read_text(encoding="utf-8"))
     assert any(c["key"] == "software_eng" for c in frontier["categories"])
+    assert frontier["license"] == data_license_payload()
 
     explorer = build_explorer_payload(cal_state, doc, RUBRIC_DIR)
     assert explorer["schema_version"] == 1
+    assert explorer["license"] == data_license_payload()
     assert len(explorer["models"]) == len(doc.models)
     # Check derived scope standings are present for calibrated frontier models
     sample_id = "anthropic/claude-fable-5-2"

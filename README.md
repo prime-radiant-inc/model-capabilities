@@ -50,5 +50,9 @@ uv run modelcaps validate --baseline <(git show origin/main:dist/capabilities.js
 
 ## Public vs. Local Files
 
-- Checked in: `AGENTS.md`, `rubric/`, `src/`, `skills/`, `data/calibration_state.json.gz`, `data/updates_history.json.gz`, `cards/**/card.json`, `cards/**/provenance.json`, `cards/**/validation.json`, `overrides/`, `dist/capabilities.json`, `dist/capabilities.md`, `dist/llms.txt`, `dist/agents.md`, `dist/frontier.json`, `dist/explorer.json`, `dist/updates.json`, `dist/index.html`, `dist/styles.css`, `dist/app.js`.
+- Checked in: `AGENTS.md`, `LICENSE`, `LICENSE-DATA`, `rubric/`, `src/`, `skills/`, `data/calibration_state.json.gz`, `data/updates_history.json.gz`, `cards/**/card.json`, `cards/**/provenance.json`, `cards/**/validation.json`, `overrides/`, `dist/capabilities.json`, `dist/capabilities.md`, `dist/llms.txt`, `dist/agents.md`, `dist/frontier.json`, `dist/explorer.json`, `dist/updates.json`, `dist/index.html`, `dist/styles.css`, `dist/app.js`, `dist/LICENSE.txt`.
 - Gitignored (never committed): `sources/` (raw fetched tables and Chrome captures) and `cards/**/evidence.json` (verbatim authoring excerpts).
+
+## License
+
+Source code, site templates, build tooling, tests, skills, and documentation are licensed under the [MIT License](LICENSE). Generated data and Prime Radiant's original synthesis are licensed under the [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/), with credit to Prime Radiant and a link to <https://primeradiant.com/model-capabilities/>. Prime Radiant claims no ownership of third-party source data and licenses only its original synthesis; see [LICENSE-DATA](LICENSE-DATA) for scope, upstream sources, and exclusions.

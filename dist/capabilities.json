@@ -5,6 +5,14 @@
     "deepseek/deepseek-v4.1-flash-20261017": "deepseek/deepseek-v4.1-flash-1017"
   },
   "generated_at": "2026-12-18T06:30:23Z",
+  "license": {
+    "attribution": "Model Capabilities by Prime Radiant (https://primeradiant.com/model-capabilities/), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes were made: values are aggregated, normalized, calibrated, and summarized.",
+    "name": "Creative Commons Attribution 4.0 International",
+    "notice": "Prime Radiant claims no ownership of third-party source data and licenses only its original synthesis. See https://primeradiant.com/model-capabilities/LICENSE.txt for scope and upstream notices.",
+    "source": "https://primeradiant.com/model-capabilities/",
+    "spdx": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
   "models": {
     "aion-labs/aion-2.0": {
       "confidence": "provisional",
