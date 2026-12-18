@@ -12,6 +12,8 @@ from typing import Annotated, Any, Literal, TypeVar, get_args
 import yaml
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from modelcaps.licensing import DataLicense
+
 TAXONOMY_VERSION = "2026-12"
 
 Tier = Literal["S", "A", "B", "C"]
@@ -193,6 +195,7 @@ class CapabilitiesDocument(BaseModel):
     schema_version: Literal[1]
     generated_at: RFC3339UTC
     taxonomy_version: str = Field(min_length=1)
+    license: DataLicense | None = None
     models_dev_etag: str | None = None
     aliases: dict[ModelID, ModelID] = Field(default_factory=dict)
     models: dict[ModelID, ModelEntry] = Field(min_length=1)
