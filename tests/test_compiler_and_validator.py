@@ -11,6 +11,7 @@ import pytest
 
 from modelcaps.cli import main as cli_main
 from modelcaps.compiler import compile_capabilities, compute_rank_projection_sha256
+from modelcaps.licensing import data_license_payload
 from modelcaps.schema import (
     CalibrationState,
     CapabilitiesDocument,
@@ -544,16 +545,22 @@ def test_cli_compile_validate_and_cardless_override(tmp_path: Path):
     )
 
     assert cli_main(["--root", str(tmp_path), "compile"]) == 0
-    doc = CapabilitiesDocument.model_validate_json(
-        (tmp_path / "dist" / "capabilities.json").read_text(encoding="utf-8")
-    )
+    cap_path = tmp_path / "dist" / "capabilities.json"
+    cap_payload = json.loads(cap_path.read_text(encoding="utf-8"))
+    assert cap_payload["license"] == data_license_payload()
+    doc = CapabilitiesDocument.model_validate(cap_payload)
+    assert doc.license is not None
     assert "anthropic/claude-day1-preview" in doc.models
     assert doc.models["anthropic/claude-day1-preview"].domains["software_eng"] == "A"
     assert "curated-override" in doc.models["anthropic/claude-day1-preview"].sources_summary
 
+    unlicensed_baseline = {k: v for k, v in cap_payload.items() if k != "license"}
+    baseline_path = tmp_path / "unlicensed-baseline.json"
+    baseline_path.write_text(json.dumps(unlicensed_baseline, indent=2), encoding="utf-8")
+
     assert cli_main(["--root", str(tmp_path), "validate"]) == 0
     assert cli_main(
-        ["--root", str(tmp_path), "validate", "--baseline", str(tmp_path / "dist" / "capabilities.json")]
+        ["--root", str(tmp_path), "validate", "--baseline", str(baseline_path)]
     ) == 0
 
 

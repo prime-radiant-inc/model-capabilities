@@ -24,7 +24,7 @@ dev = [
 modelcaps = "modelcaps.cli:main"
 
 [build-system]
-requires = ["hatchling>=1.24"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]

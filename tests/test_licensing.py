@@ -59,3 +59,4 @@ def test_pyproject_declares_mit_code_license() -> None:
     project = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     assert project["project"]["license"] == "MIT"
     assert project["project"]["license-files"] == ["LICENSE"]
+    assert project["build-system"]["requires"] == ["hatchling>=1.27"]
