@@ -1,4 +1,4 @@
-# Model Capabilities Routing Guide (`2026-12`, updated 2026-12-20)
+# Model Capabilities Routing Guide (`2026-12`, updated 2026-12-21)
 
 Compact cost-vs-capability guide for selecting models and delegating subtasks.
 - **Price:** 3:1 blended paid API `$/1M` tokens `(3 * input + output) / 4`. Open-weights models without paid API pricing are omitted from cost Pareto ladders and still listed under Section 2 local-computer picks.
@@ -10,15 +10,15 @@ Compact cost-vs-capability guide for selecting models and delegating subtasks.
 
 ### Overall frontier (`global`)
 Pooled capability across all independent benchmark suites.
-- **Pareto ladder:** `mistral/mistral-5-nano` ($0.15, B 143, default, open 95B <=128GB) -> `mistral/mistral-5-flash` ($0.31, A 145, max, open 422B) -> `google/gemini-helium` ($3, A 150, xhigh) -> `google/gemini-4-neon` ($6, S 154, xhigh) -> `openai/gpt-6.3-astra` ($16, S 158, max)
-- **Other S-tier:** `anthropic/claude-fable-5-2` ($16, S 156, max), `google/gemini-4-carbon` ($8, S 154, high)
+- **Pareto ladder:** `mistral/mistral-5-nano` ($0.15, B 143, default, open 95B <=128GB) -> `mistral/mistral-5-flash` ($0.31, A 145, max, open 422B) -> `google/gemini-helium` ($3, A 151, xhigh) -> `google/gemini-4-neon` ($6, S 154, xhigh) -> `openai/gpt-6.3-astra` ($16, S 158, max)
+- **Other S-tier:** `anthropic/claude-fable-5-2` ($16, S 156, max), `google/gemini-4-carbon` ($8, S 153, high)
 - **Open weights:** `mistral/mistral-5-nano` ($0.15, B 143, default, open 95B <=128GB), `moonshotai/kimi-k3.1-pro` ($4, A 147, max, open)
 
 ### Software engineering (`software_eng`)
 Implementation, debugging, refactoring, multi-file repo maintenance
 - **Pareto ladder:** `meta/muse-ember-1.1` ($0.14, A 143, max) -> `bytedance-seed/seed-2.2-turbo` ($0.90, A* 145, default) -> `alibaba/qwen4-max` ($2.12, A 147, xhigh) -> `google/gemini-helium` ($3, A 152, xhigh) -> `google/gemini-4-neon` ($6, S 154, xhigh) -> `openai/gpt-6.3-astra` ($16, S 161, max)
 - **Other S-tier:** `anthropic/claude-fable-5-2` ($16, S 158, max), `anthropic/claude-opus-5-5` ($8, S 154, high)
-- **Open weights:** `xiaomi/mimo-v2.6-flash` ($0.17, B 140, default, open), `moonshotai/kimi-k3.1-pro` ($4, A 147, max, open)
+- **Open weights:** `mistral/mistral-5-nano` ($0.15, B 142, default, open 95B <=128GB), `moonshotai/kimi-k3.1-pro` ($4, A 147, max, open)
 
 ### Terminal ops (`terminal_ops`)
 CLI debugging, build/test loops, sysadmin, DevOps, incident RCA
@@ -36,12 +36,13 @@ System design, specs, planning, multi-component tradeoffs
 Profiling, algorithmic and low-level optimization, ML R&D
 - **Pareto ladder:** `anthropic/claude-haiku-5-5` ($0.20, B 140, high) -> `openai/gpt-6.1-terra` ($2, A 151, max) -> `openai/gpt-6.2-sol` ($4, S* 158, max) -> `openai/gpt-6.3-astra` ($16, S* 162, max)
 - **Other S-tier:** `openai/gpt-6.2-astra` ($16, S 158, max), `openai/gpt-6-astra` ($20, S 155, max), `anthropic/claude-fable-5-2` ($16, S 155, max)
-- **Open weights:** `deepseek/deepseek-v4.1-flash-1017` ($0.49, B 139, max, open), `moonshotai/kimi-k3.1-pro` ($4, B 142, max, open)
+- **Open weights:** `moonshotai/kimi-k3.1-pro` ($4, B 142, max, open)
 
 ### UI and visual (`ui_visual`)
 Web/mobile aesthetics, layout polish, 3D/SVG/game/video code
-- **Pareto ladder:** `mistral/mistral-5-nano` ($0.15, B* 144, default, open 95B <=128GB) -> `mistral/mistral-5-flash` ($0.31, A* 151, max, open 422B) -> `google/gemini-4-neon` ($6, A 153, xhigh) -> `anthropic/claude-opus-5-5` ($8, A 154, high) -> `openai/gpt-6.3-astra` ($16, S 170, max)
+- **Pareto ladder:** `meta/muse-ember-1.1` ($0.14, B* 142, max) -> `mistral/mistral-5-flash` ($0.31, A 148, max, open 422B) -> `minimax/MiniMax-M4` ($1.38, A* 149, default) -> `google/gemini-helium` ($3, A* 151, xhigh) -> `anthropic/claude-opus-5-5` ($8, A 154, high) -> `openai/gpt-6.3-astra` ($16, S 170, max)
 - **Other S-tier:** `anthropic/claude-fable-5-2` ($16, S 159, max)
+- **Open weights:** `mistral/mistral-5-nano` ($0.15, B 142, default, open 95B <=128GB), `thinkingmachines/inkling-2-small` ($0.47, A 149, xhigh, open 594B)
 
 ### Office deliverables (`office_deliverables`)
 Spreadsheets, slide decks, PDFs, memos, editing user-supplied prose
@@ -86,7 +87,7 @@ Translation, non-English fluency and cross-lingual reliability
 
 ### Tool use (`tool_use`)
 Schema fidelity, parallel tool calling, stateful SaaS/MCP workflows
-- **Pareto ladder:** `minimax/MiniMax-M3.1-Flash` ($0.26, B* 142, default, open) -> `mistral/mistral-large-4` ($1.05, B* 145, high, open 1.0T) -> `openai/gpt-6.1-terra` ($2, A* 148, max) -> `google/gemini-helium` ($3, A* 151, xhigh) -> `google/gemini-4-neon` ($6, S* 155, xhigh) -> `anthropic/claude-fable-5-2` ($16, S* 160, max)
+- **Pareto ladder:** `minimax/MiniMax-M3.1-Flash` ($0.26, B* 141, default, open) -> `mistral/mistral-large-4` ($1.05, B* 145, high, open 1.0T) -> `openai/gpt-6.1-terra` ($2, A* 148, max) -> `google/gemini-helium` ($3, A* 151, xhigh) -> `google/gemini-4-neon` ($6, S* 155, xhigh) -> `anthropic/claude-fable-5-2` ($16, S* 160, max)
 - **Other S-tier:** `openai/gpt-6.3-astra` ($16, S* 157, max)
 
 ### Computer use (`computer_use`)
@@ -101,7 +102,7 @@ Accurate reading of screenshots, UI diffs, charts, schematics, dense PDFs
 
 ### Long horizon (`long_horizon`)
 Multi-hour / 100-500+ turn serial execution, compaction and file-backed state survival, low late-horizon collapse
-- **Pareto ladder:** `meta/muse-ember-1.0` ($0.20, B* 142, max) -> `deepseek/deepseek-v4.1-flash-1017` ($0.49, A* 147, max, open) -> `google/gemini-4-hydrogen` ($3, A* 154, xhigh) -> `google/gemini-4-neon` ($6, S* 161, xhigh) -> `anthropic/claude-fable-5-2` ($16, S* 161, max)
+- **Pareto ladder:** `meta/muse-ember-1.0` ($0.20, B* 142, max) -> `deepseek/deepseek-v4.1-flash-1017` ($0.52, A* 147, max, open) -> `google/gemini-4-hydrogen` ($3, A* 154, xhigh) -> `google/gemini-4-neon` ($6, S* 161, xhigh) -> `anthropic/claude-fable-5-2` ($16, S* 161, max)
 - **Other S-tier:** `google/gemini-4-carbon` ($8, S* 161, high), `google/gemini-4-argon` ($8, S* 158, high), `openai/gpt-6.3-astra` ($16, S* 157, max)
 
 ### Orchestration (`orchestration`)
@@ -111,12 +112,12 @@ Decomposing work, delegating cleanly to subagents, knowing when to clarify or es
 
 ### Fast bulk and triage (`fast_grunt`)
 Cheap, low-latency triage, extraction, classification, and bulk subtasks (<= $0.30/1M with B+ overall floor).
-- **Top picks:** `deepseek/deepseek-v4.1-flash-1214` ($0.26, overall B 144, default), `alibaba/qwen3.8-flash-next` ($0.28, overall B 143, default), `meta/muse-ember-1.0` ($0.20, overall B 143, max), `mistral/mistral-5-nano` ($0.15, overall B 143, default), `meta/muse-ember-1.1` ($0.14, overall B 142, max), `zhipuai/glm-5.3-flash` ($0.19, overall B 140, max)
+- **Top picks:** `deepseek/deepseek-v4.1-flash-1214` ($0.26, overall A 145, default), `alibaba/qwen3.8-flash-next` ($0.26, overall B 143, default), `mistral/mistral-5-nano` ($0.15, overall B 143, default), `meta/muse-ember-1.0` ($0.20, overall B 143, max), `meta/muse-ember-1.1` ($0.14, overall B 142, max), `zhipuai/glm-5.3-flash` ($0.19, overall B 140, max)
 
 ## 2. Open-Weights and Local-Computer Picks
 
 - **Hosted / cluster open weights (Overall Pareto):** `mistral/mistral-5-nano` ($0.15, B 143, open 95B <=128GB) -> `mistral/mistral-5-flash` ($0.31, A 145, open 422B) -> `moonshotai/kimi-k3.1-pro` ($4, A 147, open)
-- **Local computer Desktop `<= 128 GB` RAM (`<= 150B` at Q4):** `alibaba/qwen3.8-flash-next` (open 125B <=128GB, $0.28 hosted, overall B 143), `mistral/mistral-5-nano` (open 95B <=128GB, $0.15 hosted, overall B 143), `alibaba/qwen4-35b-a3b` (open 35B <=64GB, $0.14 hosted, overall C 136)
+- **Local computer Desktop `<= 128 GB` RAM (`<= 150B` at Q4):** `alibaba/qwen3.8-flash-next` (open 125B <=128GB, $0.26 hosted, overall B 143), `mistral/mistral-5-nano` (open 95B <=128GB, $0.15 hosted, overall B 143), `alibaba/qwen4-35b-a3b` (open 35B <=64GB, $0.14 hosted, overall C 136)
 - **Local computer Workstation `<= 64 GB` RAM (`<= 80B` at Q4):** `alibaba/qwen4-35b-a3b` (open 35B <=64GB, $0.14 hosted, overall C 136), `alibaba/qwen3.8-27b` (open 27B <=24GB, $0.81 hosted, overall C 135), `thinkingmachines/inkling-2-mini` (open 26.4B <=24GB, $0.24 hosted, overall C 127)
 - **Local computer Laptop / 24 GB GPU (`<= 32B` at Q4):** `alibaba/qwen3.8-27b` (open 27B <=24GB, $0.81 hosted, overall C 135), `thinkingmachines/inkling-2-mini` (open 26.4B <=24GB, $0.24 hosted, overall C 127), `alibaba/qwen3.6-27b` (open 27B <=24GB, $1.35 hosted, overall C 127)
 
@@ -126,14 +127,14 @@ Cheap, low-latency triage, extraction, classification, and bulk subtasks (<= $0.
 - `anthropic/claude-fable-5-2` | $16 | eff:max | overall:S(156) | sw:S term:S* arch:S perf:S ui:S off:S res:S math:S reg:S writ:S* mling:A* tool:S* vis:A hor:S* orch:S
 - `google/gemini-4-neon` | $6 | eff:xhigh | overall:S(154) | sw:S arch:S perf:A ui:A off:S res:S math:S reg:S writ:S* mling:S* tool:S* hor:S* orch:S
   Low and medium tied on both ARC-AGI puzzle sets; high scored lower on both. These comparisons cover puzzles only.
-- `google/gemini-4-carbon` | $8 | eff:high | overall:S(154) | sw:A arch:S perf:A ui:A off:S res:S math:S reg:S writ:S* mling:S* tool:A* vis:S* hor:S* orch:S
+- `google/gemini-4-carbon` | $8 | eff:high | overall:S(153) | sw:A arch:S perf:A ui:A off:S res:S math:S reg:S writ:S* mling:S* tool:A* vis:S* hor:S* orch:S
   Medium beat both low and high on ARC-AGI-1 and ARC-AGI-2. The terminal benchmark used high without a matched medium run.
 - `anthropic/claude-opus-5-5` | $8 | eff:high | overall:A(152) | sw:S term:A* arch:S perf:A ui:A off:A res:A math:A sec:C* reg:S writ:S* mling:A* tool:A* vis:A hor:B* orch:A
+- `google/gemini-helium` | $3 | eff:xhigh | overall:A(151) | sw:A arch:A ui:A* off:A res:S* math:B* reg:A writ:A mling:A* tool:A* orch:A
 - `openai/gpt-6-astra` | $20 | eff:max (rec def=medium,arch=high) | overall:A(151) | sw:A term:B* arch:S* perf:S ui:A off:A res:A math:S sec:C* reg:A writ:B mling:B* tool:A* vis:B hor:A* orch:A
   Medium delivers nearly identical quality to high/xhigh/max across matched evals; low drops noticeably and none degrades sharply.
-- `google/gemini-4-argon` | $8 | eff:high | overall:A(151) | sw:A arch:S perf:A ui:A off:S res:S math:A reg:S writ:S* mling:S* tool:A* vis:S* hor:S* orch:A
+- `google/gemini-4-argon` | $8 | eff:high | overall:A(150) | sw:A arch:S perf:A ui:A off:S res:S math:A reg:S writ:S* mling:S* tool:A* vis:S* hor:S* orch:A
   Medium and high tied on ARC-AGI-1. On ARC-AGI-2, high improved on medium, though the larger gain came from moving from low to medium.
-- `google/gemini-helium` | $3 | eff:xhigh | overall:A(150) | sw:A arch:A ui:A off:A res:S* math:B* reg:A writ:A mling:A* tool:A* orch:A
 - `anthropic/claude-fable-5-1` | $20 | eff:max (rec def=medium,math=high,sw=high) | overall:A(150) | sw:A term:A* arch:A perf:A ui:A off:S res:A math:A sec:C* reg:S writ:A mling:A* tool:A* vis:A hor:A* orch:A
   Medium stays close to high with minimal quality loss, whereas low drops sharply; xhigh/max add only tiny marginal gains.
 - `openai/gpt-6.2-astra` | $16 | eff:max (rec def=medium,arch=high,term=high) | overall:A(150) | sw:A term:A* arch:S perf:S ui:A* off:B res:S math:S sec:B* reg:B writ:B mling:B* tool:A* vis:S* hor:A* orch:A
@@ -158,43 +159,42 @@ Cheap, low-latency triage, extraction, classification, and bulk subtasks (<= $0.
 - `moonshotai/kimi-k3` | $6 | eff:max | open | overall:A(146) | sw:A arch:B perf:B ui:A off:A res:B math:B sec:B* reg:A writ:A mling:A* tool:B* vis:B* hor:C* orch:C*
 - `meta/muse-spark-1.3` | $2 | eff:max (rec def=medium,sw=high,ui=high) | overall:A(145) | sw:A term:C* arch:A* perf:B ui:A off:A res:A math:B sec:B* reg:A writ:A mling:A* tool:C* gui:A* vis:A hor:C* orch:C*
   OpenRouter defaults to medium; max effort trails marginally over xhigh on matched items while burning heavy agent token volume.
-- `mistral/mistral-5-flash` | $0.31 | eff:max | open 422B | overall:A(145) | sw:B* arch:B ui:A* off:B res:B* sec:S* reg:B tool:B* orch:A fg:A
+- `mistral/mistral-5-flash` | $0.31 | eff:max | open 422B | overall:A(145) | sw:A arch:B ui:A off:B res:B* sec:S* reg:B tool:B* orch:A fg:A
+- `deepseek/deepseek-v4.1-flash-1214` | $0.26 | eff:default | open | overall:A(145) | sw:B arch:B ui:A off:B res:B* reg:B fg:S
 - `zhipuai/glm-5.4` | $1.94 | eff:max (rec def=high,sw=max) | overall:A(145) | sw:A arch:B perf:A* ui:B off:B res:B math:B reg:B tool:B* hor:B* orch:B*
   Defaults to max reasoning on Frontier evals, cutting agent token burn in half compared to GLM-5.3; try high first to trim spend.
 - `alibaba/qwen3.8-max` | $3 | eff:xhigh (rec def=xhigh) | overall:A(145) | sw:B arch:B* ui:B off:B res:B math:B reg:A writ:A mling:A* tool:A* vis:A hor:B* orch:B*
   Evaluated primarily at xhigh reasoning; matched lower-effort comparison data is sparse, so keep xhigh for demanding research or math.
-- `minimax/MiniMax-M4` | $1.38 | eff:default | overall:A(144) | sw:A arch:A ui:A* off:B res:B* reg:B writ:B mling:B* tool:B* orch:A fg:A
-- `google/gemini-3.8-flash` | $3 | eff:high | overall:A(144) | sw:B term:B* arch:A perf:B ui:B off:A res:A math:A sec:C* reg:A writ:A mling:A* tool:C* vis:A hor:B* orch:B*
+- `minimax/MiniMax-M4` | $1.38 | eff:default | overall:B(144) | sw:A arch:A ui:A* off:B res:B* reg:B writ:B mling:B* tool:B* orch:A fg:A
+- `google/gemini-3.8-flash` | $3 | eff:high | overall:B(144) | sw:B term:B* arch:A perf:B ui:B off:A res:A math:A sec:C* reg:A writ:A mling:A* tool:C* vis:A hor:B* orch:B*
   High beat the medium default on both ARC-AGI puzzle sets. The gain was larger on ARC-AGI-2, where low also trailed medium.
-- `deepseek/deepseek-v4.1-flash-1214` | $0.26 | eff:default | open | overall:B(144) | sw:A arch:B ui:A off:B res:B* reg:B fg:S
 - `anthropic/claude-opus-4-7` | $10 | eff:high | overall:B(143) | sw:C arch:B perf:B ui:C off:S res:B math:B reg:S writ:A mling:A* tool:B* gui:C* vis:A hor:C* orch:C*
-- `alibaba/qwen3.8-flash-next` | $0.28 | eff:default | open 125B <=128GB | overall:B(143) | sw:B* ui:B* fg:A
+- `alibaba/qwen3.8-flash-next` | $0.26 | eff:default | open 125B <=128GB | overall:B(143) | sw:B* ui:B* fg:A
+- `mistral/mistral-5-nano` | $0.15 | eff:default | open 95B <=128GB | overall:B(143) | sw:B arch:B ui:B off:B res:B* sec:S* reg:B fg:S
 - `meta/muse-ember-1.0` | $0.20 | eff:max | overall:B(143) | sw:B term:B* arch:B ui:B off:A res:B* math:B reg:B writ:B mling:B* hor:B* orch:B* fg:S
-- `mistral/mistral-5-nano` | $0.15 | eff:default | open 95B <=128GB | overall:B(143) | sw:B* arch:B ui:B* off:B res:B* sec:S* reg:B fg:S
 - `meta/muse-ember-1.1` | $0.14 | eff:max | overall:B(142) | sw:A term:C* arch:B ui:B* off:B res:C math:B reg:B tool:C* orch:C* fg:A
 - `meta/muse-spark-1.2` | $2 | eff:xhigh | overall:B(142) | sw:C arch:A* perf:C* ui:C off:B res:A math:B reg:S writ:B mling:A* tool:B* gui:C* vis:B hor:C* orch:C*
-- `deepseek/deepseek-v4.1-flash-1017` | $0.49 | eff:max (rec def=high,arch=max) | open | overall:B(142) | sw:B arch:B perf:B ui:B off:B res:B math:B sec:A* reg:C tool:C* hor:A* orch:B*
+- `deepseek/deepseek-v4.1-flash-1017` | $0.52 | eff:max (rec def=high,arch=max) | open | overall:B(142) | sw:B arch:B perf:B ui:B off:B res:B math:B sec:A* reg:C tool:C* hor:A* orch:B*
   Never turn reasoning off (none collapses catastrophically); high provides solid accuracy with max adding modest gains on hard tasks.
 - `xai/grok-4.7` | $3 | eff:xhigh (rec def=medium,hor=high,sw=high) | overall:B(142) | sw:B term:B* arch:B perf:B ui:B off:B res:B math:C sec:A* reg:B writ:C mling:C* tool:C* vis:C hor:A* orch:A*
   Medium matches high closely on matched coding tasks while avoiding severe low-effort collapse; reserve high/xhigh for long runs.
 - `xai/grok-4.6` | $3 | eff:high (rec def=medium,term=high) | overall:B(141) | sw:B term:A* arch:B perf:B ui:B off:B res:B math:B reg:B writ:B mling:B* tool:C* vis:B hor:B* orch:B*
   Medium stays near high on matched runs while xhigh adds minimal gain; avoid low effort due to steep accuracy loss.
-- `anthropic/claude-opus-4-6` | $10 | eff:high (rec def=high,arch=max) | overall:B(141) | sw:C arch:A* perf:C ui:C off:S res:B math:C reg:S writ:A mling:A* tool:B* vis:A hor:C* orch:C*
+- `anthropic/claude-opus-4-6` | $10 | eff:high (rec def=high,arch=max) | overall:B(141) | sw:C arch:A* perf:C ui:C off:S res:B math:C reg:S writ:A mling:A* tool:C* vis:A hor:C* orch:C*
   Default untagged runs drop noticeably below max effort; use high for routine coding and max for deep planning.
 - `meta/muse-spark-1.1` | $2 | eff:xhigh | overall:B(140) | sw:C arch:A* ui:C off:A res:A* math:B reg:A writ:B mling:A* tool:B* vis:B hor:C* orch:C*
 - `zhipuai/glm-5.3-flash` | $0.19 | eff:max | open | overall:B(140) | sw:B arch:B perf:C ui:B off:C res:C* math:B sec:B* reg:B writ:B mling:B* tool:C* vis:B hor:C* orch:C* fg:A
 - `tencent/hy4` | $1.25 | eff:default | open | overall:B(140) | sw:B term:B* arch:B ui:C off:C res:C* sec:A* reg:C tool:B* orch:B*
 - `thinkingmachines/inkling-2-small` | $0.47 | eff:xhigh | open 594B | overall:B(140) | sw:B term:C* arch:B ui:A off:C res:B* math:A reg:B writ:C mling:C* tool:C* vis:C hor:C* orch:C*
-- `minimax/MiniMax-M3.1-Flash` | $0.26 | eff:default | open | overall:B(140) | sw:B* ui:C* reg:C* tool:B* gui:C* fg:A
+- `minimax/MiniMax-M3.1-Flash` | $0.26 | eff:default | open | overall:B(140) | sw:B* ui:B* reg:C* tool:B* gui:C* fg:A
 - `anthropic/claude-haiku-5-5` | $0.20 | eff:high | overall:B(139) | sw:B term:B* arch:C perf:B ui:C off:C res:C math:C reg:C writ:C mling:C* vis:B* hor:B* orch:B* fg:A
 - `anthropic/claude-sonnet-5` | $4 | eff:high | overall:B(139) | sw:C term:S* arch:B* perf:B ui:C off:A res:C math:C reg:B writ:B mling:B* tool:A* vis:B hor:B* orch:B*
 - `openai/gpt-6-luna` | $0.20 | eff:max | overall:C(137) | sw:C term:B* arch:C perf:B ui:B off:C res:B math:B sec:A* reg:C writ:C mling:C* tool:C* vis:C hor:C* orch:C* fg:A
 - `mistral/mistral-large-4` | $1.05 | eff:high (rec def=high) | open 1.0T | overall:C(137) | sw:C arch:C perf:C* ui:B off:C res:C math:C sec:B* reg:C writ:C mling:C* tool:B* vis:C hor:C* orch:C*
   Evaluated primarily at high reasoning effort; lower-effort matched comparison data is unavailable.
 - `alibaba/qwen4-35b-a3b` | $0.14 | eff:xhigh | open 35B <=64GB | overall:C(136) | sw:C arch:C ui:C* off:C res:C math:C reg:C fg:A
-- `xiaomi/mimo-v2.6-flash` | $0.18 | eff:default | open | overall:C(136) | sw:B arch:C* perf:C* ui:B* off:B* math:C reg:B writ:C mling:C* vis:C fg:S
 - `alibaba/qwen3.8-27b` | $0.81 | eff:xhigh | open 27B <=24GB | overall:C(135) | sw:B arch:C ui:B off:C* res:C math:C sec:B* reg:C writ:C mling:C* vis:C hor:C* orch:C*
-- `google/gemini-3-flash-preview` | $1.12 | eff:minimal | overall:C(133) | sw:C arch:C perf:C ui:C off:C res:A math:C reg:B writ:B mling:B* tool:B* vis:C
+- `google/gemini-3-flash-preview` | $1.12 | eff:minimal | overall:C(133) | sw:C arch:C perf:C ui:C off:C res:A math:C reg:B writ:B mling:B* tool:C* vis:C
 - `thinkingmachines/inkling-2-mini` | $0.24 | eff:xhigh | open 26.4B <=24GB | overall:C(127) | sw:C arch:C ui:C* off:C res:C math:C reg:C writ:C mling:C* tool:C* vis:C hor:C* orch:C*
 
 ## 4. Coverage Gaps and Full Data
