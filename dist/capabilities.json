@@ -4,7 +4,7 @@
     "anthropic/claude-opus-4-5-20251101": "anthropic/claude-opus-4-5",
     "deepseek/deepseek-v4.1-flash-20261017": "deepseek/deepseek-v4.1-flash-1017"
   },
-  "generated_at": "2026-12-21T06:40:10Z",
+  "generated_at": "2026-12-23T06:33:24Z",
   "license": {
     "attribution": "Model Capabilities by Prime Radiant (https://primeradiant.com/model-capabilities/), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes were made: values are aggregated, normalized, calibrated, and summarized.",
     "name": "Creative Commons Attribution 4.0 International",
@@ -181,6 +181,27 @@
         "cost_tier": "$"
       },
       "updated_at": "2026-10-03T00:00:00Z"
+    },
+    "alibaba/qwen-audio-3.1-understanding": {
+      "confidence": "provisional",
+      "domains": {
+        "fast_grunt": "B"
+      },
+      "execution": {},
+      "graded_effort": "default",
+      "name": "Qwen Audio 3.1 Understanding",
+      "provisional_domains": [
+        "fast_grunt"
+      ],
+      "qualitative_domains": [],
+      "recommended_efforts": {},
+      "sources_summary": [
+        "models-dev"
+      ],
+      "traits": {
+        "cost_tier": "$$"
+      },
+      "updated_at": "2026-12-08T00:00:00Z"
     },
     "alibaba/qwen-flash": {
       "confidence": "provisional",
@@ -418,6 +439,7 @@
         "fast_grunt",
         "multilingual",
         "office_deliverables",
+        "regulated_domains",
         "science_math",
         "software_eng",
         "writing_creative"
@@ -880,7 +902,7 @@
         "architecture": "C",
         "fast_grunt": "C",
         "multilingual": "C",
-        "office_deliverables": "C",
+        "office_deliverables": "B",
         "regulated_domains": "B",
         "science_math": "C",
         "software_eng": "C",
@@ -1702,17 +1724,17 @@
       "domains": {
         "architecture": "C",
         "fast_grunt": "B",
-        "multilingual": "C",
-        "office_deliverables": "C",
+        "multilingual": "B",
+        "office_deliverables": "B",
         "regulated_domains": "B",
         "science_math": "C",
         "software_eng": "C",
         "ui_visual": "C",
-        "writing_creative": "C"
+        "writing_creative": "B"
       },
       "execution": {
         "computer_use": "C",
-        "vision_docs": "C"
+        "vision_docs": "B"
       },
       "graded_effort": "none",
       "name": "Qwen3.7 Plus",
@@ -1765,7 +1787,7 @@
         "cybersecurity": "B",
         "fast_grunt": "B",
         "multilingual": "C",
-        "office_deliverables": "C",
+        "office_deliverables": "B",
         "regulated_domains": "C",
         "research_synthesis": "C",
         "science_math": "C",
@@ -1854,7 +1876,7 @@
       "confidence": "established",
       "domains": {
         "architecture": "B",
-        "fast_grunt": "B",
+        "fast_grunt": "C",
         "multilingual": "A",
         "office_deliverables": "B",
         "regulated_domains": "A",
@@ -1868,7 +1890,7 @@
       "execution": {
         "long_horizon": "B",
         "orchestration": "B",
-        "tool_use": "A",
+        "tool_use": "B",
         "vision_docs": "A"
       },
       "graded_effort": "xhigh",
@@ -2228,7 +2250,7 @@
       "traits": {
         "cost_tier": "$$"
       },
-      "updated_at": "2025-12-01T00:00:00Z"
+      "updated_at": "2025-12-02T00:00:00Z"
     },
     "amazon/nova-2-lite-v1": {
       "confidence": "provisional",
@@ -2479,8 +2501,7 @@
         "multilingual",
         "office_deliverables",
         "perf_opt",
-        "software_eng",
-        "vision_docs"
+        "software_eng"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -2586,7 +2607,7 @@
         "multilingual": "A",
         "office_deliverables": "S",
         "perf_opt": "A",
-        "regulated_domains": "S",
+        "regulated_domains": "A",
         "research_synthesis": "A",
         "science_math": "A",
         "software_eng": "A",
@@ -2598,7 +2619,7 @@
         "long_horizon": "B",
         "orchestration": "A",
         "tool_use": "B",
-        "vision_docs": "A"
+        "vision_docs": "S"
       },
       "graded_effort": "high",
       "name": "Claude Fable 5",
@@ -2629,7 +2650,7 @@
         "multilingual": "A",
         "office_deliverables": "S",
         "perf_opt": "A",
-        "regulated_domains": "S",
+        "regulated_domains": "A",
         "research_synthesis": "A",
         "science_math": "A",
         "software_eng": "A",
@@ -2765,6 +2786,7 @@
       "execution": {
         "long_horizon": "B",
         "orchestration": "B",
+        "tool_use": "C",
         "vision_docs": "B"
       },
       "graded_effort": "high",
@@ -2775,6 +2797,7 @@
         "multilingual",
         "orchestration",
         "terminal_ops",
+        "tool_use",
         "vision_docs"
       ],
       "qualitative_domains": [],
@@ -2789,69 +2812,6 @@
         "cost_tier": "$"
       },
       "updated_at": "2026-10-07T00:00:00Z"
-    },
-    "anthropic/claude-mythos-5": {
-      "confidence": "provisional",
-      "domains": {
-        "fast_grunt": "C"
-      },
-      "execution": {},
-      "graded_effort": "default",
-      "name": "Claude Mythos 5",
-      "provisional_domains": [
-        "fast_grunt"
-      ],
-      "qualitative_domains": [],
-      "recommended_efforts": {},
-      "sources_summary": [
-        "models-dev"
-      ],
-      "traits": {
-        "cost_tier": "$$$$"
-      },
-      "updated_at": "2026-06-09T00:00:00Z"
-    },
-    "anthropic/claude-mythos-5-1": {
-      "confidence": "provisional",
-      "domains": {
-        "fast_grunt": "C"
-      },
-      "execution": {},
-      "graded_effort": "default",
-      "name": "Claude Mythos 5.1",
-      "provisional_domains": [
-        "fast_grunt"
-      ],
-      "qualitative_domains": [],
-      "recommended_efforts": {},
-      "sources_summary": [
-        "models-dev"
-      ],
-      "traits": {
-        "cost_tier": "$$$$"
-      },
-      "updated_at": "2026-09-01T00:00:00Z"
-    },
-    "anthropic/claude-mythos-5-2": {
-      "confidence": "provisional",
-      "domains": {
-        "fast_grunt": "C"
-      },
-      "execution": {},
-      "graded_effort": "default",
-      "name": "Claude Mythos 5.2",
-      "provisional_domains": [
-        "fast_grunt"
-      ],
-      "qualitative_domains": [],
-      "recommended_efforts": {},
-      "sources_summary": [
-        "models-dev"
-      ],
-      "traits": {
-        "cost_tier": "$$$$"
-      },
-      "updated_at": "2026-11-09T00:00:00Z"
     },
     "anthropic/claude-opus-4-0": {
       "confidence": "provisional",
@@ -2880,7 +2840,7 @@
         "architecture": "C",
         "fast_grunt": "C",
         "multilingual": "C",
-        "office_deliverables": "C",
+        "office_deliverables": "B",
         "regulated_domains": "B",
         "research_synthesis": "C",
         "science_math": "C",
@@ -2916,7 +2876,7 @@
         "architecture": "C",
         "fast_grunt": "C",
         "multilingual": "C",
-        "office_deliverables": "C",
+        "office_deliverables": "B",
         "regulated_domains": "B",
         "research_synthesis": "C",
         "science_math": "C",
@@ -3219,7 +3179,7 @@
     "anthropic/claude-opus-5-5": {
       "confidence": "established",
       "domains": {
-        "architecture": "S",
+        "architecture": "A",
         "cybersecurity": "C",
         "fast_grunt": "B",
         "multilingual": "A",
@@ -3228,7 +3188,7 @@
         "regulated_domains": "S",
         "research_synthesis": "A",
         "science_math": "A",
-        "software_eng": "S",
+        "software_eng": "A",
         "terminal_ops": "A",
         "ui_visual": "A",
         "writing_creative": "S"
@@ -3262,6 +3222,35 @@
         "cost_tier": "$$$"
       },
       "updated_at": "2026-09-22T00:00:00Z"
+    },
+    "anthropic/claude-opus-5-6": {
+      "confidence": "established",
+      "domains": {
+        "architecture": "S",
+        "fast_grunt": "B",
+        "office_deliverables": "S",
+        "regulated_domains": "S",
+        "research_synthesis": "S",
+        "science_math": "S",
+        "software_eng": "S"
+      },
+      "execution": {},
+      "graded_effort": "max",
+      "name": "Claude Opus 5.6",
+      "provisional_domains": [
+        "fast_grunt",
+        "science_math"
+      ],
+      "qualitative_domains": [],
+      "recommended_efforts": {},
+      "sources_summary": [
+        "epoch-ai",
+        "intelligence-ai"
+      ],
+      "traits": {
+        "cost_tier": "$$$"
+      },
+      "updated_at": "2026-12-21T00:00:00Z"
     },
     "anthropic/claude-sonnet-4-0": {
       "confidence": "provisional",
@@ -3322,7 +3311,7 @@
       "domains": {
         "architecture": "B",
         "fast_grunt": "C",
-        "multilingual": "C",
+        "multilingual": "B",
         "office_deliverables": "B",
         "regulated_domains": "B",
         "research_synthesis": "C",
@@ -3362,8 +3351,8 @@
       "domains": {
         "architecture": "C",
         "fast_grunt": "C",
-        "multilingual": "C",
-        "office_deliverables": "C",
+        "multilingual": "B",
+        "office_deliverables": "B",
         "perf_opt": "C",
         "regulated_domains": "B",
         "research_synthesis": "C",
@@ -3450,7 +3439,7 @@
       "confidence": "established",
       "domains": {
         "architecture": "B",
-        "fast_grunt": "B",
+        "fast_grunt": "C",
         "multilingual": "B",
         "office_deliverables": "A",
         "perf_opt": "B",
@@ -3464,8 +3453,8 @@
       },
       "execution": {
         "long_horizon": "B",
-        "orchestration": "B",
-        "tool_use": "A",
+        "orchestration": "C",
+        "tool_use": "C",
         "vision_docs": "B"
       },
       "graded_effort": "high",
@@ -3534,6 +3523,44 @@
         "cost_tier": "$$$"
       },
       "updated_at": "2026-09-28T00:00:00Z"
+    },
+    "anthropic/claude-sonnet-5-6": {
+      "confidence": "established",
+      "domains": {
+        "architecture": "S",
+        "fast_grunt": "B",
+        "office_deliverables": "S",
+        "perf_opt": "A",
+        "regulated_domains": "S",
+        "research_synthesis": "A",
+        "science_math": "A",
+        "software_eng": "S",
+        "ui_visual": "S"
+      },
+      "execution": {
+        "orchestration": "S",
+        "tool_use": "S"
+      },
+      "graded_effort": "max",
+      "name": "Claude Sonnet 5.6",
+      "provisional_domains": [
+        "fast_grunt",
+        "perf_opt",
+        "science_math",
+        "tool_use",
+        "ui_visual"
+      ],
+      "qualitative_domains": [],
+      "recommended_efforts": {},
+      "sources_summary": [
+        "epoch-ai",
+        "open-evals",
+        "intelligence-ai"
+      ],
+      "traits": {
+        "cost_tier": "$$$"
+      },
+      "updated_at": "2026-12-21T00:00:00Z"
     },
     "arcee-ai/trinity-large-preview": {
       "confidence": "established",
@@ -3721,6 +3748,77 @@
         "cost_tier": "$"
       },
       "updated_at": "2026-05-06T00:00:00Z"
+    },
+    "baidu/ernie-5.5-flash-preview": {
+      "confidence": "established",
+      "domains": {
+        "architecture": "B",
+        "fast_grunt": "B",
+        "office_deliverables": "C",
+        "regulated_domains": "C",
+        "research_synthesis": "C",
+        "software_eng": "C",
+        "ui_visual": "C"
+      },
+      "execution": {},
+      "graded_effort": "default",
+      "name": "ERNIE 5.5 Flash Preview",
+      "provisional_domains": [
+        "fast_grunt",
+        "research_synthesis"
+      ],
+      "qualitative_domains": [],
+      "recommended_efforts": {},
+      "sources_summary": [
+        "open-evals",
+        "intelligence-ai"
+      ],
+      "traits": {
+        "cost_tier": "$"
+      },
+      "updated_at": "2026-11-11T00:00:00Z"
+    },
+    "baidu/ernie-light-dt-1.0": {
+      "confidence": "provisional",
+      "domains": {
+        "fast_grunt": "B"
+      },
+      "execution": {},
+      "graded_effort": "default",
+      "name": "ERNIE Light DT 1.0",
+      "provisional_domains": [
+        "fast_grunt"
+      ],
+      "qualitative_domains": [],
+      "recommended_efforts": {},
+      "sources_summary": [
+        "models-dev"
+      ],
+      "traits": {
+        "cost_tier": "$$"
+      },
+      "updated_at": "2026-11-12T00:00:00Z"
+    },
+    "baidu/unlimited-svg": {
+      "confidence": "provisional",
+      "domains": {
+        "fast_grunt": "A"
+      },
+      "execution": {},
+      "graded_effort": "default",
+      "name": "Unlimited SVG",
+      "provisional_domains": [
+        "fast_grunt"
+      ],
+      "qualitative_domains": [],
+      "recommended_efforts": {},
+      "sources_summary": [
+        "models-dev"
+      ],
+      "traits": {
+        "cost_tier": "$$"
+      },
+      "updated_at": "2026-12-01T00:00:00Z"
     },
     "bytedance-seed/coze-2.2-turbo": {
       "confidence": "provisional",
@@ -4864,8 +4962,7 @@
         "multilingual",
         "office_deliverables",
         "perf_opt",
-        "research_synthesis",
-        "software_eng"
+        "research_synthesis"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -5138,12 +5235,12 @@
     "deepseek/deepseek-v4-pro": {
       "confidence": "established",
       "domains": {
-        "architecture": "C",
+        "architecture": "B",
         "fast_grunt": "C",
         "multilingual": "B",
         "office_deliverables": "B",
         "perf_opt": "C",
-        "regulated_domains": "A",
+        "regulated_domains": "B",
         "research_synthesis": "B",
         "science_math": "C",
         "software_eng": "C",
@@ -5317,7 +5414,7 @@
       ],
       "summary": "Open-weight budget multimodal DeepSeek model pairing strong architecture and office marks with heavy reasoning-token volume.",
       "traits": {
-        "cost_tier": "$$$",
+        "cost_tier": "$$",
         "verbosity": "verbose"
       },
       "updated_at": "2026-10-17T00:00:00Z"
@@ -5330,7 +5427,7 @@
         "office_deliverables": "B",
         "regulated_domains": "B",
         "research_synthesis": "B",
-        "software_eng": "B",
+        "software_eng": "A",
         "ui_visual": "A"
       },
       "execution": {},
@@ -5459,7 +5556,7 @@
     "google/gemini-2.0-flash": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "S"
+        "fast_grunt": "A"
       },
       "execution": {},
       "graded_effort": "default",
@@ -6146,7 +6243,7 @@
         "open-evals"
       ],
       "traits": {
-        "cost_tier": "$$$"
+        "cost_tier": "$$"
       },
       "updated_at": "2026-05-19T00:00:00Z"
     },
@@ -6167,7 +6264,7 @@
       "execution": {
         "long_horizon": "C",
         "orchestration": "C",
-        "vision_docs": "C"
+        "vision_docs": "B"
       },
       "graded_effort": "high",
       "name": "Gemini 3.5 Flash Lite",
@@ -6262,7 +6359,7 @@
         "perf_opt": "C",
         "regulated_domains": "A",
         "research_synthesis": "A",
-        "science_math": "A",
+        "science_math": "B",
         "software_eng": "B",
         "terminal_ops": "C",
         "ui_visual": "B",
@@ -6270,7 +6367,7 @@
       },
       "execution": {
         "long_horizon": "B",
-        "orchestration": "A",
+        "orchestration": "B",
         "tool_use": "B",
         "vision_docs": "A"
       },
@@ -6355,7 +6452,7 @@
         "office_deliverables": "S",
         "perf_opt": "A",
         "regulated_domains": "S",
-        "research_synthesis": "S",
+        "research_synthesis": "A",
         "science_math": "A",
         "software_eng": "A",
         "ui_visual": "A",
@@ -6396,13 +6493,13 @@
     "google/gemini-4-carbon": {
       "confidence": "established",
       "domains": {
-        "architecture": "S",
+        "architecture": "A",
         "fast_grunt": "B",
         "multilingual": "S",
         "office_deliverables": "S",
         "perf_opt": "A",
         "regulated_domains": "S",
-        "research_synthesis": "S",
+        "research_synthesis": "A",
         "science_math": "S",
         "software_eng": "A",
         "ui_visual": "A",
@@ -6412,7 +6509,7 @@
       "execution": {
         "long_horizon": "S",
         "orchestration": "S",
-        "tool_use": "A",
+        "tool_use": "S",
         "vision_docs": "S"
       },
       "graded_effort": "high",
@@ -6495,9 +6592,9 @@
         "office_deliverables": "S",
         "perf_opt": "A",
         "regulated_domains": "S",
-        "research_synthesis": "S",
+        "research_synthesis": "A",
         "science_math": "S",
-        "software_eng": "S",
+        "software_eng": "A",
         "ui_visual": "A",
         "writing_creative": "S"
       },
@@ -6624,8 +6721,8 @@
         "multilingual": "A",
         "office_deliverables": "A",
         "regulated_domains": "A",
-        "research_synthesis": "S",
-        "science_math": "B",
+        "research_synthesis": "A",
+        "science_math": "A",
         "software_eng": "A",
         "ui_visual": "A",
         "writing_creative": "A"
@@ -6639,16 +6736,14 @@
       "provisional_domains": [
         "fast_grunt",
         "multilingual",
-        "research_synthesis",
-        "science_math",
-        "tool_use",
-        "ui_visual"
+        "tool_use"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
       "sources_summary": [
-        "intelligence-ai",
-        "open-evals"
+        "epoch-ai",
+        "open-evals",
+        "intelligence-ai"
       ],
       "traits": {
         "cost_tier": "$$"
@@ -7469,7 +7564,7 @@
     "inclusionai/ling-3.2-flash": {
       "confidence": "established",
       "domains": {
-        "architecture": "B",
+        "architecture": "C",
         "fast_grunt": "A",
         "office_deliverables": "C",
         "regulated_domains": "C",
@@ -7498,7 +7593,7 @@
     "inclusionai/lingsante-3.1-air-vl": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "S"
+        "fast_grunt": "A"
       },
       "execution": {},
       "graded_effort": "default",
@@ -8084,7 +8179,7 @@
     "meta/llama-guard-4-12b": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "S"
+        "fast_grunt": "A"
       },
       "execution": {},
       "graded_effort": "default",
@@ -8148,7 +8243,7 @@
       "confidence": "established",
       "domains": {
         "architecture": "B",
-        "fast_grunt": "S",
+        "fast_grunt": "B",
         "multilingual": "B",
         "office_deliverables": "A",
         "regulated_domains": "B",
@@ -8161,7 +8256,9 @@
       },
       "execution": {
         "long_horizon": "B",
-        "orchestration": "B"
+        "orchestration": "B",
+        "tool_use": "C",
+        "vision_docs": "B"
       },
       "graded_effort": "max",
       "name": "Muse Ember",
@@ -8171,7 +8268,8 @@
         "multilingual",
         "orchestration",
         "research_synthesis",
-        "terminal_ops"
+        "terminal_ops",
+        "tool_use"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -8190,26 +8288,21 @@
       "confidence": "established",
       "domains": {
         "architecture": "B",
-        "fast_grunt": "A",
+        "fast_grunt": "S",
         "office_deliverables": "B",
         "regulated_domains": "B",
         "research_synthesis": "C",
         "science_math": "B",
-        "software_eng": "A",
+        "software_eng": "B",
         "terminal_ops": "C",
         "ui_visual": "B"
       },
-      "execution": {
-        "orchestration": "C",
-        "tool_use": "C"
-      },
+      "execution": {},
       "graded_effort": "max",
       "name": "Muse Ember 1.1",
       "provisional_domains": [
         "fast_grunt",
-        "orchestration",
         "terminal_ops",
-        "tool_use",
         "ui_visual"
       ],
       "qualitative_domains": [],
@@ -8226,20 +8319,30 @@
       "updated_at": "2026-12-08T00:00:00Z"
     },
     "meta/muse-glimmer-1.5": {
-      "confidence": "provisional",
+      "confidence": "established",
       "domains": {
-        "fast_grunt": "A"
+        "architecture": "B",
+        "cybersecurity": "A",
+        "fast_grunt": "A",
+        "office_deliverables": "C",
+        "regulated_domains": "C",
+        "research_synthesis": "B",
+        "software_eng": "B",
+        "ui_visual": "B"
       },
       "execution": {},
       "graded_effort": "default",
       "name": "Muse Glimmer 1.5",
       "provisional_domains": [
-        "fast_grunt"
+        "cybersecurity",
+        "fast_grunt",
+        "research_synthesis"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
       "sources_summary": [
-        "models-dev"
+        "open-evals",
+        "intelligence-ai"
       ],
       "traits": {
         "cost_tier": "$$"
@@ -8282,7 +8385,7 @@
       "confidence": "established",
       "domains": {
         "architecture": "A",
-        "fast_grunt": "B",
+        "fast_grunt": "C",
         "multilingual": "A",
         "office_deliverables": "A",
         "regulated_domains": "A",
@@ -8327,9 +8430,9 @@
         "architecture": "A",
         "fast_grunt": "C",
         "multilingual": "A",
-        "office_deliverables": "B",
+        "office_deliverables": "A",
         "perf_opt": "C",
-        "regulated_domains": "S",
+        "regulated_domains": "A",
         "research_synthesis": "A",
         "science_math": "B",
         "software_eng": "C",
@@ -8341,7 +8444,7 @@
         "long_horizon": "C",
         "orchestration": "C",
         "tool_use": "B",
-        "vision_docs": "B"
+        "vision_docs": "A"
       },
       "graded_effort": "xhigh",
       "name": "Muse Spark 1.2",
@@ -8372,7 +8475,7 @@
       "domains": {
         "architecture": "A",
         "cybersecurity": "B",
-        "fast_grunt": "C",
+        "fast_grunt": "B",
         "multilingual": "A",
         "office_deliverables": "A",
         "perf_opt": "B",
@@ -8389,7 +8492,7 @@
         "computer_use": "A",
         "long_horizon": "C",
         "orchestration": "C",
-        "tool_use": "C",
+        "tool_use": "B",
         "vision_docs": "A"
       },
       "graded_effort": "max",
@@ -8479,7 +8582,7 @@
       "execution": {
         "long_horizon": "A",
         "orchestration": "B",
-        "tool_use": "C",
+        "tool_use": "B",
         "vision_docs": "B"
       },
       "graded_effort": "max",
@@ -9064,13 +9167,15 @@
         "office_deliverables": "B",
         "regulated_domains": "B",
         "research_synthesis": "B",
+        "science_math": "B",
         "software_eng": "A",
         "ui_visual": "A",
         "writing_creative": "B"
       },
       "execution": {
         "orchestration": "A",
-        "tool_use": "B"
+        "tool_use": "A",
+        "vision_docs": "C"
       },
       "graded_effort": "default",
       "name": "MiniMax-M4",
@@ -9078,6 +9183,7 @@
         "fast_grunt",
         "multilingual",
         "research_synthesis",
+        "science_math",
         "tool_use",
         "ui_visual"
       ],
@@ -9542,21 +9648,25 @@
         "architecture": "B",
         "cybersecurity": "S",
         "fast_grunt": "A",
+        "multilingual": "C",
         "office_deliverables": "B",
         "regulated_domains": "B",
         "research_synthesis": "B",
-        "software_eng": "A",
-        "ui_visual": "A"
+        "software_eng": "B",
+        "ui_visual": "A",
+        "writing_creative": "C"
       },
       "execution": {
         "orchestration": "A",
-        "tool_use": "B"
+        "tool_use": "B",
+        "vision_docs": "C"
       },
       "graded_effort": "max",
       "name": "Mistral 5 Flash",
       "provisional_domains": [
         "cybersecurity",
         "fast_grunt",
+        "multilingual",
         "research_synthesis",
         "tool_use"
       ],
@@ -9577,18 +9687,23 @@
         "architecture": "B",
         "cybersecurity": "S",
         "fast_grunt": "S",
-        "office_deliverables": "B",
+        "multilingual": "C",
+        "office_deliverables": "C",
         "regulated_domains": "B",
         "research_synthesis": "B",
         "software_eng": "B",
-        "ui_visual": "B"
+        "ui_visual": "B",
+        "writing_creative": "C"
       },
-      "execution": {},
-      "graded_effort": "default",
+      "execution": {
+        "vision_docs": "C"
+      },
+      "graded_effort": "max",
       "name": "Mistral 5 Nano",
       "provisional_domains": [
         "cybersecurity",
         "fast_grunt",
+        "multilingual",
         "research_synthesis"
       ],
       "qualitative_domains": [],
@@ -10534,7 +10649,7 @@
       },
       "execution": {
         "computer_use": "C",
-        "vision_docs": "C"
+        "vision_docs": "B"
       },
       "graded_effort": "default",
       "name": "Kimi K2.6",
@@ -10561,9 +10676,9 @@
       "confidence": "established",
       "domains": {
         "fast_grunt": "C",
-        "office_deliverables": "C",
+        "office_deliverables": "B",
         "perf_opt": "C",
-        "research_synthesis": "C",
+        "research_synthesis": "B",
         "science_math": "C",
         "software_eng": "C",
         "ui_visual": "C"
@@ -10653,7 +10768,7 @@
       "execution": {
         "long_horizon": "C",
         "orchestration": "C",
-        "tool_use": "B",
+        "tool_use": "C",
         "vision_docs": "B"
       },
       "graded_effort": "max",
@@ -10754,6 +10869,35 @@
         "cost_tier": "$$$"
       },
       "updated_at": "2026-10-23T00:00:00Z"
+    },
+    "moonshotai/kimi-k3.2-flash": {
+      "confidence": "provisional",
+      "domains": {
+        "fast_grunt": "A",
+        "software_eng": "A",
+        "ui_visual": "A"
+      },
+      "execution": {
+        "orchestration": "A",
+        "tool_use": "A"
+      },
+      "graded_effort": "max",
+      "name": "Kimi K3.2 Flash",
+      "provisional_domains": [
+        "fast_grunt",
+        "software_eng",
+        "tool_use",
+        "ui_visual"
+      ],
+      "qualitative_domains": [],
+      "recommended_efforts": {},
+      "sources_summary": [
+        "open-evals"
+      ],
+      "traits": {
+        "cost_tier": "$$"
+      },
+      "updated_at": "2026-12-22T00:00:00Z"
     },
     "morph/morph-v3-fast": {
       "confidence": "provisional",
@@ -10927,7 +11071,7 @@
       "confidence": "established",
       "domains": {
         "architecture": "C",
-        "fast_grunt": "C",
+        "fast_grunt": "B",
         "multilingual": "C",
         "office_deliverables": "C",
         "regulated_domains": "C",
@@ -11025,7 +11169,7 @@
       "qualitative_domains": [],
       "recommended_efforts": {},
       "sources_summary": [
-        "intelligence-ai"
+        "models-dev"
       ],
       "traits": {
         "cost_tier": "$"
@@ -11571,7 +11715,7 @@
         "fast_grunt": "C",
         "multilingual": "C",
         "office_deliverables": "C",
-        "regulated_domains": "C",
+        "regulated_domains": "B",
         "research_synthesis": "C",
         "science_math": "C",
         "software_eng": "C",
@@ -11750,14 +11894,14 @@
       "domains": {
         "architecture": "C",
         "fast_grunt": "C",
-        "multilingual": "C",
+        "multilingual": "B",
         "office_deliverables": "C",
         "regulated_domains": "B",
         "research_synthesis": "C",
         "science_math": "C",
         "software_eng": "C",
         "ui_visual": "C",
-        "writing_creative": "C"
+        "writing_creative": "B"
       },
       "execution": {
         "vision_docs": "C"
@@ -11888,7 +12032,7 @@
         "fast_grunt": "C",
         "multilingual": "C",
         "office_deliverables": "C",
-        "regulated_domains": "C",
+        "regulated_domains": "B",
         "research_synthesis": "C",
         "science_math": "C",
         "software_eng": "C",
@@ -11896,7 +12040,7 @@
         "writing_creative": "C"
       },
       "execution": {
-        "tool_use": "B",
+        "tool_use": "C",
         "vision_docs": "C"
       },
       "graded_effort": "high",
@@ -12125,7 +12269,7 @@
       "domains": {
         "architecture": "C",
         "fast_grunt": "C",
-        "multilingual": "C",
+        "multilingual": "B",
         "office_deliverables": "B",
         "regulated_domains": "B",
         "science_math": "C",
@@ -12360,7 +12504,7 @@
         "office_deliverables": "B",
         "perf_opt": "B",
         "regulated_domains": "B",
-        "research_synthesis": "C",
+        "research_synthesis": "B",
         "science_math": "C",
         "software_eng": "C",
         "ui_visual": "C",
@@ -12588,7 +12732,7 @@
       "confidence": "established",
       "domains": {
         "architecture": "C",
-        "cybersecurity": "A",
+        "cybersecurity": "B",
         "fast_grunt": "A",
         "multilingual": "C",
         "office_deliverables": "C",
@@ -12709,7 +12853,7 @@
         "perf_opt": "A",
         "regulated_domains": "A",
         "research_synthesis": "A",
-        "science_math": "S",
+        "science_math": "A",
         "software_eng": "A",
         "terminal_ops": "B",
         "ui_visual": "A",
@@ -12776,7 +12920,7 @@
     "openai/gpt-6.1-terra": {
       "confidence": "established",
       "domains": {
-        "architecture": "A",
+        "architecture": "B",
         "fast_grunt": "B",
         "multilingual": "B",
         "office_deliverables": "B",
@@ -12849,7 +12993,7 @@
         "office_deliverables": "B",
         "perf_opt": "S",
         "regulated_domains": "B",
-        "research_synthesis": "S",
+        "research_synthesis": "A",
         "science_math": "S",
         "software_eng": "A",
         "terminal_ops": "A",
@@ -12924,7 +13068,7 @@
         "cybersecurity": "B",
         "fast_grunt": "B",
         "multilingual": "B",
-        "office_deliverables": "A",
+        "office_deliverables": "B",
         "perf_opt": "S",
         "regulated_domains": "A",
         "research_synthesis": "A",
@@ -12996,7 +13140,7 @@
         "office_deliverables": "S",
         "perf_opt": "S",
         "regulated_domains": "S",
-        "research_synthesis": "S",
+        "research_synthesis": "A",
         "science_math": "S",
         "software_eng": "S",
         "terminal_ops": "B",
@@ -14473,7 +14617,7 @@
     "subquadratic/subq-savant-1.4": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "A"
+        "fast_grunt": "S"
       },
       "execution": {},
       "graded_effort": "default",
@@ -14490,6 +14634,34 @@
         "cost_tier": "$"
       },
       "updated_at": "2026-12-02T00:00:00Z"
+    },
+    "subquadratic/subq-savant-1.5": {
+      "confidence": "established",
+      "domains": {
+        "architecture": "B",
+        "fast_grunt": "S",
+        "office_deliverables": "B",
+        "regulated_domains": "B",
+        "research_synthesis": "B",
+        "software_eng": "B"
+      },
+      "execution": {},
+      "graded_effort": "default",
+      "name": "SubQ Savant 1.5",
+      "provisional_domains": [
+        "fast_grunt",
+        "research_synthesis",
+        "software_eng"
+      ],
+      "qualitative_domains": [],
+      "recommended_efforts": {},
+      "sources_summary": [
+        "intelligence-ai"
+      ],
+      "traits": {
+        "cost_tier": "$"
+      },
+      "updated_at": "2026-12-21T00:00:00Z"
     },
     "substrate-ai/orion-plus-27.1": {
       "confidence": "provisional",
@@ -14748,13 +14920,13 @@
       "domains": {
         "architecture": "C",
         "fast_grunt": "B",
-        "multilingual": "C",
+        "multilingual": "B",
         "office_deliverables": "B",
         "regulated_domains": "B",
         "science_math": "C",
         "software_eng": "C",
         "ui_visual": "C",
-        "writing_creative": "C"
+        "writing_creative": "B"
       },
       "execution": {},
       "graded_effort": "default",
@@ -14982,7 +15154,7 @@
         "architecture": "C",
         "fast_grunt": "C",
         "multilingual": "C",
-        "office_deliverables": "C",
+        "office_deliverables": "B",
         "perf_opt": "C",
         "regulated_domains": "C",
         "research_synthesis": "B",
@@ -15038,7 +15210,7 @@
       "execution": {
         "long_horizon": "C",
         "orchestration": "C",
-        "tool_use": "C",
+        "tool_use": "B",
         "vision_docs": "C"
       },
       "graded_effort": "xhigh",
@@ -15334,7 +15506,7 @@
       "confidence": "established",
       "domains": {
         "architecture": "C",
-        "fast_grunt": "B",
+        "fast_grunt": "C",
         "multilingual": "C",
         "office_deliverables": "C",
         "regulated_domains": "C",
@@ -15741,14 +15913,14 @@
       "confidence": "established",
       "domains": {
         "architecture": "C",
-        "fast_grunt": "B",
+        "fast_grunt": "C",
         "multilingual": "B",
         "office_deliverables": "B",
         "perf_opt": "C",
         "regulated_domains": "B",
         "research_synthesis": "B",
         "science_math": "C",
-        "software_eng": "B",
+        "software_eng": "C",
         "ui_visual": "C",
         "writing_creative": "B"
       },
@@ -15851,7 +16023,7 @@
       "effort_notes": "Medium matches high closely on matched coding tasks while avoiding severe low-effort collapse; reserve high/xhigh for long runs.",
       "execution": {
         "long_horizon": "A",
-        "orchestration": "A",
+        "orchestration": "B",
         "tool_use": "C",
         "vision_docs": "C"
       },
@@ -16034,7 +16206,7 @@
         "science_math": "C",
         "software_eng": "C",
         "ui_visual": "C",
-        "writing_creative": "C"
+        "writing_creative": "B"
       },
       "execution": {},
       "graded_effort": "default",
@@ -16060,7 +16232,7 @@
         "architecture": "C",
         "fast_grunt": "B",
         "multilingual": "C",
-        "office_deliverables": "C",
+        "office_deliverables": "B",
         "perf_opt": "C",
         "regulated_domains": "C",
         "science_math": "C",
@@ -16192,7 +16364,7 @@
     "xiaomi/mimo-v2.6-pro": {
       "confidence": "established",
       "domains": {
-        "architecture": "B",
+        "architecture": "C",
         "cybersecurity": "A",
         "fast_grunt": "B",
         "multilingual": "B",
@@ -16200,14 +16372,14 @@
         "perf_opt": "C",
         "regulated_domains": "B",
         "research_synthesis": "C",
-        "science_math": "A",
+        "science_math": "B",
         "software_eng": "B",
         "ui_visual": "B",
         "writing_creative": "B"
       },
       "execution": {
         "long_horizon": "B",
-        "orchestration": "C",
+        "orchestration": "B",
         "tool_use": "C",
         "vision_docs": "C"
       },
@@ -16489,8 +16661,7 @@
         "fast_grunt",
         "multilingual",
         "office_deliverables",
-        "software_eng",
-        "vision_docs"
+        "software_eng"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -16530,7 +16701,7 @@
         "architecture": "C",
         "fast_grunt": "C",
         "multilingual": "C",
-        "office_deliverables": "C",
+        "office_deliverables": "B",
         "perf_opt": "C",
         "regulated_domains": "B",
         "research_synthesis": "C",
@@ -16622,7 +16793,7 @@
       "domains": {
         "architecture": "C",
         "fast_grunt": "C",
-        "multilingual": "C",
+        "multilingual": "B",
         "office_deliverables": "B",
         "perf_opt": "C",
         "regulated_domains": "B",
@@ -16720,14 +16891,14 @@
       "confidence": "established",
       "domains": {
         "architecture": "C",
-        "fast_grunt": "B",
+        "fast_grunt": "C",
         "multilingual": "B",
         "office_deliverables": "B",
         "perf_opt": "C",
         "regulated_domains": "A",
         "research_synthesis": "C",
         "science_math": "C",
-        "software_eng": "B",
+        "software_eng": "C",
         "ui_visual": "C",
         "writing_creative": "B"
       },
@@ -16775,7 +16946,7 @@
       },
       "execution": {
         "long_horizon": "B",
-        "orchestration": "B",
+        "orchestration": "C",
         "tool_use": "C"
       },
       "graded_effort": "max",
@@ -16898,7 +17069,7 @@
         "perf_opt": "A",
         "regulated_domains": "B",
         "research_synthesis": "B",
-        "science_math": "B",
+        "science_math": "C",
         "software_eng": "A",
         "ui_visual": "B"
       },
@@ -16963,7 +17134,7 @@
       "updated_at": "2026-04-02T00:00:00Z"
     }
   },
-  "models_dev_etag": "W/\"6b97c64a2cf425c315e925a0b89ac1d2\"",
+  "models_dev_etag": "W/\"3b81b07c39e6a016bb144650f8c1a8e4\"",
   "schema_version": 1,
   "taxonomy_version": "2026-12"
 }
