@@ -4,7 +4,7 @@
     "anthropic/claude-opus-4-5-20251101": "anthropic/claude-opus-4-5",
     "deepseek/deepseek-v4.1-flash-20261017": "deepseek/deepseek-v4.1-flash-1017"
   },
-  "generated_at": "2026-12-24T06:32:49Z",
+  "generated_at": "2026-12-25T06:32:24Z",
   "license": {
     "attribution": "Model Capabilities by Prime Radiant (https://primeradiant.com/model-capabilities/), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes were made: values are aggregated, normalized, calibrated, and summarized.",
     "name": "Creative Commons Attribution 4.0 International",
@@ -439,6 +439,7 @@
         "fast_grunt",
         "multilingual",
         "office_deliverables",
+        "regulated_domains",
         "science_math",
         "software_eng",
         "writing_creative"
@@ -1001,7 +1002,7 @@
         "architecture": "C",
         "fast_grunt": "C",
         "multilingual": "C",
-        "office_deliverables": "C",
+        "office_deliverables": "B",
         "regulated_domains": "C",
         "science_math": "C",
         "software_eng": "C",
@@ -1592,7 +1593,7 @@
     "alibaba/qwen3.6-max-preview": {
       "confidence": "established",
       "domains": {
-        "architecture": "C",
+        "architecture": "B",
         "fast_grunt": "C",
         "multilingual": "B",
         "office_deliverables": "B",
@@ -1827,7 +1828,7 @@
       "confidence": "provisional",
       "domains": {
         "fast_grunt": "A",
-        "regulated_domains": "C"
+        "regulated_domains": "B"
       },
       "execution": {},
       "graded_effort": "default",
@@ -1875,10 +1876,10 @@
     "alibaba/qwen3.8-max": {
       "confidence": "established",
       "domains": {
-        "architecture": "B",
+        "architecture": "A",
         "fast_grunt": "C",
         "multilingual": "A",
-        "office_deliverables": "B",
+        "office_deliverables": "A",
         "regulated_domains": "A",
         "research_synthesis": "B",
         "science_math": "B",
@@ -2605,7 +2606,7 @@
         "architecture": "A",
         "fast_grunt": "C",
         "multilingual": "A",
-        "office_deliverables": "A",
+        "office_deliverables": "S",
         "perf_opt": "A",
         "regulated_domains": "A",
         "research_synthesis": "A",
@@ -2648,7 +2649,7 @@
         "cybersecurity": "C",
         "fast_grunt": "C",
         "multilingual": "A",
-        "office_deliverables": "A",
+        "office_deliverables": "S",
         "perf_opt": "A",
         "regulated_domains": "A",
         "research_synthesis": "A",
@@ -2991,9 +2992,9 @@
         "architecture": "B",
         "fast_grunt": "C",
         "multilingual": "A",
-        "office_deliverables": "A",
+        "office_deliverables": "S",
         "perf_opt": "C",
-        "regulated_domains": "A",
+        "regulated_domains": "S",
         "research_synthesis": "B",
         "science_math": "B",
         "software_eng": "C",
@@ -3041,7 +3042,7 @@
         "architecture": "B",
         "fast_grunt": "C",
         "multilingual": "A",
-        "office_deliverables": "A",
+        "office_deliverables": "S",
         "perf_opt": "B",
         "regulated_domains": "S",
         "research_synthesis": "B",
@@ -3084,7 +3085,7 @@
       "domains": {
         "architecture": "B",
         "fast_grunt": "C",
-        "multilingual": "A",
+        "multilingual": "B",
         "office_deliverables": "A",
         "perf_opt": "B",
         "regulated_domains": "A",
@@ -3137,7 +3138,7 @@
         "architecture": "A",
         "fast_grunt": "C",
         "multilingual": "A",
-        "office_deliverables": "A",
+        "office_deliverables": "S",
         "perf_opt": "A",
         "regulated_domains": "A",
         "research_synthesis": "A",
@@ -3178,13 +3179,13 @@
     "anthropic/claude-opus-5-5": {
       "confidence": "established",
       "domains": {
-        "architecture": "A",
+        "architecture": "S",
         "cybersecurity": "C",
         "fast_grunt": "B",
         "multilingual": "A",
         "office_deliverables": "A",
         "perf_opt": "A",
-        "regulated_domains": "S",
+        "regulated_domains": "A",
         "research_synthesis": "A",
         "science_math": "A",
         "software_eng": "A",
@@ -3227,24 +3228,26 @@
       "domains": {
         "architecture": "S",
         "fast_grunt": "B",
+        "multilingual": "A",
         "office_deliverables": "S",
         "regulated_domains": "S",
         "research_synthesis": "S",
         "science_math": "S",
         "software_eng": "S",
-        "ui_visual": "S"
+        "ui_visual": "S",
+        "writing_creative": "A"
       },
       "execution": {
         "orchestration": "S",
         "tool_use": "S"
       },
-      "graded_effort": "high",
+      "graded_effort": "medium",
       "name": "Claude Opus 5.6",
       "provisional_domains": [
         "fast_grunt",
+        "multilingual",
         "science_math",
-        "tool_use",
-        "ui_visual"
+        "tool_use"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -3318,7 +3321,7 @@
       "domains": {
         "architecture": "B",
         "fast_grunt": "C",
-        "multilingual": "B",
+        "multilingual": "C",
         "office_deliverables": "B",
         "regulated_domains": "B",
         "research_synthesis": "C",
@@ -3358,7 +3361,7 @@
       "domains": {
         "architecture": "C",
         "fast_grunt": "C",
-        "multilingual": "B",
+        "multilingual": "C",
         "office_deliverables": "B",
         "perf_opt": "C",
         "regulated_domains": "B",
@@ -3501,7 +3504,7 @@
         "software_eng": "A",
         "terminal_ops": "S",
         "ui_visual": "A",
-        "writing_creative": "A"
+        "writing_creative": "B"
       },
       "execution": {
         "long_horizon": "A",
@@ -3534,27 +3537,29 @@
     "anthropic/claude-sonnet-5-6": {
       "confidence": "established",
       "domains": {
-        "architecture": "S",
+        "architecture": "A",
         "fast_grunt": "B",
-        "office_deliverables": "A",
+        "multilingual": "A",
+        "office_deliverables": "S",
         "perf_opt": "A",
         "regulated_domains": "S",
         "research_synthesis": "A",
         "science_math": "A",
-        "software_eng": "S",
-        "ui_visual": "A"
+        "software_eng": "A",
+        "ui_visual": "A",
+        "writing_creative": "A"
       },
       "execution": {
         "orchestration": "S",
         "tool_use": "S"
       },
-      "graded_effort": "max",
+      "graded_effort": "medium",
       "name": "Claude Sonnet 5.6",
       "provisional_domains": [
         "fast_grunt",
+        "multilingual",
         "perf_opt",
-        "tool_use",
-        "ui_visual"
+        "tool_use"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -3808,7 +3813,7 @@
     "baidu/unlimited-svg": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "A"
+        "fast_grunt": "B"
       },
       "execution": {},
       "graded_effort": "default",
@@ -5248,7 +5253,7 @@
         "multilingual": "B",
         "office_deliverables": "B",
         "perf_opt": "C",
-        "regulated_domains": "B",
+        "regulated_domains": "A",
         "research_synthesis": "B",
         "science_math": "C",
         "software_eng": "C",
@@ -5715,7 +5720,9 @@
       "execution": {},
       "graded_effort": "default",
       "name": "Gemini 2.5 Flash-Lite Preview 06-17",
-      "provisional_domains": [],
+      "provisional_domains": [
+        "perf_opt"
+      ],
       "qualitative_domains": [],
       "recommended_efforts": {},
       "sources_summary": [
@@ -5865,7 +5872,7 @@
         "architecture": "C",
         "fast_grunt": "C",
         "multilingual": "B",
-        "office_deliverables": "C",
+        "office_deliverables": "B",
         "perf_opt": "C",
         "regulated_domains": "B",
         "research_synthesis": "A",
@@ -6220,7 +6227,7 @@
       "domains": {
         "architecture": "B",
         "fast_grunt": "C",
-        "multilingual": "A",
+        "multilingual": "B",
         "office_deliverables": "B",
         "perf_opt": "C",
         "regulated_domains": "A",
@@ -6228,7 +6235,7 @@
         "science_math": "B",
         "software_eng": "C",
         "ui_visual": "C",
-        "writing_creative": "A"
+        "writing_creative": "B"
       },
       "execution": {
         "long_horizon": "C",
@@ -6322,7 +6329,7 @@
       "domains": {
         "architecture": "B",
         "fast_grunt": "C",
-        "multilingual": "A",
+        "multilingual": "B",
         "office_deliverables": "B",
         "perf_opt": "C",
         "regulated_domains": "A",
@@ -6457,7 +6464,7 @@
         "architecture": "S",
         "fast_grunt": "B",
         "multilingual": "S",
-        "office_deliverables": "A",
+        "office_deliverables": "S",
         "perf_opt": "A",
         "regulated_domains": "S",
         "research_synthesis": "A",
@@ -6504,7 +6511,7 @@
         "architecture": "A",
         "fast_grunt": "B",
         "multilingual": "S",
-        "office_deliverables": "A",
+        "office_deliverables": "S",
         "perf_opt": "A",
         "regulated_domains": "S",
         "research_synthesis": "A",
@@ -6597,7 +6604,7 @@
         "architecture": "S",
         "fast_grunt": "B",
         "multilingual": "S",
-        "office_deliverables": "A",
+        "office_deliverables": "S",
         "perf_opt": "A",
         "regulated_domains": "S",
         "research_synthesis": "A",
@@ -7811,7 +7818,7 @@
     "meituan/longcat-2.5": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "A"
+        "fast_grunt": "B"
       },
       "execution": {},
       "graded_effort": "default",
@@ -8438,7 +8445,7 @@
         "multilingual": "A",
         "office_deliverables": "A",
         "perf_opt": "C",
-        "regulated_domains": "A",
+        "regulated_domains": "S",
         "research_synthesis": "A",
         "science_math": "B",
         "software_eng": "C",
@@ -8449,7 +8456,7 @@
         "computer_use": "C",
         "long_horizon": "C",
         "orchestration": "C",
-        "tool_use": "C",
+        "tool_use": "B",
         "vision_docs": "A"
       },
       "graded_effort": "xhigh",
@@ -8490,7 +8497,7 @@
         "science_math": "B",
         "software_eng": "A",
         "terminal_ops": "C",
-        "ui_visual": "B",
+        "ui_visual": "A",
         "writing_creative": "A"
       },
       "effort_notes": "OpenRouter defaults to medium; max effort trails marginally over xhigh on matched items while burning heavy agent token volume.",
@@ -8572,10 +8579,10 @@
     "meta/muse-wonder-1.0": {
       "confidence": "established",
       "domains": {
-        "architecture": "A",
+        "architecture": "B",
         "fast_grunt": "C",
-        "multilingual": "A",
-        "office_deliverables": "A",
+        "multilingual": "S",
+        "office_deliverables": "B",
         "perf_opt": "B",
         "regulated_domains": "A",
         "research_synthesis": "B",
@@ -9650,11 +9657,11 @@
         "cybersecurity": "S",
         "fast_grunt": "A",
         "multilingual": "C",
-        "office_deliverables": "C",
+        "office_deliverables": "B",
         "regulated_domains": "B",
         "research_synthesis": "B",
         "software_eng": "B",
-        "ui_visual": "A",
+        "ui_visual": "B",
         "writing_creative": "C"
       },
       "execution": {
@@ -10768,7 +10775,7 @@
       "execution": {
         "long_horizon": "C",
         "orchestration": "C",
-        "tool_use": "B",
+        "tool_use": "C",
         "vision_docs": "A"
       },
       "graded_effort": "max",
@@ -10809,7 +10816,7 @@
         "software_eng": "A",
         "terminal_ops": "B",
         "ui_visual": "A",
-        "writing_creative": "A"
+        "writing_creative": "B"
       },
       "effort_notes": "Configured for max always-on reasoning in OpenRouter; keeps terminal agent token usage relatively lean compared to peers.",
       "execution": {
@@ -10875,9 +10882,11 @@
         "architecture": "C",
         "fast_grunt": "A",
         "multilingual": "B",
+        "office_deliverables": "C",
+        "regulated_domains": "C",
         "software_eng": "A",
         "ui_visual": "A",
-        "writing_creative": "C"
+        "writing_creative": "B"
       },
       "execution": {
         "orchestration": "A",
@@ -10890,6 +10899,8 @@
         "architecture",
         "fast_grunt",
         "multilingual",
+        "office_deliverables",
+        "regulated_domains",
         "tool_use",
         "ui_visual"
       ],
@@ -10948,7 +10959,7 @@
     "motif-technologies/motif-3": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "A"
+        "fast_grunt": "B"
       },
       "execution": {},
       "graded_effort": "default",
@@ -11075,7 +11086,7 @@
       "confidence": "established",
       "domains": {
         "architecture": "C",
-        "fast_grunt": "B",
+        "fast_grunt": "C",
         "multilingual": "C",
         "office_deliverables": "C",
         "regulated_domains": "C",
@@ -12273,7 +12284,7 @@
       "domains": {
         "architecture": "C",
         "fast_grunt": "C",
-        "multilingual": "B",
+        "multilingual": "C",
         "office_deliverables": "B",
         "regulated_domains": "B",
         "science_math": "C",
@@ -12421,7 +12432,7 @@
       "domains": {
         "architecture": "B",
         "fast_grunt": "C",
-        "multilingual": "A",
+        "multilingual": "B",
         "office_deliverables": "B",
         "regulated_domains": "A",
         "science_math": "C",
@@ -14550,7 +14561,7 @@
         "science_math": "B",
         "software_eng": "B",
         "ui_visual": "C",
-        "writing_creative": "B"
+        "writing_creative": "C"
       },
       "execution": {
         "vision_docs": "C"
@@ -14620,7 +14631,7 @@
     "subquadratic/subq-savant-1.4": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "S"
+        "fast_grunt": "A"
       },
       "execution": {},
       "graded_effort": "default",
@@ -14923,13 +14934,13 @@
       "domains": {
         "architecture": "C",
         "fast_grunt": "B",
-        "multilingual": "B",
+        "multilingual": "C",
         "office_deliverables": "B",
         "regulated_domains": "B",
         "science_math": "C",
         "software_eng": "C",
         "ui_visual": "C",
-        "writing_creative": "B"
+        "writing_creative": "C"
       },
       "execution": {},
       "graded_effort": "default",
@@ -15087,6 +15098,27 @@
         "cost_tier": "$$"
       },
       "updated_at": "2026-08-28T00:00:00Z"
+    },
+    "tencent/hy4.1-flash": {
+      "confidence": "provisional",
+      "domains": {
+        "fast_grunt": "S"
+      },
+      "execution": {},
+      "graded_effort": "default",
+      "name": "Hy4.1 flash",
+      "provisional_domains": [
+        "fast_grunt"
+      ],
+      "qualitative_domains": [],
+      "recommended_efforts": {},
+      "sources_summary": [
+        "models-dev"
+      ],
+      "traits": {
+        "cost_tier": "$"
+      },
+      "updated_at": "2026-12-24T00:00:00Z"
     },
     "thedrummer/cydonia-24b-v4.1": {
       "confidence": "provisional",
@@ -15883,7 +15915,7 @@
         "multilingual": "C",
         "office_deliverables": "C",
         "perf_opt": "C",
-        "regulated_domains": "C",
+        "regulated_domains": "B",
         "research_synthesis": "C",
         "science_math": "C",
         "software_eng": "C",
@@ -16209,7 +16241,7 @@
         "science_math": "C",
         "software_eng": "C",
         "ui_visual": "C",
-        "writing_creative": "B"
+        "writing_creative": "C"
       },
       "execution": {},
       "graded_effort": "default",
@@ -16796,7 +16828,7 @@
       "domains": {
         "architecture": "C",
         "fast_grunt": "C",
-        "multilingual": "B",
+        "multilingual": "C",
         "office_deliverables": "B",
         "perf_opt": "C",
         "regulated_domains": "B",
@@ -16858,7 +16890,7 @@
         "multilingual": "B",
         "office_deliverables": "B",
         "perf_opt": "C",
-        "regulated_domains": "B",
+        "regulated_domains": "A",
         "research_synthesis": "C",
         "science_math": "C",
         "software_eng": "C",
@@ -16908,7 +16940,7 @@
       "execution": {
         "long_horizon": "C",
         "orchestration": "C",
-        "tool_use": "B"
+        "tool_use": "C"
       },
       "graded_effort": "max",
       "name": "GLM-5.2",
@@ -16937,7 +16969,7 @@
         "architecture": "B",
         "cybersecurity": "C",
         "fast_grunt": "C",
-        "multilingual": "A",
+        "multilingual": "B",
         "office_deliverables": "B",
         "perf_opt": "B",
         "regulated_domains": "A",
@@ -16982,7 +17014,7 @@
         "cybersecurity": "B",
         "fast_grunt": "A",
         "multilingual": "B",
-        "office_deliverables": "B",
+        "office_deliverables": "C",
         "perf_opt": "C",
         "regulated_domains": "B",
         "research_synthesis": "C",
@@ -17138,7 +17170,7 @@
       "updated_at": "2026-04-02T00:00:00Z"
     }
   },
-  "models_dev_etag": "W/\"0da18d17b6ef0da22dfe67b80d8e74a5\"",
+  "models_dev_etag": "W/\"74313ca2712015300896d559eb7f96dd\"",
   "schema_version": 1,
   "taxonomy_version": "2026-12"
 }
