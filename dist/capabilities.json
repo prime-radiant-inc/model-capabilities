@@ -4,7 +4,7 @@
     "anthropic/claude-opus-4-5-20251101": "anthropic/claude-opus-4-5",
     "deepseek/deepseek-v4.1-flash-20261017": "deepseek/deepseek-v4.1-flash-1017"
   },
-  "generated_at": "2026-12-27T06:30:38Z",
+  "generated_at": "2026-12-28T06:42:26Z",
   "license": {
     "attribution": "Model Capabilities by Prime Radiant (https://primeradiant.com/model-capabilities/), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes were made: values are aggregated, normalized, calibrated, and summarized.",
     "name": "Creative Commons Attribution 4.0 International",
@@ -3765,7 +3765,7 @@
         "office_deliverables": "C",
         "regulated_domains": "C",
         "research_synthesis": "C",
-        "software_eng": "C",
+        "software_eng": "B",
         "ui_visual": "C"
       },
       "execution": {},
@@ -13751,7 +13751,7 @@
     "particle-ai/particle-1": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "A"
+        "fast_grunt": "S"
       },
       "execution": {},
       "graded_effort": "default",
@@ -15115,7 +15115,8 @@
     "tencent/hy4.1-flash": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "S",
+        "fast_grunt": "A",
+        "software_eng": "C",
         "ui_visual": "C"
       },
       "execution": {},
@@ -15123,7 +15124,7 @@
       "name": "Hy4.1 flash",
       "provisional_domains": [
         "fast_grunt",
-        "ui_visual"
+        "software_eng"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -17182,7 +17183,7 @@
       "updated_at": "2026-04-02T00:00:00Z"
     }
   },
-  "models_dev_etag": "W/\"7343285c3233145ccd5e7d08f8048ecd\"",
+  "models_dev_etag": "W/\"f0f72d39af2169bb1f5df2a1d480d32e\"",
   "schema_version": 1,
   "taxonomy_version": "2026-12"
 }
