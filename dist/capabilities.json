@@ -4,7 +4,7 @@
     "anthropic/claude-opus-4-5-20251101": "anthropic/claude-opus-4-5",
     "deepseek/deepseek-v4.1-flash-20261017": "deepseek/deepseek-v4.1-flash-1017"
   },
-  "generated_at": "2026-12-28T06:42:26Z",
+  "generated_at": "2026-12-29T06:32:38Z",
   "license": {
     "attribution": "Model Capabilities by Prime Radiant (https://primeradiant.com/model-capabilities/), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes were made: values are aggregated, normalized, calibrated, and summarized.",
     "name": "Creative Commons Attribution 4.0 International",
@@ -1002,7 +1002,7 @@
         "architecture": "C",
         "fast_grunt": "C",
         "multilingual": "C",
-        "office_deliverables": "B",
+        "office_deliverables": "C",
         "regulated_domains": "C",
         "science_math": "C",
         "software_eng": "C",
@@ -1631,7 +1631,7 @@
         "architecture": "C",
         "fast_grunt": "C",
         "multilingual": "C",
-        "office_deliverables": "B",
+        "office_deliverables": "C",
         "perf_opt": "C",
         "regulated_domains": "B",
         "research_synthesis": "B",
@@ -1735,7 +1735,7 @@
       },
       "execution": {
         "computer_use": "C",
-        "vision_docs": "C"
+        "vision_docs": "B"
       },
       "graded_effort": "none",
       "name": "Qwen3.7 Plus",
@@ -2052,7 +2052,7 @@
       "domains": {
         "architecture": "A",
         "fast_grunt": "B",
-        "office_deliverables": "A",
+        "office_deliverables": "B",
         "perf_opt": "B",
         "regulated_domains": "A",
         "research_synthesis": "B",
@@ -2723,8 +2723,7 @@
         "long_horizon",
         "multilingual",
         "terminal_ops",
-        "tool_use",
-        "writing_creative"
+        "tool_use"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -2784,7 +2783,7 @@
       },
       "execution": {
         "long_horizon": "B",
-        "orchestration": "B",
+        "orchestration": "C",
         "tool_use": "C",
         "vision_docs": "B"
       },
@@ -3097,7 +3096,7 @@
         "long_horizon": "C",
         "orchestration": "C",
         "tool_use": "B",
-        "vision_docs": "A"
+        "vision_docs": "B"
       },
       "graded_effort": "high",
       "name": "Claude Opus 4.8",
@@ -3146,7 +3145,7 @@
       },
       "execution": {
         "computer_use": "S",
-        "long_horizon": "A",
+        "long_horizon": "B",
         "orchestration": "B",
         "tool_use": "B",
         "vision_docs": "A"
@@ -3184,7 +3183,7 @@
         "regulated_domains": "A",
         "research_synthesis": "A",
         "science_math": "A",
-        "software_eng": "S",
+        "software_eng": "A",
         "terminal_ops": "S",
         "ui_visual": "A",
         "writing_creative": "A"
@@ -3203,8 +3202,7 @@
         "long_horizon",
         "multilingual",
         "terminal_ops",
-        "tool_use",
-        "writing_creative"
+        "tool_use"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -3317,7 +3315,7 @@
       "domains": {
         "architecture": "B",
         "fast_grunt": "C",
-        "multilingual": "C",
+        "multilingual": "B",
         "office_deliverables": "B",
         "regulated_domains": "B",
         "research_synthesis": "C",
@@ -3357,7 +3355,7 @@
       "domains": {
         "architecture": "C",
         "fast_grunt": "C",
-        "multilingual": "C",
+        "multilingual": "B",
         "office_deliverables": "B",
         "perf_opt": "C",
         "regulated_domains": "B",
@@ -3446,7 +3444,7 @@
       "confidence": "established",
       "domains": {
         "architecture": "B",
-        "fast_grunt": "B",
+        "fast_grunt": "C",
         "multilingual": "B",
         "office_deliverables": "A",
         "perf_opt": "B",
@@ -3460,8 +3458,8 @@
       },
       "execution": {
         "long_horizon": "B",
-        "orchestration": "B",
-        "tool_use": "B",
+        "orchestration": "C",
+        "tool_use": "C",
         "vision_docs": "B"
       },
       "graded_effort": "high",
@@ -3494,7 +3492,7 @@
         "fast_grunt": "B",
         "multilingual": "B",
         "office_deliverables": "A",
-        "perf_opt": "B",
+        "perf_opt": "A",
         "regulated_domains": "A",
         "research_synthesis": "A",
         "science_math": "A",
@@ -3537,7 +3535,7 @@
         "architecture": "A",
         "fast_grunt": "B",
         "multilingual": "A",
-        "office_deliverables": "S",
+        "office_deliverables": "A",
         "perf_opt": "A",
         "regulated_domains": "S",
         "research_synthesis": "A",
@@ -3810,7 +3808,7 @@
     "baidu/unlimited-svg": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "B"
+        "fast_grunt": "A"
       },
       "execution": {},
       "graded_effort": "default",
@@ -4284,6 +4282,7 @@
         "fast_grunt",
         "multilingual",
         "office_deliverables",
+        "regulated_domains",
         "science_math",
         "software_eng",
         "writing_creative"
@@ -4549,6 +4548,7 @@
         "fast_grunt",
         "multilingual",
         "office_deliverables",
+        "regulated_domains",
         "science_math",
         "software_eng",
         "writing_creative"
@@ -5315,7 +5315,7 @@
         "research_synthesis": "B",
         "science_math": "B",
         "software_eng": "C",
-        "ui_visual": "B"
+        "ui_visual": "C"
       },
       "execution": {
         "long_horizon": "C",
@@ -5388,7 +5388,7 @@
         "fast_grunt": "B",
         "office_deliverables": "B",
         "perf_opt": "B",
-        "regulated_domains": "B",
+        "regulated_domains": "C",
         "research_synthesis": "B",
         "science_math": "B",
         "software_eng": "B",
@@ -5432,24 +5432,34 @@
     "deepseek/deepseek-v4.1-flash-1214": {
       "confidence": "established",
       "domains": {
-        "architecture": "B",
+        "architecture": "A",
         "fast_grunt": "S",
         "office_deliverables": "B",
+        "perf_opt": "B",
         "regulated_domains": "B",
         "research_synthesis": "B",
+        "science_math": "A",
         "software_eng": "A",
         "ui_visual": "A"
       },
-      "execution": {},
-      "graded_effort": "default",
+      "execution": {
+        "long_horizon": "A",
+        "orchestration": "A"
+      },
+      "graded_effort": "max",
       "name": "DeepSeek V4.1 Flash 1214",
       "provisional_domains": [
         "fast_grunt",
-        "research_synthesis"
+        "long_horizon",
+        "orchestration",
+        "perf_opt",
+        "research_synthesis",
+        "science_math"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
       "sources_summary": [
+        "epoch-ai",
         "open-evals",
         "intelligence-ai"
       ],
@@ -5775,7 +5785,7 @@
       "domains": {
         "architecture": "C",
         "fast_grunt": "C",
-        "multilingual": "C",
+        "multilingual": "B",
         "office_deliverables": "C",
         "regulated_domains": "B",
         "research_synthesis": "B",
@@ -5812,7 +5822,6 @@
     "google/gemini-2.5-pro-preview": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "C",
         "office_deliverables": "C",
         "research_synthesis": "B",
         "science_math": "C"
@@ -5823,7 +5832,6 @@
       "graded_effort": "default",
       "name": "Gemini 2.5 Pro Preview 06-05",
       "provisional_domains": [
-        "fast_grunt",
         "long_horizon",
         "office_deliverables"
       ],
@@ -5833,9 +5841,6 @@
         "models-dev",
         "epoch-ai"
       ],
-      "traits": {
-        "cost_tier": "$$$"
-      },
       "updated_at": "2025-06-05T00:00:00Z"
     },
     "google/gemini-2.5-pro-tts": {
@@ -5933,7 +5938,7 @@
       "qualitative_domains": [],
       "recommended_efforts": {},
       "sources_summary": [
-        "open-evals"
+        "models-dev"
       ],
       "traits": {
         "cost_tier": "$$$"
@@ -6015,7 +6020,7 @@
       "qualitative_domains": [],
       "recommended_efforts": {},
       "sources_summary": [
-        "open-evals"
+        "models-dev"
       ],
       "traits": {
         "cost_tier": "$$"
@@ -6093,7 +6098,8 @@
         "fast_grunt",
         "multilingual",
         "office_deliverables",
-        "science_math"
+        "science_math",
+        "ui_visual"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -6967,7 +6973,8 @@
         "fast_grunt",
         "multilingual",
         "office_deliverables",
-        "software_eng"
+        "software_eng",
+        "vision_docs"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -7269,6 +7276,7 @@
         "fast_grunt",
         "multilingual",
         "office_deliverables",
+        "regulated_domains",
         "science_math",
         "software_eng",
         "writing_creative"
@@ -7576,7 +7584,7 @@
         "office_deliverables": "C",
         "regulated_domains": "C",
         "research_synthesis": "C",
-        "software_eng": "B"
+        "software_eng": "C"
       },
       "execution": {},
       "graded_effort": "default",
@@ -7832,7 +7840,7 @@
     "meituan/longcat-2.5": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "B"
+        "fast_grunt": "A"
       },
       "execution": {},
       "graded_effort": "default",
@@ -8276,7 +8284,7 @@
         "office_deliverables": "A",
         "regulated_domains": "B",
         "research_synthesis": "B",
-        "science_math": "C",
+        "science_math": "B",
         "software_eng": "B",
         "terminal_ops": "B",
         "ui_visual": "B",
@@ -8351,19 +8359,24 @@
       "domains": {
         "architecture": "B",
         "cybersecurity": "A",
-        "fast_grunt": "A",
-        "office_deliverables": "C",
-        "regulated_domains": "C",
+        "fast_grunt": "B",
+        "multilingual": "C",
+        "office_deliverables": "B",
+        "regulated_domains": "B",
         "research_synthesis": "C",
         "software_eng": "B",
-        "ui_visual": "B"
+        "ui_visual": "B",
+        "writing_creative": "C"
       },
-      "execution": {},
-      "graded_effort": "default",
+      "execution": {
+        "vision_docs": "B"
+      },
+      "graded_effort": "xhigh",
       "name": "Muse Glimmer 1.5",
       "provisional_domains": [
         "cybersecurity",
         "fast_grunt",
+        "multilingual",
         "research_synthesis"
       ],
       "qualitative_domains": [],
@@ -8596,7 +8609,7 @@
       "domains": {
         "architecture": "B",
         "fast_grunt": "C",
-        "multilingual": "S",
+        "multilingual": "A",
         "office_deliverables": "A",
         "perf_opt": "B",
         "regulated_domains": "A",
@@ -8645,7 +8658,7 @@
         "ui_visual": "A"
       },
       "execution": {
-        "orchestration": "A",
+        "orchestration": "B",
         "tool_use": "B"
       },
       "graded_effort": "max",
@@ -9184,20 +9197,20 @@
     "minimax/MiniMax-M4": {
       "confidence": "established",
       "domains": {
-        "architecture": "A",
+        "architecture": "B",
         "fast_grunt": "A",
         "multilingual": "B",
         "office_deliverables": "B",
         "regulated_domains": "B",
         "research_synthesis": "B",
-        "science_math": "B",
+        "science_math": "C",
         "software_eng": "A",
         "ui_visual": "A",
         "writing_creative": "B"
       },
       "execution": {
         "orchestration": "A",
-        "tool_use": "B",
+        "tool_use": "A",
         "vision_docs": "C"
       },
       "graded_effort": "default",
@@ -9672,9 +9685,10 @@
         "cybersecurity": "S",
         "fast_grunt": "A",
         "multilingual": "C",
-        "office_deliverables": "B",
+        "office_deliverables": "C",
         "regulated_domains": "B",
         "research_synthesis": "B",
+        "science_math": "C",
         "software_eng": "B",
         "ui_visual": "B",
         "writing_creative": "C"
@@ -9690,7 +9704,9 @@
         "cybersecurity",
         "fast_grunt",
         "multilingual",
+        "orchestration",
         "research_synthesis",
+        "science_math",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -9714,6 +9730,7 @@
         "office_deliverables": "C",
         "regulated_domains": "C",
         "research_synthesis": "B",
+        "science_math": "C",
         "software_eng": "B",
         "ui_visual": "B",
         "writing_creative": "C"
@@ -9727,7 +9744,8 @@
         "cybersecurity",
         "fast_grunt",
         "multilingual",
-        "research_synthesis"
+        "research_synthesis",
+        "science_math"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -10273,7 +10291,8 @@
       "name": "Mistral Small 3.2 24B",
       "provisional_domains": [
         "fast_grunt",
-        "software_eng"
+        "software_eng",
+        "ui_visual"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -10789,7 +10808,7 @@
         "long_horizon": "C",
         "orchestration": "C",
         "tool_use": "B",
-        "vision_docs": "B"
+        "vision_docs": "A"
       },
       "graded_effort": "max",
       "name": "Kimi K3",
@@ -10905,7 +10924,7 @@
       "execution": {
         "orchestration": "A",
         "tool_use": "A",
-        "vision_docs": "B"
+        "vision_docs": "C"
       },
       "graded_effort": "max",
       "name": "Kimi K3.2 Flash",
@@ -10972,7 +10991,7 @@
     "motif-technologies/motif-3": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "B"
+        "fast_grunt": "A"
       },
       "execution": {},
       "graded_effort": "default",
@@ -12297,7 +12316,7 @@
       "domains": {
         "architecture": "C",
         "fast_grunt": "C",
-        "multilingual": "C",
+        "multilingual": "B",
         "office_deliverables": "B",
         "regulated_domains": "B",
         "science_math": "C",
@@ -12397,7 +12416,7 @@
         "perf_opt": "B",
         "regulated_domains": "A",
         "research_synthesis": "A",
-        "science_math": "B",
+        "science_math": "A",
         "software_eng": "C",
         "ui_visual": "C",
         "writing_creative": "B"
@@ -12408,7 +12427,7 @@
         "long_horizon": "B",
         "orchestration": "B",
         "tool_use": "B",
-        "vision_docs": "A"
+        "vision_docs": "B"
       },
       "graded_effort": "high",
       "name": "GPT-5.5",
@@ -12541,7 +12560,7 @@
       "execution": {
         "long_horizon": "C",
         "orchestration": "C",
-        "vision_docs": "C"
+        "vision_docs": "B"
       },
       "graded_effort": "xhigh",
       "name": "GPT-5.6 Luna",
@@ -13108,7 +13127,7 @@
       "execution": {
         "long_horizon": "A",
         "orchestration": "A",
-        "tool_use": "A",
+        "tool_use": "B",
         "vision_docs": "S"
       },
       "graded_effort": "max",
@@ -15113,18 +15132,17 @@
       "updated_at": "2026-08-28T00:00:00Z"
     },
     "tencent/hy4.1-flash": {
-      "confidence": "provisional",
+      "confidence": "established",
       "domains": {
-        "fast_grunt": "A",
-        "software_eng": "C",
-        "ui_visual": "C"
+        "fast_grunt": "S",
+        "software_eng": "B",
+        "ui_visual": "B"
       },
       "execution": {},
-      "graded_effort": "default",
+      "graded_effort": "high",
       "name": "Hy4.1 flash",
       "provisional_domains": [
-        "fast_grunt",
-        "software_eng"
+        "fast_grunt"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -15931,7 +15949,7 @@
         "multilingual": "C",
         "office_deliverables": "C",
         "perf_opt": "C",
-        "regulated_domains": "B",
+        "regulated_domains": "C",
         "research_synthesis": "C",
         "science_math": "C",
         "software_eng": "C",
@@ -15966,7 +15984,7 @@
         "architecture": "C",
         "fast_grunt": "C",
         "multilingual": "B",
-        "office_deliverables": "B",
+        "office_deliverables": "A",
         "perf_opt": "C",
         "regulated_domains": "B",
         "research_synthesis": "B",
@@ -16222,7 +16240,7 @@
         "architecture": "C",
         "multilingual": "C",
         "office_deliverables": "B",
-        "regulated_domains": "B",
+        "regulated_domains": "C",
         "science_math": "C",
         "software_eng": "C",
         "writing_creative": "C"
@@ -16257,7 +16275,7 @@
         "science_math": "C",
         "software_eng": "C",
         "ui_visual": "C",
-        "writing_creative": "C"
+        "writing_creative": "B"
       },
       "execution": {},
       "graded_effort": "default",
@@ -16430,7 +16448,7 @@
       },
       "execution": {
         "long_horizon": "B",
-        "orchestration": "B",
+        "orchestration": "C",
         "tool_use": "C",
         "vision_docs": "C"
       },
@@ -16638,7 +16656,8 @@
         "multilingual",
         "office_deliverables",
         "science_math",
-        "software_eng"
+        "software_eng",
+        "vision_docs"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -16841,7 +16860,7 @@
       "domains": {
         "architecture": "C",
         "fast_grunt": "C",
-        "multilingual": "C",
+        "multilingual": "B",
         "office_deliverables": "B",
         "perf_opt": "C",
         "regulated_domains": "B",
@@ -16903,7 +16922,7 @@
         "multilingual": "B",
         "office_deliverables": "B",
         "perf_opt": "C",
-        "regulated_domains": "A",
+        "regulated_domains": "B",
         "research_synthesis": "C",
         "science_math": "C",
         "software_eng": "C",
@@ -16981,7 +17000,7 @@
       "domains": {
         "architecture": "B",
         "cybersecurity": "C",
-        "fast_grunt": "C",
+        "fast_grunt": "B",
         "multilingual": "B",
         "office_deliverables": "B",
         "perf_opt": "B",
@@ -16994,7 +17013,7 @@
       },
       "execution": {
         "long_horizon": "B",
-        "orchestration": "C",
+        "orchestration": "B",
         "tool_use": "C"
       },
       "graded_effort": "max",
@@ -17117,7 +17136,7 @@
         "perf_opt": "A",
         "regulated_domains": "B",
         "research_synthesis": "B",
-        "science_math": "C",
+        "science_math": "B",
         "software_eng": "A",
         "ui_visual": "B"
       },
@@ -17183,7 +17202,7 @@
       "updated_at": "2026-04-02T00:00:00Z"
     }
   },
-  "models_dev_etag": "W/\"f0f72d39af2169bb1f5df2a1d480d32e\"",
+  "models_dev_etag": "W/\"df7e80831888abdf7fb72131c58f41a2\"",
   "schema_version": 1,
   "taxonomy_version": "2026-12"
 }
