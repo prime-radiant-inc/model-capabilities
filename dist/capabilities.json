@@ -4,7 +4,7 @@
     "anthropic/claude-opus-4-5-20251101": "anthropic/claude-opus-4-5",
     "deepseek/deepseek-v4.1-flash-20261017": "deepseek/deepseek-v4.1-flash-1017"
   },
-  "generated_at": "2026-12-29T06:32:38Z",
+  "generated_at": "2026-12-30T06:32:51Z",
   "license": {
     "attribution": "Model Capabilities by Prime Radiant (https://primeradiant.com/model-capabilities/), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes were made: values are aggregated, normalized, calibrated, and summarized.",
     "name": "Creative Commons Attribution 4.0 International",
@@ -160,6 +160,27 @@
         "cost_tier": "$"
       },
       "updated_at": "2025-09-23T00:00:00Z"
+    },
+    "aleph-alpha/bienenelfe-1": {
+      "confidence": "provisional",
+      "domains": {
+        "fast_grunt": "S"
+      },
+      "execution": {},
+      "graded_effort": "default",
+      "name": "Bienenelfe 1",
+      "provisional_domains": [
+        "fast_grunt"
+      ],
+      "qualitative_domains": [],
+      "recommended_efforts": {},
+      "sources_summary": [
+        "models-dev"
+      ],
+      "traits": {
+        "cost_tier": "$"
+      },
+      "updated_at": "2026-10-03T00:00:00Z"
     },
     "aleph-alpha/kolibri-1": {
       "confidence": "provisional",
@@ -1002,7 +1023,7 @@
         "architecture": "C",
         "fast_grunt": "C",
         "multilingual": "C",
-        "office_deliverables": "C",
+        "office_deliverables": "B",
         "regulated_domains": "C",
         "science_math": "C",
         "software_eng": "C",
@@ -1593,7 +1614,7 @@
     "alibaba/qwen3.6-max-preview": {
       "confidence": "established",
       "domains": {
-        "architecture": "B",
+        "architecture": "C",
         "fast_grunt": "C",
         "multilingual": "B",
         "office_deliverables": "B",
@@ -1631,7 +1652,7 @@
         "architecture": "C",
         "fast_grunt": "C",
         "multilingual": "C",
-        "office_deliverables": "C",
+        "office_deliverables": "B",
         "perf_opt": "C",
         "regulated_domains": "B",
         "research_synthesis": "B",
@@ -2606,7 +2627,7 @@
         "multilingual": "A",
         "office_deliverables": "S",
         "perf_opt": "A",
-        "regulated_domains": "A",
+        "regulated_domains": "S",
         "research_synthesis": "A",
         "science_math": "A",
         "software_eng": "A",
@@ -2707,7 +2728,7 @@
         "science_math": "S",
         "software_eng": "S",
         "terminal_ops": "S",
-        "ui_visual": "A",
+        "ui_visual": "S",
         "writing_creative": "A"
       },
       "execution": {
@@ -3183,7 +3204,7 @@
         "regulated_domains": "A",
         "research_synthesis": "A",
         "science_math": "A",
-        "software_eng": "A",
+        "software_eng": "S",
         "terminal_ops": "S",
         "ui_visual": "A",
         "writing_creative": "A"
@@ -3393,7 +3414,7 @@
     "anthropic/claude-sonnet-4-6": {
       "confidence": "established",
       "domains": {
-        "architecture": "B",
+        "architecture": "C",
         "fast_grunt": "C",
         "multilingual": "B",
         "office_deliverables": "A",
@@ -3545,6 +3566,7 @@
         "writing_creative": "A"
       },
       "execution": {
+        "long_horizon": "A",
         "orchestration": "S",
         "tool_use": "S"
       },
@@ -3552,6 +3574,7 @@
       "name": "Claude Sonnet 5.6",
       "provisional_domains": [
         "fast_grunt",
+        "long_horizon",
         "multilingual",
         "perf_opt",
         "tool_use"
@@ -5245,7 +5268,7 @@
     "deepseek/deepseek-v4-pro": {
       "confidence": "established",
       "domains": {
-        "architecture": "B",
+        "architecture": "C",
         "fast_grunt": "C",
         "multilingual": "B",
         "office_deliverables": "B",
@@ -5347,8 +5370,9 @@
         "architecture": "B",
         "cybersecurity": "B",
         "fast_grunt": "A",
-        "office_deliverables": "B",
+        "office_deliverables": "C",
         "perf_opt": "C",
+        "regulated_domains": "C",
         "research_synthesis": "B",
         "science_math": "B",
         "software_eng": "B",
@@ -5364,7 +5388,6 @@
         "cybersecurity",
         "fast_grunt",
         "long_horizon",
-        "office_deliverables",
         "orchestration",
         "ui_visual"
       ],
@@ -5388,7 +5411,7 @@
         "fast_grunt": "B",
         "office_deliverables": "B",
         "perf_opt": "B",
-        "regulated_domains": "C",
+        "regulated_domains": "B",
         "research_synthesis": "B",
         "science_math": "B",
         "software_eng": "B",
@@ -7584,7 +7607,7 @@
         "office_deliverables": "C",
         "regulated_domains": "C",
         "research_synthesis": "C",
-        "software_eng": "C"
+        "software_eng": "B"
       },
       "execution": {},
       "graded_effort": "default",
@@ -8860,7 +8883,7 @@
         "epoch-ai"
       ],
       "traits": {
-        "cost_tier": "$"
+        "cost_tier": "$$"
       },
       "updated_at": "2024-04-15T00:00:00Z"
     },
@@ -8967,7 +8990,7 @@
     "minimax/MiniMax-M2.1": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "B",
+        "fast_grunt": "C",
         "perf_opt": "C",
         "research_synthesis": "C",
         "software_eng": "C",
@@ -8998,7 +9021,7 @@
       "confidence": "established",
       "domains": {
         "architecture": "C",
-        "fast_grunt": "B",
+        "fast_grunt": "C",
         "multilingual": "C",
         "office_deliverables": "C",
         "perf_opt": "C",
@@ -9113,7 +9136,7 @@
         "cybersecurity": "C",
         "fast_grunt": "B",
         "multilingual": "C",
-        "office_deliverables": "C",
+        "office_deliverables": "B",
         "perf_opt": "C",
         "regulated_domains": "C",
         "research_synthesis": "C",
@@ -9165,7 +9188,7 @@
       "domains": {
         "fast_grunt": "A",
         "regulated_domains": "C",
-        "software_eng": "B",
+        "software_eng": "C",
         "ui_visual": "C"
       },
       "execution": {
@@ -9203,7 +9226,7 @@
         "office_deliverables": "B",
         "regulated_domains": "B",
         "research_synthesis": "B",
-        "science_math": "C",
+        "science_math": "B",
         "software_eng": "A",
         "ui_visual": "A",
         "writing_creative": "B"
@@ -10330,7 +10353,7 @@
       "confidence": "established",
       "domains": {
         "architecture": "C",
-        "fast_grunt": "B",
+        "fast_grunt": "C",
         "multilingual": "C",
         "office_deliverables": "C",
         "regulated_domains": "C",
@@ -10361,7 +10384,7 @@
         "open-evals"
       ],
       "traits": {
-        "cost_tier": "$"
+        "cost_tier": "$$"
       },
       "updated_at": "2023-12-11T00:00:00Z"
     },
@@ -10717,7 +10740,7 @@
         "fast_grunt": "C",
         "office_deliverables": "B",
         "perf_opt": "C",
-        "research_synthesis": "B",
+        "research_synthesis": "C",
         "science_math": "C",
         "software_eng": "C",
         "ui_visual": "C"
@@ -10916,7 +10939,8 @@
         "multilingual": "B",
         "office_deliverables": "B",
         "regulated_domains": "B",
-        "research_synthesis": "A",
+        "research_synthesis": "B",
+        "science_math": "C",
         "software_eng": "A",
         "ui_visual": "A",
         "writing_creative": "B"
@@ -10931,15 +10955,15 @@
       "provisional_domains": [
         "fast_grunt",
         "multilingual",
-        "research_synthesis",
-        "tool_use",
-        "ui_visual"
+        "science_math",
+        "tool_use"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
       "sources_summary": [
-        "intelligence-ai",
-        "open-evals"
+        "epoch-ai",
+        "open-evals",
+        "intelligence-ai"
       ],
       "traits": {
         "cost_tier": "$$"
@@ -11051,31 +11075,10 @@
       },
       "updated_at": "2024-04-30T00:00:00Z"
     },
-    "nousresearch/hermes-3-llama-3.1-405b": {
-      "confidence": "provisional",
-      "domains": {
-        "fast_grunt": "B"
-      },
-      "execution": {},
-      "graded_effort": "default",
-      "name": "Hermes 3 405B Instruct",
-      "provisional_domains": [
-        "fast_grunt"
-      ],
-      "qualitative_domains": [],
-      "recommended_efforts": {},
-      "sources_summary": [
-        "models-dev"
-      ],
-      "traits": {
-        "cost_tier": "$$"
-      },
-      "updated_at": "2024-08-16T00:00:00Z"
-    },
     "nousresearch/hermes-3-llama-3.1-70b": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "B"
+        "fast_grunt": "C"
       },
       "execution": {},
       "graded_effort": "default",
@@ -11089,7 +11092,7 @@
         "models-dev"
       ],
       "traits": {
-        "cost_tier": "$$"
+        "cost_tier": "$$$"
       },
       "updated_at": "2024-08-18T00:00:00Z"
     },
@@ -11496,7 +11499,7 @@
       "traits": {
         "cost_tier": "$$$$"
       },
-      "updated_at": "2024-04-09T00:00:00Z"
+      "updated_at": "2023-06-13T00:00:00Z"
     },
     "openai/gpt-4-turbo": {
       "confidence": "provisional",
@@ -12973,7 +12976,7 @@
         "office_deliverables": "B",
         "perf_opt": "A",
         "regulated_domains": "B",
-        "research_synthesis": "B",
+        "research_synthesis": "A",
         "science_math": "A",
         "software_eng": "A",
         "terminal_ops": "S",
@@ -13770,7 +13773,7 @@
     "particle-ai/particle-1": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "S"
+        "fast_grunt": "A"
       },
       "execution": {},
       "graded_effort": "default",
@@ -15135,6 +15138,7 @@
       "confidence": "established",
       "domains": {
         "fast_grunt": "S",
+        "office_deliverables": "B",
         "software_eng": "B",
         "ui_visual": "B"
       },
@@ -15142,7 +15146,8 @@
       "graded_effort": "high",
       "name": "Hy4.1 flash",
       "provisional_domains": [
-        "fast_grunt"
+        "fast_grunt",
+        "office_deliverables"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -16240,7 +16245,7 @@
         "architecture": "C",
         "multilingual": "C",
         "office_deliverables": "B",
-        "regulated_domains": "C",
+        "regulated_domains": "B",
         "science_math": "C",
         "software_eng": "C",
         "writing_creative": "C"
@@ -16922,7 +16927,7 @@
         "multilingual": "B",
         "office_deliverables": "B",
         "perf_opt": "C",
-        "regulated_domains": "B",
+        "regulated_domains": "A",
         "research_synthesis": "C",
         "science_math": "C",
         "software_eng": "C",
@@ -17000,7 +17005,7 @@
       "domains": {
         "architecture": "B",
         "cybersecurity": "C",
-        "fast_grunt": "B",
+        "fast_grunt": "C",
         "multilingual": "B",
         "office_deliverables": "B",
         "perf_opt": "B",
@@ -17202,7 +17207,7 @@
       "updated_at": "2026-04-02T00:00:00Z"
     }
   },
-  "models_dev_etag": "W/\"df7e80831888abdf7fb72131c58f41a2\"",
+  "models_dev_etag": "W/\"bad16bc52d305d67546a61add7b4700b\"",
   "schema_version": 1,
   "taxonomy_version": "2026-12"
 }
