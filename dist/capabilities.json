@@ -4,7 +4,7 @@
     "anthropic/claude-opus-4-5-20251101": "anthropic/claude-opus-4-5",
     "deepseek/deepseek-v4.1-flash-20261017": "deepseek/deepseek-v4.1-flash-1017"
   },
-  "generated_at": "2026-12-31T06:38:02Z",
+  "generated_at": "2027-01-01T06:33:38Z",
   "license": {
     "attribution": "Model Capabilities by Prime Radiant (https://primeradiant.com/model-capabilities/), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes were made: values are aggregated, normalized, calibrated, and summarized.",
     "name": "Creative Commons Attribution 4.0 International",
@@ -181,6 +181,27 @@
         "cost_tier": "$"
       },
       "updated_at": "2026-10-03T00:00:00Z"
+    },
+    "aleph-alpha/bienenelfe-1.1": {
+      "confidence": "provisional",
+      "domains": {
+        "fast_grunt": "A"
+      },
+      "execution": {},
+      "graded_effort": "default",
+      "name": "Bienenelfe 1.1",
+      "provisional_domains": [
+        "fast_grunt"
+      ],
+      "qualitative_domains": [],
+      "recommended_efforts": {},
+      "sources_summary": [
+        "models-dev"
+      ],
+      "traits": {
+        "cost_tier": "$"
+      },
+      "updated_at": "2026-11-23T00:00:00Z"
     },
     "aleph-alpha/kolibri-1": {
       "confidence": "provisional",
@@ -1717,6 +1738,7 @@
         "research_synthesis": "B",
         "science_math": "C",
         "software_eng": "C",
+        "terminal_ops": "C",
         "ui_visual": "C"
       },
       "execution": {},
@@ -1725,7 +1747,8 @@
       "provisional_domains": [
         "fast_grunt",
         "office_deliverables",
-        "perf_opt"
+        "perf_opt",
+        "terminal_ops"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -2077,12 +2100,13 @@
         "research_synthesis": "B",
         "science_math": "B",
         "software_eng": "A",
+        "terminal_ops": "C",
         "ui_visual": "A"
       },
       "effort_notes": "High serves as the default practical ceiling; step up to xhigh only when extra reasoning tokens justify gains on hard coding or math.",
       "execution": {
         "long_horizon": "B",
-        "orchestration": "A",
+        "orchestration": "B",
         "tool_use": "B"
       },
       "graded_effort": "xhigh",
@@ -2091,6 +2115,7 @@
         "fast_grunt",
         "long_horizon",
         "perf_opt",
+        "terminal_ops",
         "tool_use",
         "ui_visual"
       ],
@@ -2220,6 +2245,7 @@
         "research_synthesis": "B",
         "science_math": "C",
         "software_eng": "B",
+        "terminal_ops": "C",
         "ui_visual": "B"
       },
       "execution": {
@@ -2232,6 +2258,7 @@
         "fast_grunt",
         "long_horizon",
         "orchestration",
+        "terminal_ops",
         "ui_visual"
       ],
       "qualitative_domains": [],
@@ -2625,6 +2652,7 @@
         "research_synthesis": "A",
         "science_math": "A",
         "software_eng": "A",
+        "terminal_ops": "A",
         "ui_visual": "B",
         "writing_creative": "A"
       },
@@ -2639,7 +2667,8 @@
       "provisional_domains": [
         "fast_grunt",
         "long_horizon",
-        "multilingual"
+        "multilingual",
+        "terminal_ops"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -2666,6 +2695,7 @@
         "research_synthesis": "A",
         "science_math": "A",
         "software_eng": "A",
+        "terminal_ops": "A",
         "ui_visual": "A",
         "writing_creative": "A"
       },
@@ -2683,6 +2713,7 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
+        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -2717,6 +2748,7 @@
         "research_synthesis": "S",
         "science_math": "S",
         "software_eng": "S",
+        "terminal_ops": "S",
         "ui_visual": "S",
         "writing_creative": "A"
       },
@@ -2732,7 +2764,7 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
-        "orchestration",
+        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -2787,6 +2819,7 @@
         "research_synthesis": "C",
         "science_math": "C",
         "software_eng": "B",
+        "terminal_ops": "B",
         "ui_visual": "C",
         "writing_creative": "C"
       },
@@ -2803,6 +2836,7 @@
         "long_horizon",
         "multilingual",
         "orchestration",
+        "terminal_ops",
         "tool_use",
         "vision_docs"
       ],
@@ -3147,6 +3181,7 @@
         "research_synthesis": "A",
         "science_math": "A",
         "software_eng": "A",
+        "terminal_ops": "A",
         "ui_visual": "A",
         "writing_creative": "A"
       },
@@ -3163,7 +3198,8 @@
         "computer_use",
         "fast_grunt",
         "long_horizon",
-        "multilingual"
+        "multilingual",
+        "terminal_ops"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -3190,12 +3226,13 @@
         "research_synthesis": "A",
         "science_math": "A",
         "software_eng": "S",
+        "terminal_ops": "S",
         "ui_visual": "A",
         "writing_creative": "A"
       },
       "execution": {
         "long_horizon": "B",
-        "orchestration": "B",
+        "orchestration": "A",
         "tool_use": "A",
         "vision_docs": "A"
       },
@@ -3206,6 +3243,7 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
+        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -3246,7 +3284,6 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
-        "orchestration",
         "science_math",
         "tool_use"
       ],
@@ -3459,6 +3496,7 @@
         "research_synthesis": "C",
         "science_math": "C",
         "software_eng": "C",
+        "terminal_ops": "S",
         "ui_visual": "C",
         "writing_creative": "B"
       },
@@ -3476,6 +3514,7 @@
         "long_horizon",
         "multilingual",
         "orchestration",
+        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -3502,6 +3541,7 @@
         "research_synthesis": "A",
         "science_math": "A",
         "software_eng": "A",
+        "terminal_ops": "S",
         "ui_visual": "A",
         "writing_creative": "B"
       },
@@ -3517,6 +3557,7 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
+        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -3558,7 +3599,6 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
-        "orchestration",
         "perf_opt",
         "tool_use"
       ],
@@ -3743,7 +3783,7 @@
     "baidu/cobuddy": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "A"
+        "fast_grunt": "B"
       },
       "execution": {},
       "graded_effort": "default",
@@ -6381,12 +6421,13 @@
         "research_synthesis": "A",
         "science_math": "B",
         "software_eng": "B",
+        "terminal_ops": "C",
         "ui_visual": "B",
         "writing_creative": "A"
       },
       "execution": {
         "long_horizon": "B",
-        "orchestration": "A",
+        "orchestration": "B",
         "tool_use": "B",
         "vision_docs": "A"
       },
@@ -6397,6 +6438,7 @@
         "long_horizon",
         "multilingual",
         "orchestration",
+        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -6424,6 +6466,7 @@
         "research_synthesis": "A",
         "science_math": "A",
         "software_eng": "B",
+        "terminal_ops": "A",
         "ui_visual": "B",
         "writing_creative": "A"
       },
@@ -6442,6 +6485,7 @@
         "long_horizon",
         "multilingual",
         "orchestration",
+        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -6487,7 +6531,6 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
-        "orchestration",
         "tool_use",
         "vision_docs",
         "writing_creative"
@@ -6535,7 +6578,6 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
-        "orchestration",
         "tool_use",
         "vision_docs",
         "writing_creative"
@@ -6583,7 +6625,6 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
-        "orchestration",
         "perf_opt",
         "tool_use"
       ],
@@ -6629,7 +6670,6 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
-        "orchestration",
         "tool_use",
         "writing_creative"
       ],
@@ -6756,7 +6796,6 @@
       "provisional_domains": [
         "fast_grunt",
         "multilingual",
-        "orchestration",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -8293,6 +8332,7 @@
         "research_synthesis": "B",
         "science_math": "B",
         "software_eng": "B",
+        "terminal_ops": "B",
         "ui_visual": "B",
         "writing_creative": "B"
       },
@@ -8310,6 +8350,7 @@
         "multilingual",
         "orchestration",
         "research_synthesis",
+        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -8335,6 +8376,7 @@
         "research_synthesis": "C",
         "science_math": "B",
         "software_eng": "B",
+        "terminal_ops": "C",
         "ui_visual": "B"
       },
       "execution": {},
@@ -8342,6 +8384,7 @@
       "name": "Muse Ember 1.1",
       "provisional_domains": [
         "fast_grunt",
+        "terminal_ops",
         "ui_visual"
       ],
       "qualitative_domains": [],
@@ -8527,6 +8570,7 @@
         "research_synthesis": "A",
         "science_math": "B",
         "software_eng": "A",
+        "terminal_ops": "C",
         "ui_visual": "A",
         "writing_creative": "A"
       },
@@ -8548,6 +8592,7 @@
         "long_horizon",
         "multilingual",
         "orchestration",
+        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -8617,6 +8662,7 @@
         "research_synthesis": "B",
         "science_math": "A",
         "software_eng": "A",
+        "terminal_ops": "B",
         "ui_visual": "A",
         "writing_creative": "A"
       },
@@ -8634,6 +8680,7 @@
         "multilingual",
         "orchestration",
         "research_synthesis",
+        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -8653,15 +8700,19 @@
       "confidence": "provisional",
       "domains": {
         "software_eng": "A",
+        "terminal_ops": "B",
         "ui_visual": "A"
       },
       "execution": {
+        "orchestration": "B",
         "tool_use": "B"
       },
       "graded_effort": "max",
       "name": "Muse Wonder Full",
       "provisional_domains": [
+        "orchestration",
         "software_eng",
+        "terminal_ops",
         "tool_use",
         "ui_visual"
       ],
@@ -9213,7 +9264,6 @@
       "provisional_domains": [
         "fast_grunt",
         "multilingual",
-        "orchestration",
         "research_synthesis",
         "science_math",
         "tool_use",
@@ -9286,26 +9336,22 @@
       "updated_at": "2025-06-17T00:00:00Z"
     },
     "mistral/codestral-2508": {
-      "confidence": "established",
+      "confidence": "provisional",
       "domains": {
         "fast_grunt": "B",
-        "perf_opt": "C",
-        "software_eng": "C",
-        "ui_visual": "C"
+        "perf_opt": "C"
       },
       "execution": {},
       "graded_effort": "default",
       "name": "Codestral 25.08",
       "provisional_domains": [
         "fast_grunt",
-        "perf_opt",
-        "software_eng"
+        "perf_opt"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
       "sources_summary": [
-        "epoch-ai",
-        "open-evals"
+        "epoch-ai"
       ],
       "traits": {
         "cost_tier": "$"
@@ -10842,7 +10888,7 @@
         "research_synthesis": "A",
         "science_math": "A",
         "software_eng": "A",
-        "terminal_ops": "A",
+        "terminal_ops": "B",
         "ui_visual": "A",
         "writing_creative": "B"
       },
@@ -10860,11 +10906,10 @@
         "long_horizon",
         "multilingual",
         "research_synthesis",
+        "terminal_ops",
         "tool_use"
       ],
-      "qualitative_domains": [
-        "terminal_ops"
-      ],
+      "qualitative_domains": [],
       "recommended_efforts": {
         "default": "max",
         "terminal_ops": "max"
@@ -10929,7 +10974,6 @@
       "provisional_domains": [
         "fast_grunt",
         "multilingual",
-        "orchestration",
         "science_math",
         "tool_use"
       ],
@@ -12403,7 +12447,7 @@
       "execution": {
         "computer_use": "C",
         "long_horizon": "C",
-        "orchestration": "C",
+        "orchestration": "B",
         "tool_use": "B",
         "vision_docs": "B"
       },
@@ -12572,6 +12616,7 @@
         "research_synthesis": "A",
         "science_math": "A",
         "software_eng": "B",
+        "terminal_ops": "A",
         "ui_visual": "B",
         "writing_creative": "A"
       },
@@ -12589,6 +12634,7 @@
         "fast_grunt",
         "multilingual",
         "orchestration",
+        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -12629,7 +12675,7 @@
       },
       "execution": {
         "long_horizon": "B",
-        "orchestration": "B",
+        "orchestration": "C",
         "tool_use": "C",
         "vision_docs": "B"
       },
@@ -12667,7 +12713,7 @@
         "research_synthesis": "A",
         "science_math": "A",
         "software_eng": "A",
-        "terminal_ops": "S",
+        "terminal_ops": "B",
         "ui_visual": "A",
         "writing_creative": "B"
       },
@@ -12686,11 +12732,10 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
+        "terminal_ops",
         "tool_use"
       ],
-      "qualitative_domains": [
-        "terminal_ops"
-      ],
+      "qualitative_domains": [],
       "recommended_efforts": {
         "architecture": "high",
         "default": "medium"
@@ -12765,6 +12810,7 @@
         "research_synthesis": "B",
         "science_math": "B",
         "software_eng": "C",
+        "terminal_ops": "B",
         "ui_visual": "B",
         "writing_creative": "C"
       },
@@ -12782,6 +12828,7 @@
         "long_horizon",
         "multilingual",
         "orchestration",
+        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -12831,6 +12878,7 @@
         "research_synthesis": "A",
         "science_math": "A",
         "software_eng": "A",
+        "terminal_ops": "A",
         "ui_visual": "A",
         "writing_creative": "B"
       },
@@ -12848,6 +12896,7 @@
         "long_horizon",
         "multilingual",
         "office_deliverables",
+        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -12875,14 +12924,14 @@
         "research_synthesis": "A",
         "science_math": "A",
         "software_eng": "A",
-        "terminal_ops": "S",
+        "terminal_ops": "B",
         "ui_visual": "A",
         "writing_creative": "B"
       },
       "effort_notes": "Medium hits a strong cost/quality balance; stepping up to high yields meaningful gains on harder coding, whereas xhigh/max add little.",
       "execution": {
         "long_horizon": "B",
-        "orchestration": "B",
+        "orchestration": "A",
         "tool_use": "A",
         "vision_docs": "A"
       },
@@ -12892,11 +12941,10 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
+        "terminal_ops",
         "tool_use"
       ],
-      "qualitative_domains": [
-        "terminal_ops"
-      ],
+      "qualitative_domains": [],
       "recommended_efforts": {
         "default": "medium",
         "software_eng": "high",
@@ -12950,6 +12998,7 @@
         "research_synthesis": "A",
         "science_math": "A",
         "software_eng": "A",
+        "terminal_ops": "S",
         "ui_visual": "A",
         "writing_creative": "B"
       },
@@ -12965,6 +13014,7 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
+        "terminal_ops",
         "tool_use",
         "ui_visual"
       ],
@@ -13015,7 +13065,7 @@
         "research_synthesis": "A",
         "science_math": "S",
         "software_eng": "A",
-        "terminal_ops": "S",
+        "terminal_ops": "A",
         "ui_visual": "A",
         "writing_creative": "B"
       },
@@ -13033,12 +13083,11 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
+        "terminal_ops",
         "tool_use",
         "ui_visual"
       ],
-      "qualitative_domains": [
-        "terminal_ops"
-      ],
+      "qualitative_domains": [],
       "recommended_efforts": {
         "architecture": "high",
         "default": "medium",
@@ -13093,6 +13142,7 @@
         "research_synthesis": "A",
         "science_math": "A",
         "software_eng": "A",
+        "terminal_ops": "C",
         "ui_visual": "A",
         "writing_creative": "B"
       },
@@ -13110,6 +13160,7 @@
         "long_horizon",
         "multilingual",
         "perf_opt",
+        "terminal_ops",
         "tool_use",
         "ui_visual",
         "vision_docs"
@@ -13160,6 +13211,7 @@
         "research_synthesis": "A",
         "science_math": "S",
         "software_eng": "S",
+        "terminal_ops": "B",
         "ui_visual": "S",
         "writing_creative": "S"
       },
@@ -13175,8 +13227,8 @@
         "fast_grunt",
         "long_horizon",
         "multilingual",
-        "orchestration",
         "perf_opt",
+        "terminal_ops",
         "tool_use",
         "vision_docs",
         "writing_creative"
@@ -14111,6 +14163,7 @@
         "research_synthesis": "C",
         "science_math": "C",
         "software_eng": "C",
+        "terminal_ops": "C",
         "ui_visual": "C",
         "writing_creative": "C"
       },
@@ -14122,7 +14175,8 @@
         "fast_grunt",
         "multilingual",
         "research_synthesis",
-        "science_math"
+        "science_math",
+        "terminal_ops"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -14393,7 +14447,7 @@
     "sao10k/l3.3-euryale-70b": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "A"
+        "fast_grunt": "B"
       },
       "execution": {},
       "graded_effort": "default",
@@ -15051,6 +15105,7 @@
         "regulated_domains": "C",
         "research_synthesis": "C",
         "software_eng": "B",
+        "terminal_ops": "B",
         "ui_visual": "C"
       },
       "execution": {
@@ -15064,6 +15119,7 @@
         "fast_grunt",
         "orchestration",
         "research_synthesis",
+        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -15239,6 +15295,7 @@
         "research_synthesis": "B",
         "science_math": "C",
         "software_eng": "C",
+        "terminal_ops": "C",
         "ui_visual": "C",
         "writing_creative": "C"
       },
@@ -15255,6 +15312,7 @@
         "multilingual",
         "office_deliverables",
         "orchestration",
+        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -15345,6 +15403,7 @@
         "research_synthesis": "B",
         "science_math": "A",
         "software_eng": "B",
+        "terminal_ops": "C",
         "ui_visual": "A",
         "writing_creative": "C"
       },
@@ -15362,6 +15421,7 @@
         "multilingual",
         "orchestration",
         "research_synthesis",
+        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -16038,6 +16098,7 @@
         "research_synthesis": "B",
         "science_math": "B",
         "software_eng": "B",
+        "terminal_ops": "A",
         "ui_visual": "B",
         "writing_creative": "B"
       },
@@ -16055,6 +16116,7 @@
         "long_horizon",
         "multilingual",
         "orchestration",
+        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -16089,6 +16151,7 @@
         "research_synthesis": "B",
         "science_math": "B",
         "software_eng": "B",
+        "terminal_ops": "B",
         "ui_visual": "B",
         "writing_creative": "C"
       },
@@ -16107,6 +16170,7 @@
         "long_horizon",
         "multilingual",
         "orchestration",
+        "terminal_ops",
         "tool_use"
       ],
       "qualitative_domains": [],
@@ -17204,7 +17268,7 @@
       "updated_at": "2026-04-02T00:00:00Z"
     }
   },
-  "models_dev_etag": "W/\"f1927be9464f9a6ea52033293e1730c7\"",
+  "models_dev_etag": "W/\"8b6b21a412ff5c6081e1836f2a098af2\"",
   "schema_version": 1,
   "taxonomy_version": "2026-12"
 }
