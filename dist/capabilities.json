@@ -4,7 +4,7 @@
     "anthropic/claude-opus-4-5-20251101": "anthropic/claude-opus-4-5",
     "deepseek/deepseek-v4.1-flash-20261017": "deepseek/deepseek-v4.1-flash-1017"
   },
-  "generated_at": "2027-01-01T06:33:38Z",
+  "generated_at": "2027-01-02T06:29:46Z",
   "license": {
     "attribution": "Model Capabilities by Prime Radiant (https://primeradiant.com/model-capabilities/), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes were made: values are aggregated, normalized, calibrated, and summarized.",
     "name": "Creative Commons Attribution 4.0 International",
@@ -615,8 +615,7 @@
         "fast_grunt",
         "multilingual",
         "office_deliverables",
-        "perf_opt",
-        "software_eng"
+        "perf_opt"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -1009,7 +1008,7 @@
       "confidence": "established",
       "domains": {
         "architecture": "C",
-        "fast_grunt": "C",
+        "fast_grunt": "B",
         "multilingual": "C",
         "office_deliverables": "C",
         "regulated_domains": "C",
@@ -2094,7 +2093,7 @@
       "domains": {
         "architecture": "A",
         "fast_grunt": "B",
-        "office_deliverables": "A",
+        "office_deliverables": "B",
         "perf_opt": "B",
         "regulated_domains": "A",
         "research_synthesis": "B",
@@ -2648,7 +2647,7 @@
         "multilingual": "A",
         "office_deliverables": "S",
         "perf_opt": "A",
-        "regulated_domains": "S",
+        "regulated_domains": "A",
         "research_synthesis": "A",
         "science_math": "A",
         "software_eng": "A",
@@ -3341,8 +3340,7 @@
       "provisional_domains": [
         "multilingual",
         "office_deliverables",
-        "perf_opt",
-        "software_eng"
+        "perf_opt"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -3783,7 +3781,7 @@
     "baidu/cobuddy": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "B"
+        "fast_grunt": "A"
       },
       "execution": {},
       "graded_effort": "default",
@@ -4810,8 +4808,7 @@
         "multilingual",
         "office_deliverables",
         "perf_opt",
-        "research_synthesis",
-        "software_eng"
+        "research_synthesis"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -5186,7 +5183,7 @@
         "architecture": "C",
         "fast_grunt": "B",
         "multilingual": "C",
-        "office_deliverables": "C",
+        "office_deliverables": "B",
         "perf_opt": "C",
         "regulated_domains": "B",
         "research_synthesis": "C",
@@ -5622,7 +5619,7 @@
     "google/gemini-2.0-flash": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "A"
+        "fast_grunt": "S"
       },
       "execution": {},
       "graded_effort": "default",
@@ -7675,7 +7672,7 @@
     "inclusionai/lingsante-3.1-air-vl": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "A"
+        "fast_grunt": "S"
       },
       "execution": {},
       "graded_effort": "default",
@@ -8195,8 +8192,7 @@
       "name": "Llama 4 Maverick 17B Instruct",
       "provisional_domains": [
         "fast_grunt",
-        "software_eng",
-        "ui_visual"
+        "software_eng"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -8261,7 +8257,7 @@
     "meta/llama-guard-4-12b": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "A"
+        "fast_grunt": "S"
       },
       "execution": {},
       "graded_effort": "default",
@@ -8471,7 +8467,7 @@
     "meta/muse-spark-1.1": {
       "confidence": "established",
       "domains": {
-        "architecture": "A",
+        "architecture": "B",
         "fast_grunt": "C",
         "multilingual": "A",
         "office_deliverables": "A",
@@ -9249,7 +9245,7 @@
         "office_deliverables": "B",
         "regulated_domains": "B",
         "research_synthesis": "B",
-        "science_math": "B",
+        "science_math": "C",
         "software_eng": "A",
         "ui_visual": "A",
         "writing_creative": "B"
@@ -10333,8 +10329,7 @@
       "name": "Mistral Small 3.2 24B",
       "provisional_domains": [
         "fast_grunt",
-        "software_eng",
-        "ui_visual"
+        "software_eng"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -10682,7 +10677,7 @@
         "architecture": "C",
         "fast_grunt": "C",
         "multilingual": "C",
-        "office_deliverables": "C",
+        "office_deliverables": "B",
         "perf_opt": "C",
         "regulated_domains": "B",
         "research_synthesis": "C",
@@ -12569,7 +12564,7 @@
       "domains": {
         "architecture": "C",
         "fast_grunt": "B",
-        "multilingual": "C",
+        "multilingual": "B",
         "office_deliverables": "B",
         "perf_opt": "B",
         "regulated_domains": "B",
@@ -13417,8 +13412,7 @@
         "multilingual",
         "office_deliverables",
         "software_eng",
-        "ui_visual",
-        "writing_creative"
+        "ui_visual"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
@@ -14447,7 +14441,7 @@
     "sao10k/l3.3-euryale-70b": {
       "confidence": "provisional",
       "domains": {
-        "fast_grunt": "B"
+        "fast_grunt": "A"
       },
       "execution": {},
       "graded_effort": "default",
@@ -14657,7 +14651,7 @@
         "science_math": "B",
         "software_eng": "C",
         "ui_visual": "C",
-        "writing_creative": "C"
+        "writing_creative": "B"
       },
       "execution": {
         "vision_docs": "C"
@@ -15199,7 +15193,7 @@
       "confidence": "established",
       "domains": {
         "fast_grunt": "S",
-        "office_deliverables": "B",
+        "office_deliverables": "A",
         "software_eng": "B",
         "ui_visual": "B"
       },
@@ -15597,20 +15591,25 @@
       "updated_at": "2026-12-03T00:00:00Z"
     },
     "upstage/solar-mini4": {
-      "confidence": "provisional",
+      "confidence": "established",
       "domains": {
-        "fast_grunt": "S"
+        "fast_grunt": "B",
+        "office_deliverables": "C",
+        "software_eng": "C",
+        "ui_visual": "C"
       },
       "execution": {},
       "graded_effort": "default",
       "name": "Solar Mini 4",
       "provisional_domains": [
-        "fast_grunt"
+        "fast_grunt",
+        "office_deliverables",
+        "software_eng"
       ],
       "qualitative_domains": [],
       "recommended_efforts": {},
       "sources_summary": [
-        "models-dev"
+        "open-evals"
       ],
       "traits": {
         "cost_tier": "$"
@@ -16015,7 +16014,7 @@
         "multilingual": "C",
         "office_deliverables": "C",
         "perf_opt": "C",
-        "regulated_domains": "C",
+        "regulated_domains": "B",
         "research_synthesis": "C",
         "science_math": "C",
         "software_eng": "C",
@@ -16503,7 +16502,7 @@
         "cybersecurity": "A",
         "fast_grunt": "B",
         "multilingual": "B",
-        "office_deliverables": "C",
+        "office_deliverables": "B",
         "perf_opt": "C",
         "regulated_domains": "B",
         "research_synthesis": "C",
@@ -16988,7 +16987,7 @@
         "multilingual": "B",
         "office_deliverables": "B",
         "perf_opt": "C",
-        "regulated_domains": "A",
+        "regulated_domains": "B",
         "research_synthesis": "C",
         "science_math": "C",
         "software_eng": "C",
@@ -17268,7 +17267,7 @@
       "updated_at": "2026-04-02T00:00:00Z"
     }
   },
-  "models_dev_etag": "W/\"8b6b21a412ff5c6081e1836f2a098af2\"",
+  "models_dev_etag": "W/\"dc38723fb6a5724837b6de2a1a377fa0\"",
   "schema_version": 1,
   "taxonomy_version": "2026-12"
 }
